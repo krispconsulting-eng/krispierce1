@@ -3,6 +3,35 @@
    no em dashes. Uses DS components (Pill, Button, IconChip, Field) + Icon. */
 const { useState: useState3 } = React;
 
+/* Event photos on the About page. [src, alt, event, date, width, height].
+   Captions name the event and date only: no people, no sponsors. */
+const ROOM_TOP = [
+  ['/assets/event-luminesce-2026.jpg', 'Kris Pierce with six colleagues at the Luminesce Alliance meeting',
+    'Luminesce Alliance meeting', 'November 2026', 768, 1024],
+  ['/assets/event-mckell-2026.jpg', 'Kris Pierce speaking to media at the launch of the McKell Institute report The Paediatric Medicines Gap',
+    'McKell Institute report launch: The Paediatric Medicines Gap', 'October 2026', 768, 1024],
+  ['/assets/event-geta-2026.jpg', 'Kris Pierce with a colleague at the Genetic Epilepsy Team Australia 2026 meeting',
+    'Genetic Epilepsy Team Australia (GETA) 2026', 'May 2026', 470, 627],
+];
+const ROOM_BOTTOM = [
+  ['/assets/event-dee-roundtable-2026-group.jpg', 'Kris Pierce with seven colleagues on a balcony at the DEE Roundtable in Brisbane',
+    'DEE Roundtable, Brisbane', 'May 2026', 1264, 620],
+  ['/assets/event-dee-roundtable-2026.jpg', 'Kris Pierce with two colleagues at the DEE Roundtable in Brisbane',
+    'DEE Roundtable, Brisbane', 'May 2026', 1024, 768],
+];
+
+function RoomPhoto({ src, alt, name, date, w, h }) {
+  return (
+    <figure className="room-photo" style={{ flex: `${(w / h).toFixed(3)} 1 0` }}>
+      <img src={src} alt={alt} width={w} height={h} loading="lazy" decoding="async" />
+      <figcaption>
+        <span className="room-photo__name">{name}</span>
+        <span className="room-photo__date">{date}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
 /* ============================ About ============================ */
 function AboutPage() {
   return (
@@ -54,6 +83,23 @@ function AboutPage() {
             <div style={{ marginTop: '18px' }}>
               <a href="/credentials" className="v3-btn v3-btn--blue">Credentials and publications <span>→</span></a>
             </div>
+          </div>
+        </section>
+
+        <section className="room-section" aria-labelledby="room-title">
+          <div className="room-head">
+            <span className="v3-overline">In the room</span>
+            <h2 id="room-title">Where the work happened in 2026</h2>
+          </div>
+          <div className="room-row">
+            {ROOM_TOP.map(([src, alt, name, date, w, h]) => (
+              <RoomPhoto key={src} src={src} alt={alt} name={name} date={date} w={w} h={h} />
+            ))}
+          </div>
+          <div className="room-row">
+            {ROOM_BOTTOM.map(([src, alt, name, date, w, h]) => (
+              <RoomPhoto key={src} src={src} alt={alt} name={name} date={date} w={w} h={h} />
+            ))}
           </div>
         </section>
 
