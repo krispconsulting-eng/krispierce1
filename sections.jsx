@@ -4,14 +4,14 @@
    label becomes a heading and the entries are [label, href]; a null href
    shows the program as "Coming soon" and is not clickable. */
 const NAV_LINKS = [
-  ['Wellbeing Programs','wellbeing',null,[
-    ['Caregiver','/wellbeing'],
-    ['Wellness',null],
-  ]],
   ['Engagement','engagement','/engagement'],
   ['Work with me','work','/work-with-me'],
   ['About','about','/about'],
   ['Resources','resources','/resources'],
+  ['Wellbeing Programs','wellbeing',null,[
+    ['Caregiver','/wellbeing'],
+    ['Wellness',null],
+  ]],
 ];
 
 function NavGroup({ label, id, items, active }) {
