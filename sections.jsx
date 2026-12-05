@@ -1,12 +1,51 @@
 /* Kris Pierce Consulting — website sections (part 1): Nav, SectionNav */
 
+/* A link is [label, id, href]. A fourth entry makes it a dropdown group: the
+   label becomes a heading and the entries are [label, href]; a null href
+   shows the program as "Coming soon" and is not clickable. */
 const NAV_LINKS = [
-  ['Wellbeing','wellbeing','/wellbeing'],
   ['Engagement','engagement','/engagement'],
   ['Work with me','work','/work-with-me'],
   ['About','about','/about'],
   ['Resources','resources','/resources'],
+  ['Wellbeing Programs','wellbeing',null,[
+    ['Caregiver','/wellbeing'],
+    ['Wellness',null],
+  ]],
 ];
+
+function NavGroup({ label, id, items, active }) {
+  const [open, setOpen] = React.useState(false);
+  const ref = React.useRef(null);
+  const menuId = 'v3-nav-menu-' + id;
+  React.useEffect(() => {
+    if (!open) return;
+    const onDown = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+  return (
+    <div ref={ref} className={'v3-nav__group' + (open ? ' is-open' : '')}
+         onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button type="button" className={'v3-nav__trigger' + (active === id ? ' is-active' : '')}
+              aria-expanded={open ? 'true' : 'false'} aria-controls={menuId}
+              onClick={() => setOpen(o => !o)}>
+        {label}
+        <Icon name="chevron-down" size={14} />
+      </button>
+      <div id={menuId} className="v3-nav__menu" hidden={!open}>
+        {items.map(([itemLabel, href]) => href
+          ? <a key={itemLabel} href={href}>{itemLabel}</a>
+          : <span key={itemLabel} className="v3-nav__soon">{itemLabel}<em>Coming soon</em></span>)}
+      </div>
+    </div>
+  );
+}
 
 function Nav({ active, variant }) {
   const [open, setOpen] = React.useState(false);
@@ -26,9 +65,9 @@ function Nav({ active, variant }) {
           <img src={logoSrc} alt="Kris Pierce Consulting" />
         </a>
         <nav className="v3-nav__links">
-          {NAV_LINKS.map(([label, id, href]) => (
-            <a key={id} href={href} className={active === id ? 'is-active' : ''}>{label}</a>
-          ))}
+          {NAV_LINKS.map(([label, id, href, items]) => items
+            ? <NavGroup key={id} label={label} id={id} items={items} active={active} />
+            : <a key={id} href={href} className={active === id ? 'is-active' : ''}>{label}</a>)}
         </nav>
         <a href="/contact" className="v3-nav__cta">Start a conversation</a>
         <button className="v3-nav__burger" aria-label="Menu" onClick={() => setOpen(o => !o)}>
@@ -36,7 +75,14 @@ function Nav({ active, variant }) {
         </button>
         {open && (
           <div className="site-nav__sheet">
-            {NAV_LINKS.map(([label, id, href]) => (
+            {NAV_LINKS.map(([label, id, href, items]) => items ? (
+              <div key={id} className="site-nav__group">
+                <p className="site-nav__heading">{label}</p>
+                {items.map(([itemLabel, itemHref]) => itemHref
+                  ? <a key={itemLabel} href={itemHref} onClick={() => setOpen(false)}>{itemLabel}</a>
+                  : <span key={itemLabel} className="site-nav__soon">{itemLabel}<em>Coming soon</em></span>)}
+              </div>
+            ) : (
               <a key={id} href={href} className={active === id ? 'is-active' : ''} onClick={() => setOpen(false)}>{label}</a>
             ))}
             <a href="/contact" className="v3-nav__cta" style={{marginTop: '20px'}} onClick={() => setOpen(false)}>Start a conversation</a>
