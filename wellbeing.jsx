@@ -13,6 +13,12 @@
    The registration form is a PLACEHOLDER. It validates and shows every
    state, but sends nothing: no destination is wired. See submitRegistration.
 
+   ON HOLD (Kris, "Hide and hold"): the page is out of the site menu and the
+   form is not rendered; a "Registrations open soon" line stands in its
+   place. To restore: render <RegistrationForm /> in #register-interest, put
+   the hero "Register your interest" button back, and set the Caregiver nav
+   entry back to '/wellbeing' in sections.jsx and index.html.
+
    Before go-live: remove every element with data-review, the noindex meta in
    wellbeing.html, and wire the approved destination. */
 
@@ -185,7 +191,6 @@ function WellbeingPage() {
               Caregiver Wellbeing offers a place to begin.</p>
             <p className="cw-body">For anyone providing unpaid care, whether you care for a child, young person,
               adult or ageing parent.</p>
-            <a className="cw-btn" href="#register-interest">Register your interest</a>
           </div>
         </section>
 
@@ -234,8 +239,7 @@ function WellbeingPage() {
           <div className="cw-wrap cw-wrap--narrow">
             <div className="cw-card">
               <h2 id="cw-register" className="cw-h2">Register your interest</h2>
-              <p className="cw-body">Let us know you would like to hear more about Caregiver Wellbeing.</p>
-              <RegistrationForm />
+              <p className="cw-status cw-status--ocean">Registrations open soon</p>
             </div>
           </div>
         </section>
