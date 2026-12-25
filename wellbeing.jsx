@@ -75,6 +75,7 @@ function RegistrationForm() {
   const set = (key) => (e) => {
     const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
     setForm((f) => ({ ...f, [key]: value }));
+    setErrors((er) => (er[key] ? { ...er, [key]: undefined } : er));
   };
 
   const onSubmit = (e) => {
