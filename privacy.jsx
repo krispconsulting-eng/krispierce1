@@ -6,6 +6,12 @@
    Reuses the .page-block chrome from the About page; no new visual language. */
 
 function PrivacyPage() {
+  /* The page renders after load, so the browser can't find a linked section
+     by itself. Used by the Caregiver Wellbeing form's privacy link. */
+  React.useEffect(() => {
+    const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+    if (target) target.scrollIntoView();
+  }, []);
   return (
     <div className="site">
       <a className="skip-link" href="#main-content">Skip to content</a>
@@ -15,7 +21,7 @@ function PrivacyPage() {
           <div className="v3-page-header__inner">
             <span className="v3-overline v3-page-header__overline v3-header-reveal">Privacy</span>
             <h1 className="v3-page-header__title v3-header-reveal">Privacy <b>statement</b></h1>
-            <p className="v3-page-header__lead v3-header-reveal">The short version: I collect only what you type into the
+            <p className="v3-page-header__lead v3-header-reveal">The short version: I collect what you type into the
               forms on this site, I use it to respond to you and to send what you asked for, and I never sell it.
               The longer version follows. Last updated: December 2026.</p>
           </div>
