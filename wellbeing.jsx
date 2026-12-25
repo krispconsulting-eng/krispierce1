@@ -1,26 +1,19 @@
-/* Caregiver Wellbeing: single top-level Wellbeing page (REVIEW VERSION).
+/* Caregiver Wellbeing: single top-level Wellbeing page.
 
    Governing files: DECISIONS.md and BRAND-BRIEF.md (Caregiver Wellbeing,
-   10 October 2026) in the project folder. Copy comes from Kris's launch
-   content and architecture brief (11 October 2026), with the fixes in the
-   11 October review (no duplicate primary button in the registration
-   section).
+   10 October 2026) in the project folder. Registration and support copy comes
+   from the launch plan (23 December 2026).
 
    Site chrome (Nav, Footer) stays in the Kris Pierce Consulting brand. The
    page body uses the Caregiver Wellbeing brand, scoped under .cw in
-   wellbeing.css. How the two brands sit together is an open decision.
+   wellbeing.css.
 
-   The registration form is a PLACEHOLDER. It validates and shows every
-   state, but sends nothing: no destination is wired. See submitRegistration.
+   Registrations go through sendLead (Web3Forms), like the site's other forms.
+   Only krispierce.com.au sends: on any other address, such as a preview or
+   localhost, the form shows the same states but sends nothing.
 
-   ON HOLD (Kris, "Hide and hold"): the page is out of the site menu and the
-   form is not rendered; a "Registrations open soon" line stands in its
-   place. To restore: render <RegistrationForm /> in #register-interest, put
-   the hero "Register your interest" button back, and set the Caregiver nav
-   entry back to '/wellbeing' in sections.jsx and index.html.
-
-   Before go-live: remove every element with data-review, the noindex meta in
-   wellbeing.html, and wire the approved destination. */
+   The privacy statement (privacy.jsx, "Caregiver Wellbeing registrations")
+   describes these fields and where they are stored. Change both together. */
 
 const CW_DOMAINS = [
   ['Body & energy', '#275874'],
@@ -34,59 +27,78 @@ const CW_DOMAINS = [
 ];
 
 const CW_MSG = {
-  missing: 'Enter your email address.',
-  invalid: 'Check your email address and try again.',
+  emailMissing: 'Enter your email address.',
+  emailInvalid: 'Check your email address and try again.',
+  consentMissing: 'Tick the box to agree to receive emails.',
   sending: 'Sending your registration',
-  accepted: 'Thank you. Your interest in Caregiver Wellbeing has been registered.',
   failed: 'Your registration could not be sent. Please try again.',
   unknown: 'We could not confirm your registration. Please try again.',
 };
 
+/* Sent with each registration, so the record shows what was agreed to. */
+const CW_CONSENT = 'I agree to receive emails about Caregiver Wellbeing. I can unsubscribe at any time.';
+
 const CW_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const CW_LIVE = /(^|\.)krispierce\.com\.au$/i.test(window.location.hostname);
+const CW_TIMEOUT_MS = 20000;
 
-/* Placeholder. Sends nothing. When the destination is approved, replace the
-   body with the real request and resolve to 'accepted' only once the
-   destination confirms receipt; 'failed' for a confirmed failure; 'unknown'
-   for a timeout or unreadable response. Pass attemptId so the destination
-   can ignore duplicate retries. */
-function submitRegistration(/* { email, attemptId } */) {
-  return new Promise((resolve) => setTimeout(() => resolve('review'), 700));
-}
-
-function ReviewNote({ children }) {
-  return (
-    <aside className="cw-review" data-review="true" aria-label="Review note">
-      <span className="cw-review__label">Review note</span>
-      <div>{children}</div>
-    </aside>
-  );
+/* Resolves to 'accepted' only once Web3Forms confirms receipt, 'failed' when
+   it refuses, and 'unknown' when there is no readable answer (a timeout or a
+   dropped connection), because the registration may have arrived. */
+function submitRegistration({ firstName, email, country, attemptId }) {
+  if (!CW_LIVE) return new Promise((resolve) => setTimeout(() => resolve('accepted'), 700));
+  let timer;
+  const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve('unknown'), CW_TIMEOUT_MS); });
+  const send = sendLead({
+    subject: 'Caregiver Wellbeing: new registration of interest',
+    from_name: 'Caregiver Wellbeing',
+    replyto: email,
+    'First name': firstName || 'Not given',
+    Email: email,
+    Country: country || 'Not given',
+    Consent: 'Yes: "' + CW_CONSENT + '"',
+    Reference: attemptId,
+  }).then(() => 'accepted', (err) => (err instanceof TypeError ? 'unknown' : 'failed'));
+  return Promise.race([send, timeout]).finally(() => clearTimeout(timer));
 }
 
 function RegistrationForm() {
-  const [email, setEmail] = React.useState('');
-  const [error, setError] = React.useState(null);
+  const [form, setForm] = React.useState({ firstName: '', email: '', country: '', consent: false, check: '' });
+  const [errors, setErrors] = React.useState({});
   const [status, setStatus] = React.useState('idle');
-  const inputRef = React.useRef(null);
+  const emailRef = React.useRef(null);
+  const consentRef = React.useRef(null);
   const resultRef = React.useRef(null);
   const attemptRef = React.useRef(null);
 
   const sending = status === 'sending';
+  const set = (key) => (e) => {
+    const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    setForm((f) => ({ ...f, [key]: value }));
+  };
 
   const onSubmit = (e) => {
     e.preventDefault();
     if (sending) return;
-    const value = email.trim();
-    const err = !value ? 'missing' : (!CW_EMAIL_RE.test(value) ? 'invalid' : null);
-    setError(err);
-    if (err) { inputRef.current && inputRef.current.focus(); return; }
-    /* Same email, same attempt id, so a retry is not a second registration. */
-    if (!attemptRef.current || attemptRef.current.email !== value) {
-      attemptRef.current = { email: value, id: String(Date.now()) + Math.random().toString(36).slice(2, 8) };
+    const email = form.email.trim();
+    const next = {};
+    if (!email) next.email = 'emailMissing';
+    else if (!CW_EMAIL_RE.test(email)) next.email = 'emailInvalid';
+    if (!form.consent) next.consent = 'consentMissing';
+    setErrors(next);
+    if (next.email) { emailRef.current && emailRef.current.focus(); return; }
+    if (next.consent) { consentRef.current && consentRef.current.focus(); return; }
+    /* Hidden field: only automated form fillers see it. Say it failed rather
+       than thank someone whose browser filled it in. */
+    if (form.check) { setStatus('failed'); return; }
+    /* Same email, same reference, so a retry can be spotted as a duplicate. */
+    if (!attemptRef.current || attemptRef.current.email !== email) {
+      attemptRef.current = { email, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8) };
     }
     setStatus('sending');
-    submitRegistration({ email: value, attemptId: attemptRef.current.id })
-      .then((r) => setStatus(r))
-      .catch(() => setStatus('unknown'));
+    submitRegistration({
+      firstName: form.firstName.trim(), email, country: form.country.trim(), attemptId: attemptRef.current.id,
+    }).then(setStatus);
   };
 
   React.useEffect(() => {
@@ -95,61 +107,69 @@ function RegistrationForm() {
 
   if (status === 'accepted') {
     return (
-      <div className="cw-form cw-form--done" role="status" tabIndex={-1} ref={resultRef}>
-        <p className="cw-form__done">{CW_MSG.accepted}</p>
-        <ReviewNote>
-          <p>Shown only after the approved destination has accepted the registration. If an email
-            confirmation step is chosen, this message must change to explain that step.</p>
-          <button type="button" className="cw-btn-secondary" onClick={() => setStatus('idle')}>Back to the form</button>
-        </ReviewNote>
+      <div className="cw-form" role="status" tabIndex={-1} ref={resultRef}>
+        <p className="cw-form__done">Thank you. You're on the list.</p>
+        <p className="cw-body">There's nothing you need to do now; we'll be in touch when there's news.</p>
+        {!CW_LIVE && <p className="cw-meta">Preview only: nothing was sent.</p>}
       </div>
     );
   }
 
-  const describedBy = error ? 'cw-email-error' : undefined;
-
   return (
     <form className="cw-form" noValidate onSubmit={onSubmit} aria-busy={sending ? 'true' : 'false'}>
-      <ReviewNote>
-        <p>Purpose and consent wording go here once Kris decides them. This review version sends
-          nothing.</p>
-      </ReviewNote>
+      <p className="cw-body">Be the first to hear when the eight-week Guided Journey opens. We'll email you about
+        Caregiver Wellbeing and nothing else.</p>
+      {!CW_LIVE && <p className="cw-meta">Preview only: this form doesn't send anything.</p>}
 
       <div className="cw-field">
-        <label htmlFor="cw-email">Email address</label>
-        <input
-          id="cw-email" ref={inputRef} type="email" name="email" autoComplete="email" inputMode="email"
-          value={email} onChange={(e) => setEmail(e.target.value)}
-          aria-invalid={error ? 'true' : 'false'} aria-describedby={describedBy} />
-        {error && <p id="cw-email-error" className="cw-error">{CW_MSG[error]}</p>}
+        <label htmlFor="cw-first-name">First name <span className="cw-optional">(optional)</span></label>
+        <input id="cw-first-name" type="text" name="given-name" autoComplete="given-name" maxLength={80}
+          value={form.firstName} onChange={set('firstName')} />
       </div>
 
-      <p className="cw-meta"><a href="/privacy">Privacy information</a></p>
+      <div className="cw-field">
+        <label htmlFor="cw-email">Email</label>
+        <input
+          id="cw-email" ref={emailRef} type="email" name="email" autoComplete="email" inputMode="email"
+          maxLength={254} required value={form.email} onChange={set('email')}
+          aria-invalid={errors.email ? 'true' : 'false'} aria-describedby={errors.email ? 'cw-email-error' : undefined} />
+        {errors.email && <p id="cw-email-error" className="cw-error">{CW_MSG[errors.email]}</p>}
+      </div>
 
-      <button type="submit" className="cw-btn" disabled={sending} aria-disabled={sending ? 'true' : 'false'}>
-        {sending ? CW_MSG.sending : 'Register your interest'}
+      <div className="cw-field">
+        <label htmlFor="cw-country">Country <span className="cw-optional">(optional)</span></label>
+        <input id="cw-country" type="text" name="country-name" autoComplete="country-name" maxLength={80}
+          value={form.country} onChange={set('country')} />
+      </div>
+
+      <p className="cw-meta">Please don't include health details about yourself or the person you care for.</p>
+
+      <input type="text" className="hp-field" name="cw-check" tabIndex={-1} autoComplete="off" aria-hidden="true"
+        value={form.check} onChange={set('check')} />
+
+      <div className="cw-consent">
+        <input
+          id="cw-consent" ref={consentRef} type="checkbox" name="consent" required
+          checked={form.consent} onChange={set('consent')}
+          aria-invalid={errors.consent ? 'true' : 'false'} aria-describedby={errors.consent ? 'cw-consent-error' : undefined} />
+        <label htmlFor="cw-consent">{CW_CONSENT}</label>
+      </div>
+      {errors.consent && <p id="cw-consent-error" className="cw-error">{CW_MSG[errors.consent]}</p>}
+
+      <p className="cw-meta"><a href="/privacy#caregiver-wellbeing">How your details are stored and used</a></p>
+
+      <button type="submit" className="cw-btn" disabled={sending}>
+        {sending ? CW_MSG.sending : 'Register my interest'}
       </button>
 
-      <div className="cw-live" role="status" aria-live="polite">
-        {sending && <p className="cw-meta">{CW_MSG.sending}</p>}
+      <div role="status" aria-live="polite">
         {(status === 'failed' || status === 'unknown') && (
-          <div className="cw-result cw-result--problem">
+          <div className="cw-result">
             <p>{CW_MSG[status]}</p>
-            <p>You can also contact <a href="mailto:info@krispierce.com.au">info@krispierce.com.au</a>.</p>
+            <p>You can also email <a href="mailto:info@krispierce.com.au">info@krispierce.com.au</a>.</p>
           </div>
         )}
       </div>
-
-      {status === 'review' && (
-        <ReviewNote>
-          <p>Review version: nothing was sent. Preview the result each visitor could see:</p>
-          <div className="cw-review__actions">
-            <button type="button" className="cw-btn-secondary" onClick={() => setStatus('accepted')}>Accepted</button>
-            <button type="button" className="cw-btn-secondary" onClick={() => setStatus('failed')}>Failed</button>
-            <button type="button" className="cw-btn-secondary" onClick={() => setStatus('unknown')}>Result unknown</button>
-          </div>
-        </ReviewNote>
-      )}
     </form>
   );
 }
@@ -165,8 +185,10 @@ function WellbeingPage() {
       const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
       history.replaceState(null, '', '#register-interest');
-      const field = document.getElementById('cw-email');
-      if (field) setTimeout(() => field.focus({ preventScroll: true }), reduce ? 0 : 450);
+      /* Focus the heading, not a field, so the purpose is read first and a
+         phone keyboard doesn't cover it. */
+      const heading = document.getElementById('cw-register');
+      if (heading) setTimeout(() => heading.focus({ preventScroll: true }), reduce ? 0 : 450);
     };
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);
@@ -180,17 +202,13 @@ function WellbeingPage() {
 
         <section className="cw-intro" aria-labelledby="cw-title">
           <div className="cw-wrap">
-            <ReviewNote>
-              <p>Review version, not published. Logo, page title and how Caregiver Wellbeing sits beside
-                Kris Pierce Consulting are decisions for Kris. No photographs until each is approved with
-                its source, licence and consent.</p>
-            </ReviewNote>
             <h1 id="cw-title" className="cw-h1">Caregiver Wellbeing</h1>
             <p className="cw-tagline">Space for YOU</p>
             <p className="cw-lead">Caring for someone can leave little room to consider your own wellbeing.
               Caregiver Wellbeing offers a place to begin.</p>
             <p className="cw-body">For anyone providing unpaid care, whether you care for a child, young person,
               adult or ageing parent.</p>
+            <a className="cw-btn" href="#register-interest">Register your interest</a>
           </div>
         </section>
 
@@ -229,17 +247,14 @@ function WellbeingPage() {
             </ul>
             <p className="cw-body">All eight areas have equal weight. The Wheel is for reflection, with no scores
               or ranking.</p>
-            <ReviewNote>
-              <p>Text list only. A Wheel visual can be added once Kris approves the asset.</p>
-            </ReviewNote>
           </div>
         </section>
 
         <section id="register-interest" className="cw-section cw-section--mist" aria-labelledby="cw-register">
           <div className="cw-wrap cw-wrap--narrow">
             <div className="cw-card">
-              <h2 id="cw-register" className="cw-h2">Register your interest</h2>
-              <p className="cw-status cw-status--ocean">Registrations open soon</p>
+              <h2 id="cw-register" className="cw-h2" tabIndex={-1}>Register your interest</h2>
+              <RegistrationForm />
             </div>
           </div>
         </section>
@@ -258,6 +273,13 @@ function WellbeingPage() {
             <p className="cw-body"><a href="mailto:info@krispierce.com.au">info@krispierce.com.au</a></p>
             <p className="cw-meta">This page provides general wellbeing information, not a diagnosis. If you are
               worried about your health or wellbeing, talk to your GP.</p>
+            <div className="cw-card cw-support">
+              <h2 className="cw-h2">Need support now?</h2>
+              <p className="cw-body">In Australia, call Triple Zero (<a href="tel:000">000</a>) in an emergency.
+                Lifeline is on <a href="tel:131114">13 11 14</a>. Carer Gateway is on{' '}
+                <a href="tel:1800422737">1800 422 737</a>, Monday to Friday, 8am to 5pm.</p>
+              <p className="cw-body">If you're outside Australia, contact your local emergency or support service.</p>
+            </div>
           </div>
         </section>
       </main>

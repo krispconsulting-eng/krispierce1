@@ -1,4 +1,4 @@
-/* Caregiver Wellbeing page body (REVIEW VERSION).
+/* Caregiver Wellbeing page body.
    Source of truth: BRAND-BRIEF.md v2 (10 October 2026), Natural Coastal v1.2.
    Exact HEX only. Newsreader (headings) + Hanken Grotesk (body, controls).
    Everything is scoped under .cw / .cw-site so the rest of krispierce.com.au
@@ -58,9 +58,6 @@
   font-family: var(--cw-text); font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none;
   cursor: pointer; margin-top: 8px; }
 .cw-btn:disabled { cursor: progress; }
-.cw-btn-secondary { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px;
-  border-radius: 10px; border: 1px solid var(--cw-ocean); background: var(--cw-white); color: var(--cw-ocean);
-  font-family: var(--cw-text); font-size: 15px; font-weight: 500; cursor: pointer; }
 .cw a:focus-visible, .cw button:focus-visible, .cw input:focus-visible, .cw [tabindex="-1"]:focus-visible {
   outline: 2px solid var(--cw-ocean); outline-offset: 2px; }
 
@@ -78,6 +75,10 @@
   border-radius: 10px; background: var(--cw-white); color: var(--cw-ocean); font-family: var(--cw-text);
   font-size: 16px; }
 .cw-field input[aria-invalid="true"] { border-width: 2px; }
+.cw-optional { font-weight: 400; }
+.cw-consent { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 0; }
+.cw-consent input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--cw-ocean); }
+.cw-consent label { font-size: 16px; line-height: 1.5; cursor: pointer; }
 .cw-error { font-size: 15px; font-weight: 600; margin: 8px 0 0; color: var(--cw-ocean); }
 .cw-error::before { content: "Error: "; }
 .cw-result { margin-top: 16px; padding: 16px; border-radius: 10px; background: var(--cw-sand); }
@@ -85,16 +86,9 @@
 .cw-result p:last-child { margin: 0; }
 /* Deep natural on sand is large-text only, so links here use Deep ocean. */
 .cw .cw-result a:not(.cw-btn) { color: var(--cw-ocean); }
+.cw-support { margin-top: 32px; }
+.cw-support > :last-child { margin-bottom: 0; }
 .cw-form__done { font-family: var(--cw-head); font-size: 20px; font-weight: 500; line-height: 1.25; margin: 0 0 16px; }
-
-/* Review notes: temporary, remove every [data-review] before go-live. */
-.cw-review { background: var(--cw-paper); border-left: 4px solid var(--cw-mist); border-radius: 8px;
-  padding: 12px 16px; margin: 0 0 24px; font-size: 14px; line-height: 1.5; max-width: 64ch; }
-.cw-section--white .cw-review, .cw-card .cw-review { background: var(--cw-paper); }
-.cw-review__label { display: block; font-weight: 600; margin-bottom: 4px; }
-.cw-review p { margin: 0 0 8px; }
-.cw-review p:last-child { margin: 0; }
-.cw-review__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 
 @media (max-width: 720px) {
   .cw-intro { padding: 112px 0 48px; }
