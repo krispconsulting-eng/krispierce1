@@ -47,19 +47,21 @@ function NavGroup({ label, id, items, active }) {
   );
 }
 
-function Nav({ active, variant }) {
+/* quiet: keeps the light header on scroll and leaves out the contact button,
+   for pages with their own main action. */
+function Nav({ active, variant, quiet }) {
   const [open, setOpen] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
   const isLight = variant === 'light';
   React.useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
+    const onScroll = () => setScrolled(!quiet && window.scrollY > 60);
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
   const logoSrc = (isLight && !scrolled) ? '/assets/logo-wordmark.png' : '/assets/logo-wordmark-cream.png';
   return (
-    <header className={'v3-nav' + (isLight ? ' v3-nav--light' : '') + (scrolled ? ' is-scrolled' : '')}>
+    <header className={'v3-nav' + (isLight ? ' v3-nav--light' : '') + (scrolled ? ' is-scrolled' : '') + (quiet ? ' v3-nav--quiet' : '')}>
       <div className="v3-nav__inner">
         <a href="/" className="v3-nav__mark" aria-label="Kris Pierce Consulting">
           <img src={logoSrc} alt="Kris Pierce Consulting" />
@@ -69,7 +71,7 @@ function Nav({ active, variant }) {
             ? <NavGroup key={id} label={label} id={id} items={items} active={active} />
             : <a key={id} href={href} className={active === id ? 'is-active' : ''}>{label}</a>)}
         </nav>
-        <a href="/contact" className="v3-nav__cta">Start a conversation</a>
+        {!quiet && <a href="/contact" className="v3-nav__cta">Start a conversation</a>}
         <button className="v3-nav__burger" aria-label="Menu" onClick={() => setOpen(o => !o)}>
           <Icon name={open ? 'x' : 'menu'} size={22} />
         </button>
