@@ -1,10 +1,17 @@
 /* Kris Pierce Consulting — Privacy statement page.
    Plain-language privacy statement covering the contact form, newsletter
-   signup, and resource downloads (all delivered via Web3Forms).
+   signup, resource downloads, and Caregiver Wellbeing registrations (all
+   delivered via Web3Forms).
    Voice: AU/British spelling, first person, no em dashes.
    Reuses the .page-block chrome from the About page; no new visual language. */
 
 function PrivacyPage() {
+  /* The page renders after load, so the browser can't find a linked section
+     by itself. Used by the Caregiver Wellbeing form's privacy link. */
+  React.useEffect(() => {
+    const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+    if (target) target.scrollIntoView();
+  }, []);
   return (
     <div className="site">
       <a className="skip-link" href="#main-content">Skip to content</a>
@@ -14,9 +21,9 @@ function PrivacyPage() {
           <div className="v3-page-header__inner">
             <span className="v3-overline v3-page-header__overline v3-header-reveal">Privacy</span>
             <h1 className="v3-page-header__title v3-header-reveal">Privacy <b>statement</b></h1>
-            <p className="v3-page-header__lead v3-header-reveal">The short version: I collect only what you type into the
+            <p className="v3-page-header__lead v3-header-reveal">The short version: I collect what you type into the
               forms on this site, I use it to respond to you and to send what you asked for, and I never sell it.
-              The longer version follows. Last updated: July 2026.</p>
+              The longer version follows. Last updated: December 2026.</p>
           </div>
         </section>
 
@@ -39,7 +46,9 @@ function PrivacyPage() {
           <div className="page-block__body">
             <p className="page-prose">The contact form asks for your name, organisation, email, phone number, and a
               message about what you need. The newsletter signup and resource downloads ask for your name and email.
-              That is the lot: no accounts, no profiling, and nothing collected that you have not typed in yourself.</p>
+              Registering for Caregiver Wellbeing asks for your email, and your first name and country if you want to
+              give them. There are no accounts and no profiling. When you send a form, the form service may also record
+              technical details, set out below.</p>
           </div>
         </section>
 
@@ -49,8 +58,12 @@ function PrivacyPage() {
           <div className="page-block__label">How submissions are delivered</div>
           <div className="page-block__body">
             <p className="page-prose">Form submissions are processed by <strong>Web3Forms</strong>, a third-party form
-              service, which delivers them to our inbox. Web3Forms acts as the courier for your message; its handling
-              of submissions in transit is governed by its own privacy policy.</p>
+              service, which emails them to me and keeps its own copy. Web3Forms is based in India and uses service
+              providers that may handle data in several countries, so your details are likely to be stored outside
+              Australia. It keeps submissions for up to three years unless they are deleted sooner, and it may record
+              your IP address, browser, the time, and the page you came from, to deliver messages and block spam. Its
+              handling of your details is covered by
+              its <a href="https://web3forms.com/privacy" target="_blank" rel="noopener">privacy policy</a>.</p>
           </div>
         </section>
 
@@ -62,6 +75,23 @@ function PrivacyPage() {
             <p className="page-prose">Two things only: to respond to your enquiry, and to send the updates or resources
               you asked for. I do not sell your details, and I do not share them with anyone beyond the service
               providers needed to run this site and deliver your message.</p>
+          </div>
+        </section>
+
+        <hr className="page-divider" />
+
+        <section className="page-block" id="caregiver-wellbeing" style={{ scrollMarginTop: '96px' }}>
+          <div className="page-block__label">Caregiver Wellbeing registrations</div>
+          <div className="page-block__body">
+            <p className="page-prose">Caregiver Wellbeing is run by Kris Pierce Consulting. When you register your
+              interest, I collect your email, your agreement to receive emails, and your first name and country if you
+              give them. I use them to email you about Caregiver Wellbeing and nothing else. They are stored in my
+              email and by Web3Forms, as described above.</p>
+            <p className="page-prose">Please don't send health details about yourself or the person you care for. The
+              form doesn't ask for them.</p>
+            <p className="page-prose">To stop the emails, or to have your registration deleted, email
+              <a href="mailto:info@krispierce.com.au"> info@krispierce.com.au</a>. I will remove your details from my
+              records and from Web3Forms.</p>
           </div>
         </section>
 
