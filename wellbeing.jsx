@@ -15,16 +15,47 @@
    The privacy statement (privacy.jsx, "Caregiver Wellbeing registrations")
    describes these fields and where they are stored. Change both together. */
 
+/* Name, icon file, Wheel colour, Wheel label shade (Rose dawn, brand brief v3).
+   Each icon file uses the same two colours as its Wheel wedge and label. */
 const CW_DOMAINS = [
-  ['Body & energy', '#275874'],
-  ['Feelings & emotions', '#5F99B4'],
-  ['People & connection', '#C8D8D4'],
-  ['Purpose & everyday life', '#D8BA8E'],
-  ['Money & practical needs', '#F7E5CC'],
-  ['Home & surroundings', '#B1C0A2'],
-  ['Learning & interests', '#97B6AB'],
-  ['Meaning & what matters', '#4D7765'],
+  ['Body & energy', 'body-energy', '#7CACC1', '#4B7A8E'],
+  ['Feelings & emotions', 'feelings-emotions', '#C7788D', '#A95D72'],
+  ['People & connection', 'people-connection', '#E69677', '#AA5F42'],
+  ['Purpose & everyday life', 'purpose-everyday', '#E9B55A', '#986B00'],
+  ['Money & practical needs', 'money-practical', '#B1C192', '#6A784C'],
+  ['Home & surroundings', 'home-surroundings', '#79AE92', '#4B7E64'],
+  ['Learning & interests', 'learning-interests', '#87C5CE', '#407D86'],
+  ['Meaning & what matters', 'meaning-matters', '#9B85B9', '#7F6A9C'],
 ];
+
+/* A still picture of the Wheel. The eight areas are listed as text below it. */
+function WheelPicture() {
+  const R = 150, r = 57;
+  const at = (radius, deg) => {
+    const a = (deg * Math.PI) / 180;
+    return (radius * Math.cos(a)).toFixed(1) + ' ' + (radius * Math.sin(a)).toFixed(1);
+  };
+  return (
+    <svg className="cw-wheel" viewBox="-300 -215 600 430" role="img"
+      aria-label="The Wheel: eight equal areas of wellbeing, each in its own colour.">
+      {CW_DOMAINS.map(([name, , colour, label], i) => {
+        const start = i * 45 - 90;
+        const mid = ((start + 22.5) * Math.PI) / 180;
+        const x = Math.cos(mid) * 166, y = Math.sin(mid) * 166;
+        const split = name.indexOf('&') + 1;
+        const firstLine = Math.sin(mid) < -0.5 ? y - 26 : Math.sin(mid) > 0.5 ? y + 22 : y - 4;
+        return (
+          <g key={name}>
+            <path fill={colour} d={`M${at(R, start + 0.76)}A${R} ${R} 0 0 1 ${at(R, start + 44.24)}L${at(r, start + 43)}A${r} ${r} 0 0 0 ${at(r, start + 2)}Z`} />
+            <text x={x} y={firstLine} textAnchor={x > 0 ? 'start' : 'end'} fill={label}>
+              {name.slice(0, split)}<tspan x={x} dy="1.15em">{name.slice(split + 1)}</tspan>
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
 
 const CW_MSG = {
   emailMissing: 'Enter your email address.',
@@ -118,8 +149,6 @@ function RegistrationForm() {
 
   return (
     <form className="cw-form" noValidate onSubmit={onSubmit} aria-busy={sending ? 'true' : 'false'}>
-      <p className="cw-body">Be the first to hear when the eight-week Guided Journey opens. We'll email you about
-        Caregiver Wellbeing and nothing else.</p>
       {!CW_LIVE && <p className="cw-meta">Preview only: this form doesn't send anything.</p>}
 
       <div className="cw-field">
@@ -157,7 +186,7 @@ function RegistrationForm() {
       </div>
       {errors.consent && <p id="cw-consent-error" className="cw-error">{CW_MSG[errors.consent]}</p>}
 
-      <p className="cw-meta"><a href="/privacy#caregiver-wellbeing">How your details are stored and used</a></p>
+      <p><a className="cw-tap" href="/privacy#caregiver-wellbeing">How your details are stored and used</a></p>
 
       <button type="submit" className="cw-btn" disabled={sending}>
         {sending ? CW_MSG.sending : 'Register my interest'}
@@ -198,23 +227,28 @@ function WellbeingPage() {
   return (
     <div className="site cw-site">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Nav active="wellbeing" variant="light" />
+      <Nav active="wellbeing" variant="light" quiet />
       <main id="main-content" className="cw">
 
-        <section className="cw-intro" aria-labelledby="cw-title">
-          <div className="cw-wrap">
-            <h1 id="cw-title" className="cw-h1">Caregiver Wellbeing</h1>
-            <p className="cw-tagline">Space for YOU</p>
-            <p className="cw-lead">Caring for someone can leave little room to consider your own wellbeing.
-              Caregiver Wellbeing offers a place to begin.</p>
+        <section className="cw-panel cw-panel--white cw-split cw-intro" aria-labelledby="cw-title">
+          <div>
+            <img className="cw-logo" src="/assets/caregiver/caregiver-wellbeing-logo.svg" width="734" height="288"
+              alt="Caregiver Wellbeing. Space for YOU." />
+            <h1 id="cw-title" className="cw-h1">Caring for someone can leave little room to consider your own
+              wellbeing.</h1>
+            <p className="cw-lead">Caregiver Wellbeing offers a place to begin.</p>
             <p className="cw-body">For anyone providing unpaid care, whether you care for a child, young person,
               adult or ageing parent.</p>
-            <a className="cw-btn" href="#register-interest">Register your interest</a>
+            <div className="cw-actions">
+              <a className="cw-btn" href="#register-interest">Register your interest</a>
+              <a className="cw-tap" href="#support">Need support now?</a>
+            </div>
           </div>
+          <WheelPicture />
         </section>
 
-        <section id="caregiving" className="cw-section cw-section--sand" aria-labelledby="cw-caregiving">
-          <div className="cw-wrap cw-wrap--narrow">
+        <div className="cw-panel cw-panel--sea cw-split cw-split--top">
+          <section id="caregiving" aria-labelledby="cw-caregiving">
             <h2 id="cw-caregiving" className="cw-h2">Your wellbeing belongs in the picture</h2>
             <p className="cw-body">Caring can shape your time, your routines and the choices available to you.
               Your own needs matter within that reality.</p>
@@ -222,67 +256,57 @@ function WellbeingPage() {
               noticing what needs attention and considering what is manageable for you.</p>
             <p className="cw-body">Caregiver Wellbeing brings attention to your own life alongside the care you
               provide.</p>
-          </div>
+          </section>
+          <section id="guided-journey" aria-labelledby="cw-journey">
+            <h2 id="cw-journey" className="cw-h2">An eight-week Guided Journey</h2>
+            <p className="cw-body">The Guided Journey will use One small thing: one action each week, taking
+              less than five minutes.</p>
+            <p className="cw-body">It is a way to make space to consider your wellbeing within everyday life.</p>
+          </section>
+        </div>
+
+        <section id="wheel" className="cw-panel cw-panel--white" aria-labelledby="cw-wheel">
+          <h2 id="cw-wheel" className="cw-h2">The Wheel</h2>
+          <p className="cw-status">Coming soon</p>
+          <p className="cw-body">The Wheel will offer a way to reflect on eight areas of wellbeing:</p>
+          <ul className="cw-domains">
+            {CW_DOMAINS.map(([name, icon]) => (
+              <li key={name}><img src={`/assets/caregiver/icon-${icon}.svg`} width="56" height="56" alt="" />{name}</li>
+            ))}
+          </ul>
+          <p className="cw-body">All eight areas have equal weight. The Wheel is for reflection, with no scores
+            or ranking.</p>
         </section>
 
-        <section id="guided-journey" className="cw-section" aria-labelledby="cw-journey">
-          <div className="cw-wrap">
-            <div className="cw-card">
-              <h2 id="cw-journey" className="cw-h2">An eight-week Guided Journey</h2>
-              <p className="cw-body">The Guided Journey will use One small thing: one action each week, taking
-                less than five minutes.</p>
-              <p className="cw-body">It is a way to make space to consider your wellbeing within everyday life.</p>
-            </div>
+        <section id="register-interest" className="cw-panel cw-panel--sea cw-split cw-split--top" aria-labelledby="cw-register">
+          <div>
+            <h2 id="cw-register" className="cw-h2" tabIndex={-1}>Register your interest</h2>
+            <p className="cw-body">Be the first to hear when the eight-week Guided Journey opens. We'll email you
+              about Caregiver Wellbeing and nothing else.</p>
           </div>
+          <div className="cw-card"><RegistrationForm /></div>
         </section>
 
-        <section id="wheel" className="cw-section cw-section--white" aria-labelledby="cw-wheel">
-          <div className="cw-wrap">
-            <h2 id="cw-wheel" className="cw-h2">The Wheel</h2>
-            <p className="cw-status">Coming soon</p>
-            <p className="cw-body">The Wheel will offer a way to reflect on eight areas of wellbeing:</p>
-            <ul className="cw-domains">
-              {CW_DOMAINS.map(([name, colour]) => (
-                <li key={name}><span className="cw-domains__mark" style={{ background: colour }} aria-hidden="true" />{name}</li>
-              ))}
+        <div className="cw-pair">
+          <section id="support" className="cw-panel cw-panel--white" aria-labelledby="cw-support">
+            <h2 id="cw-support" className="cw-h2">Need support now?</h2>
+            <p className="cw-body">In Australia, call:</p>
+            <ul className="cw-numbers">
+              <li><a className="cw-tap" href="tel:000">000</a> Triple Zero, in an emergency</li>
+              <li><a className="cw-tap" href="tel:131114">13 11 14</a> Lifeline</li>
+              <li><a className="cw-tap" href="tel:1800422737">1800 422 737</a> Carer Gateway, Monday to Friday,
+                8am to 5pm</li>
             </ul>
-            <p className="cw-body">All eight areas have equal weight. The Wheel is for reflection, with no scores
-              or ranking.</p>
-          </div>
-        </section>
-
-        <section id="register-interest" className="cw-section cw-section--mist" aria-labelledby="cw-register">
-          <div className="cw-wrap cw-wrap--narrow">
-            <div className="cw-card">
-              <h2 id="cw-register" className="cw-h2" tabIndex={-1}>Register your interest</h2>
-              <RegistrationForm />
-            </div>
-          </div>
-        </section>
-
-        <section id="sponsorship" className="cw-section cw-section--sand" aria-labelledby="cw-sponsorship">
-          <div className="cw-wrap cw-wrap--narrow">
-            <h2 id="cw-sponsorship" className="cw-h2">Sponsorship</h2>
-            <p className="cw-status cw-status--ocean">Coming soon</p>
-          </div>
-        </section>
-
-        <section id="contact" className="cw-section" aria-labelledby="cw-contact">
-          <div className="cw-wrap cw-wrap--narrow">
+            <p className="cw-body">If you're outside Australia, contact your local emergency or support service.</p>
+          </section>
+          <section id="contact" className="cw-panel cw-panel--white" aria-labelledby="cw-contact">
             <h2 id="cw-contact" className="cw-h2">Contact</h2>
             <p className="cw-body">Caregiver Wellbeing is operated by Kris Pierce Consulting.</p>
-            <p className="cw-body"><a href="mailto:info@krispierce.com.au">info@krispierce.com.au</a></p>
-            <p className="cw-meta">This page provides general wellbeing information, not a diagnosis. If you are
+            <p><a className="cw-tap" href="mailto:info@krispierce.com.au">info@krispierce.com.au</a></p>
+            <p className="cw-body">This page provides general wellbeing information, not a diagnosis. If you are
               worried about your health or wellbeing, talk to your GP.</p>
-            <div className="cw-card cw-support">
-              <h2 className="cw-h2">Need support now?</h2>
-              <p className="cw-body">In Australia, call Triple Zero (<a href="tel:000">000</a>) in an emergency.
-                Lifeline is on <a href="tel:131114">13 11 14</a>. Carer Gateway is on{' '}
-                <a href="tel:1800422737">1800 422 737</a>, Monday to Friday, 8am to 5pm.</p>
-              <p className="cw-body">If you're outside Australia, contact your local emergency or support service.</p>
-            </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </main>
       <Footer />
     </div>

@@ -1,14 +1,17 @@
 /* Caregiver Wellbeing page body.
-   Source of truth: BRAND-BRIEF.md v2 (10 October 2026), Natural Coastal v1.2.
+   Source of truth: brand brief v3, Rose dawn (26 December 2026).
+   Kris, 26 December 2026: keep the page to few colours, little orange, not too
+   much pink. So: warm paper and white lead, sea mist is the one panel colour,
+   and dusty rose is kept for the logo, main button and links. The eight Wheel
+   colours appear only in the Wheel and its matching icons.
    Exact HEX only. Newsreader (headings) + Hanken Grotesk (body, controls).
    Everything is scoped under .cw / .cw-site so the rest of krispierce.com.au
    keeps its own brand. No gradients, shadows, borders on cards, or blobs. */
 
 .cw-site {
   --cw-ocean: #14384A;
-  --cw-natural: #4D7765;
-  --cw-mist: #A8C9D0;
-  --cw-sand: #EADBC8;
+  --cw-rose: #A3485F;
+  --cw-sea: #CFE8E3;
   --cw-paper: #F8F7F2;
   --cw-white: #FFFFFF;
   --cw-head: 'Newsreader', Georgia, serif;
@@ -17,86 +20,100 @@
 }
 /* The site-wide grain overlay is transparency; the brief allows none. */
 .cw-site::after { display: none; }
+.cw-site .v3-nav--quiet { background: var(--cw-paper); }
+/* One left edge: the site header and footer line up with the panels. */
+.cw-site .v3-nav__inner, .cw-site .v3-foot__inner { max-width: 1168px; padding-left: 24px; padding-right: 24px; }
 
 @media (prefers-reduced-motion: no-preference) {
   html:has(body[data-page="wellbeing"]) { scroll-behavior: smooth; }
 }
 
 .cw { background: var(--cw-paper); color: var(--cw-ocean); font-family: var(--cw-text);
-  font-size: 16px; line-height: 1.55; }
+  font-size: 17px; line-height: 1.55; max-width: 1168px; margin: 0 auto; padding: 112px 24px 64px;
+  display: grid; gap: 24px; }
 .cw *, .cw *::before, .cw *::after { box-sizing: border-box; }
+.cw p { margin: 0 0 16px; }
 
-.cw-wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-.cw-wrap--narrow { max-width: 720px; }
+/* Soft panels on one paper ground */
+.cw-panel { border-radius: 18px; padding: 48px; scroll-margin-top: 112px; min-width: 0; }
+.cw-panel > :last-child, .cw-panel section > :last-child { margin-bottom: 0; }
+.cw-panel--white { background: var(--cw-white); }
+.cw-panel--sea { background: var(--cw-sea); }
+.cw-split, .cw-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cw-split { gap: 56px; align-items: center; }
+.cw-split--top { align-items: start; }
+.cw-pair { gap: 24px; }
+.cw-card { background: var(--cw-white); border-radius: 18px; padding: 32px; }
 
-.cw-intro { padding: 136px 0 64px; }
-.cw-section { padding: 64px 0; scroll-margin-top: 96px; }
-.cw-section--sand { background: var(--cw-sand); }
-.cw-section--white { background: var(--cw-white); }
-.cw-section--mist { background: var(--cw-mist); }
+.cw-logo { display: block; width: 240px; height: auto; margin: 0 0 32px; }
+.cw-wheel { display: block; width: 100%; height: auto; font: 500 17px/1 var(--cw-text); }
 
 .cw-h1 { font-family: var(--cw-head); font-weight: 400; font-size: 44px; line-height: 1.15;
-  margin: 0 0 12px; color: var(--cw-ocean); letter-spacing: 0; }
-.cw-tagline { font-family: var(--cw-head); font-weight: 400; font-size: 28px; line-height: 1.25;
-  margin: 0 0 24px; color: var(--cw-ocean); }
-.cw-h2 { font-family: var(--cw-head); font-weight: 400; font-size: 28px; line-height: 1.25;
-  margin: 0 0 16px; color: var(--cw-ocean); letter-spacing: 0; }
-.cw-lead { font-size: 18px; line-height: 1.55; max-width: 60ch; margin: 0 0 16px; }
-.cw-body { font-size: 16px; line-height: 1.55; max-width: 64ch; margin: 0 0 16px; }
-.cw-meta { font-size: 14px; line-height: 1.55; margin: 16px 0; }
-.cw-status { font-size: 15px; font-weight: 600; color: var(--cw-natural); margin: 0 0 16px; }
-.cw-status--ocean { color: var(--cw-ocean); }
+  margin: 0 0 20px; color: var(--cw-ocean); letter-spacing: 0; text-wrap: balance; }
+.cw-h2 { font-family: var(--cw-head); font-weight: 400; font-size: 30px; line-height: 1.25;
+  margin: 0 0 16px; color: var(--cw-ocean); letter-spacing: 0; text-wrap: balance; }
+.cw-lead { font-size: 20px; line-height: 1.5; }
+.cw-body { max-width: 64ch; }
+.cw .cw-meta { font-size: 15px; margin: 16px 0; }
+.cw .cw-status { font-weight: 600; margin: 0 0 8px; }
 
-.cw a:not(.cw-btn) { color: var(--cw-natural); text-decoration: underline; text-underline-offset: 3px; }
+.cw a:not(.cw-btn) { color: var(--cw-rose); text-decoration: underline; text-underline-offset: 3px; }
 .cw a:not(.cw-btn):hover { color: var(--cw-ocean); }
-
-.cw-card { background: var(--cw-white); border-radius: 18px; padding: 32px; border: 0; box-shadow: none; }
+/* Dusty rose is just under 4.5:1 on sea mist, so links there use Deep ocean. */
+.cw .cw-panel--sea > a, .cw .cw-result a:not(.cw-btn) { color: var(--cw-ocean); }
+.cw-tap { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Buttons and focus */
-.cw-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
-  padding: 10px 24px; border-radius: 10px; border: 0; background: var(--cw-ocean); color: var(--cw-paper);
-  font-family: var(--cw-text); font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none;
-  cursor: pointer; margin-top: 8px; }
+.cw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 28px; }
+.cw-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+  padding: 12px 26px; border-radius: 10px; border: 0; background: var(--cw-rose); color: var(--cw-white);
+  font-family: var(--cw-text); font-size: 16px; font-weight: 600; line-height: 1.2; text-decoration: none;
+  cursor: pointer; }
+.cw-btn:hover { background: var(--cw-ocean); }
 .cw-btn:disabled { cursor: progress; }
 .cw a:focus-visible, .cw button:focus-visible, .cw input:focus-visible, .cw [tabindex="-1"]:focus-visible {
   outline: 2px solid var(--cw-ocean); outline-offset: 2px; }
 
-/* Wheel: text list with domain marks on white. Colour never carries meaning alone. */
-.cw-domains { list-style: none; padding: 0; margin: 8px 0 24px; display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; max-width: 640px; }
-.cw-domains li { display: flex; align-items: center; gap: 12px; font-size: 16px; min-height: 32px; }
-.cw-domains__mark { flex: none; width: 20px; height: 20px; border-radius: 4px; }
+/* The eight areas. Every icon has its name beside it. */
+.cw-domains { list-style: none; padding: 0; margin: 28px 0 24px; display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; }
+.cw-domains li { display: flex; flex-direction: column; gap: 10px; font-weight: 500; }
+.cw-numbers { list-style: none; padding: 0; margin: 0 0 16px; }
+.cw-numbers li { display: grid; grid-template-columns: 124px 1fr; align-items: center; min-height: 48px; }
+.cw-numbers a { font-weight: 600; }
 
-/* Form */
-.cw-form { margin-top: 8px; }
+/* Form. The scroll margin keeps a field with an error clear of the header. */
 .cw-field { margin: 16px 0 8px; }
-.cw-field label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 8px; }
-.cw-field input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--cw-ocean);
+.cw-field label { display: block; font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.cw-field input { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--cw-ocean);
   border-radius: 10px; background: var(--cw-white); color: var(--cw-ocean); font-family: var(--cw-text);
   font-size: 16px; }
+.cw-field input, .cw-consent input { scroll-margin: 152px 0 120px; }
 .cw-field input[aria-invalid="true"] { border-width: 2px; }
 .cw-optional { font-weight: 400; }
 .cw-consent { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 0; }
-.cw-consent input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--cw-ocean); }
-.cw-consent label { font-size: 16px; line-height: 1.5; cursor: pointer; }
-.cw-error { font-size: 15px; font-weight: 600; margin: 8px 0 0; color: var(--cw-ocean); }
+.cw-consent input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--cw-rose); }
+.cw-consent label { font-size: 16px; line-height: 1.5; cursor: pointer; min-height: 44px; }
+.cw .cw-error { font-size: 15px; font-weight: 600; margin: 8px 0 0; }
 .cw-error::before { content: "Error: "; }
-.cw-result { margin-top: 16px; padding: 16px; border-radius: 10px; background: var(--cw-sand); }
-.cw-result p { margin: 0 0 8px; }
-.cw-result p:last-child { margin: 0; }
-/* Deep natural on sand is large-text only, so links here use Deep ocean. */
-.cw .cw-result a:not(.cw-btn) { color: var(--cw-ocean); }
-.cw-support { margin-top: 32px; }
-.cw-support > :last-child { margin-bottom: 0; }
-.cw-form__done { font-family: var(--cw-head); font-size: 20px; font-weight: 500; line-height: 1.25; margin: 0 0 16px; }
+.cw-result { margin-top: 16px; padding: 16px; border-radius: 10px; background: var(--cw-sea); }
+.cw .cw-result p { margin: 0 0 8px; }
+.cw .cw-result p:last-child { margin: 0; }
+.cw .cw-form__done { font-family: var(--cw-head); font-size: 22px; font-weight: 500; line-height: 1.25; }
 
+@media (max-width: 900px) {
+  .cw-split { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .cw-wheel { max-width: 520px; margin: 0 auto; }
+  .cw-domains { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 720px) {
-  .cw-intro { padding: 112px 0 48px; }
-  .cw-section { padding: 48px 0; }
-  .cw-wrap { padding: 0 16px; }
-  .cw-h1 { font-size: 32px; }
-  .cw-tagline { font-size: 24px; }
-  .cw-h2 { font-size: 24px; }
+  .cw { padding: 96px 16px 40px; gap: 16px; }
+  .cw-site .v3-nav__inner, .cw-site .v3-foot__inner { padding-left: 16px; padding-right: 16px; }
+  .cw-panel { padding: 28px 20px; }
+  .cw-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .cw-card { padding: 24px 16px; }
-  .cw-domains { grid-template-columns: 1fr; }
+  .cw-logo { width: 208px; margin-bottom: 24px; }
+  .cw-h1 { font-size: 32px; }
+  .cw-h2 { font-size: 25px; }
+  .cw-wheel { font-size: 24px; }
 }
