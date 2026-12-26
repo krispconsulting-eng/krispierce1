@@ -1,18 +1,18 @@
-/* Caregiver Wellbeing: single top-level Wellbeing page.
+/* Caregiver: single top-level Wellbeing page.
 
-   Governing files: DECISIONS.md and BRAND-BRIEF.md (Caregiver Wellbeing,
+   Governing files: DECISIONS.md and BRAND-BRIEF.md (Caregiver,
    10 October 2026) in the project folder. Registration and support copy comes
    from the launch plan (23 December 2026).
 
    Site chrome (Nav, Footer) stays in the Kris Pierce Consulting brand. The
-   page body uses the Caregiver Wellbeing brand, scoped under .cw in
+   page body uses the Caregiver brand, scoped under .cw in
    wellbeing.css.
 
    Registrations go through sendLead (Web3Forms), like the site's other forms.
    Only krispierce.com.au sends: on any other address, such as a preview or
    localhost, the form shows the same states but sends nothing.
 
-   The privacy statement (privacy.jsx, "Caregiver Wellbeing registrations")
+   The privacy statement (privacy.jsx, "Caregiver registrations")
    describes these fields and where they are stored. Change both together. */
 
 /* Name, icon file, Wheel colour, Wheel label shade (Rose dawn, brand brief v3).
@@ -67,7 +67,7 @@ const CW_MSG = {
 };
 
 /* Sent with each registration, so the record shows what was agreed to. */
-const CW_CONSENT = 'I agree to receive emails about Caregiver Wellbeing. I can unsubscribe at any time.';
+const CW_CONSENT = 'I agree to receive emails about Caregiver. I can unsubscribe at any time.';
 
 const CW_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CW_LIVE = /(^|\.)krispierce\.com\.au$/i.test(window.location.hostname);
@@ -81,8 +81,8 @@ function submitRegistration({ firstName, email, country, attemptId }) {
   let timer;
   const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve('unknown'), CW_TIMEOUT_MS); });
   const send = sendLead({
-    subject: 'Caregiver Wellbeing: new registration of interest',
-    from_name: 'Caregiver Wellbeing',
+    subject: 'Caregiver: new registration of interest',
+    from_name: 'Caregiver',
     replyto: email,
     'First name': firstName || 'Not given',
     Email: email,
@@ -232,11 +232,11 @@ function WellbeingPage() {
 
         <section className="cw-panel cw-panel--white cw-split cw-intro" aria-labelledby="cw-title">
           <div>
-            <img className="cw-logo" src="/assets/caregiver/caregiver-wellbeing-logo.svg" width="734" height="288"
-              alt="Caregiver Wellbeing. Space for YOU." />
+            <img className="cw-logo" src="/assets/caregiver/caregiver-logo.svg" width="854" height="274"
+              alt="Caregiver. Space for YOU." />
             <h1 id="cw-title" className="cw-h1">Caring for someone can leave little room to consider your own
               wellbeing.</h1>
-            <p className="cw-lead">Caregiver Wellbeing offers a place to begin.</p>
+            <p className="cw-lead">Caregiver offers a place to begin.</p>
             <p className="cw-body">For anyone providing unpaid care, whether you care for a child, young person,
               adult or ageing parent.</p>
             <div className="cw-actions">
@@ -254,7 +254,7 @@ function WellbeingPage() {
               Your own needs matter within that reality.</p>
             <p className="cw-body">Balance can look different from one week to the next. It can begin with
               noticing what needs attention and considering what is manageable for you.</p>
-            <p className="cw-body">Caregiver Wellbeing brings attention to your own life alongside the care you
+            <p className="cw-body">Caregiver brings attention to your own life alongside the care you
               provide.</p>
           </section>
           <section id="guided-journey" aria-labelledby="cw-journey">
@@ -282,7 +282,7 @@ function WellbeingPage() {
           <div>
             <h2 id="cw-register" className="cw-h2" tabIndex={-1}>Register your interest</h2>
             <p className="cw-body">Be the first to hear when the eight-week Guided Journey opens. We'll email you
-              about Caregiver Wellbeing and nothing else.</p>
+              about Caregiver and nothing else.</p>
           </div>
           <div className="cw-card"><RegistrationForm /></div>
         </section>
@@ -301,7 +301,7 @@ function WellbeingPage() {
           </section>
           <section id="contact" className="cw-panel cw-panel--white" aria-labelledby="cw-contact">
             <h2 id="cw-contact" className="cw-h2">Contact</h2>
-            <p className="cw-body">Caregiver Wellbeing is operated by Kris Pierce Consulting.</p>
+            <p className="cw-body">Caregiver is operated by Kris Pierce Consulting.</p>
             <p><a className="cw-tap" href="mailto:info@krispierce.com.au">info@krispierce.com.au</a></p>
             <p className="cw-body">This page provides general wellbeing information, not a diagnosis. If you are
               worried about your health or wellbeing, talk to your GP.</p>

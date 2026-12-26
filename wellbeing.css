@@ -1,4 +1,4 @@
-/* Caregiver Wellbeing page body.
+/* Caregiver page body.
    Source of truth: brand brief v3, Rose dawn (26 December 2026).
    Kris, 26 December 2026: keep the page to few colours, little orange, not too
    much pink. So: warm paper and white lead, sea mist is the one panel colour,
@@ -45,7 +45,7 @@
 .cw-pair { gap: 24px; }
 .cw-card { background: var(--cw-white); border-radius: 18px; padding: 32px; }
 
-.cw-logo { display: block; width: 240px; height: auto; margin: 0 0 32px; }
+.cw-logo { display: block; width: 280px; height: auto; margin: 0 0 32px; }
 .cw-wheel { display: block; width: 100%; height: auto; font: 500 17px/1 var(--cw-text); }
 
 .cw-h1 { font-family: var(--cw-head); font-weight: 400; font-size: 44px; line-height: 1.15;
@@ -112,7 +112,7 @@
   .cw-panel { padding: 28px 20px; }
   .cw-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .cw-card { padding: 24px 16px; }
-  .cw-logo { width: 208px; margin-bottom: 24px; }
+  .cw-logo { width: 240px; margin-bottom: 24px; }
   .cw-h1 { font-size: 32px; }
   .cw-h2 { font-size: 25px; }
   .cw-wheel { font-size: 24px; }
