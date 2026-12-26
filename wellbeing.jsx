@@ -16,8 +16,7 @@
    describes these fields and where they are stored. Change both together. */
 
 /* Name, icon file, Wheel colour, Wheel label shade (Rose dawn, brand brief v3).
-   The icons use one pair of sea colours here, so the Wheel is the only place
-   all eight colours appear. */
+   Each icon file uses the same two colours as its Wheel wedge and label. */
 const CW_DOMAINS = [
   ['Body & energy', 'body-energy', '#7CACC1', '#4B7A8E'],
   ['Feelings & emotions', 'feelings-emotions', '#C7788D', '#A95D72'],
