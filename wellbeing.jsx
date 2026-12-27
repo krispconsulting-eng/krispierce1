@@ -193,8 +193,8 @@ function WellbeingPage() {
         <section className="cw-panel cw-panel--white cw-split cw-intro" aria-labelledby="cw-title">
           <div>
             <div className="cw-brand">
-              <img src="/assets/caregiver/symbol-colour.svg" width="990" height="1004" alt="" />
-              <p><strong>Carer Wellbeing</strong>Eight dimensions of balance, distilled for real life</p>
+              <img src="/assets/caregiver/carer-wellbeing-logo.svg" width="816" height="276" alt="Carer Wellbeing" />
+              <p>Eight dimensions of balance, distilled for real life</p>
             </div>
             <h1 id="cw-title" className="cw-h1">You look after someone. And you?</h1>
             <p className="cw-lead">Eight parts of your life, looked at one small piece at a time.</p>
