@@ -6,7 +6,7 @@
    Guided Journey and must not be added here.
 
    Answers stay in this browser (localStorage) and are never sent. The privacy
-   statement (privacy.jsx, "Carer Wellbeing free survey") says so: change both
+   statement (privacy.jsx, "The free Wheel survey") says so: change both
    together. No scores: the result never shows a number or ranks the areas. */
 
 /* Name, icon file, Wheel colour, Wheel label shade (Rose dawn, brand brief v3).
@@ -214,7 +214,7 @@ function FreeSurvey() {
       <p className="cw-body">Think about how things have felt over the past two weeks. Choose the response that feels
         closest for each statement. There are no right answers. You can pause and come back.</p>
       <p className="cw-body">Eight statements, one for each part of the Wheel. Your answers stay on this device and are
-        not sent to anyone. If you share this device, clear them when you finish. <a href="/privacy#carer-wellbeing-survey">How
+        not sent to anyone. If you share this device, clear them when you finish. <a href="/privacy#wheel-survey">How
         this works</a>.</p>
       <div className="cw-actions">
         <button type="button" className="cw-btn" onClick={() => (started && !open.length ? go('result') : go('ask', open[0] || 0))}>

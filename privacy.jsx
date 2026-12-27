@@ -97,8 +97,8 @@ function PrivacyPage() {
 
         <hr className="page-divider" />
 
-        <section className="page-block" id="carer-wellbeing-survey" style={{ scrollMarginTop: '96px' }}>
-          <div className="page-block__label">Carer Wellbeing free survey</div>
+        <section className="page-block" id="wheel-survey" style={{ scrollMarginTop: '96px' }}>
+          <div className="page-block__label">The free Wheel survey</div>
           <div className="page-block__body">
             <p className="page-prose">Your answers to the free survey are kept in your own browser, so you can pause and
               come back. They are not sent to me or to anyone else, and I can't see them.</p>
