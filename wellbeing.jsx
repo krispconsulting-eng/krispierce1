@@ -1,61 +1,21 @@
-/* Caregiver: single top-level Wellbeing page.
+/* Carer Wellbeing: single top-level Wellbeing page.
 
-   Governing files: DECISIONS.md and BRAND-BRIEF.md (Caregiver,
-   10 October 2026) in the project folder. Registration and support copy comes
+   Governing files: DECISIONS.md and BRAND-BRIEF.md (Carer Wellbeing,
+   name and tagline of 27 December 2026) in the project folder. Registration and support copy comes
    from the launch plan (23 December 2026).
 
    Site chrome (Nav, Footer) stays in the Kris Pierce Consulting brand. The
-   page body uses the Caregiver brand, scoped under .cw in
+   page body uses the Carer Wellbeing brand, scoped under .cw in
    wellbeing.css.
 
    Registrations go through sendLead (Web3Forms), like the site's other forms.
    Only krispierce.com.au sends: on any other address, such as a preview or
    localhost, the form shows the same states but sends nothing.
 
-   The privacy statement (privacy.jsx, "Caregiver registrations")
+   The privacy statement (privacy.jsx, "Carer Wellbeing registrations")
    describes these fields and where they are stored. Change both together. */
 
-/* Name, icon file, Wheel colour, Wheel label shade (Rose dawn, brand brief v3).
-   Each icon file uses the same two colours as its Wheel wedge and label. */
-const CW_DOMAINS = [
-  ['Body & energy', 'body-energy', '#7CACC1', '#4B7A8E'],
-  ['Feelings & emotions', 'feelings-emotions', '#C7788D', '#A95D72'],
-  ['People & connection', 'people-connection', '#E69677', '#AA5F42'],
-  ['Purpose & everyday life', 'purpose-everyday', '#E9B55A', '#986B00'],
-  ['Money & practical needs', 'money-practical', '#B1C192', '#6A784C'],
-  ['Home & surroundings', 'home-surroundings', '#79AE92', '#4B7E64'],
-  ['Learning & interests', 'learning-interests', '#87C5CE', '#407D86'],
-  ['Meaning & what matters', 'meaning-matters', '#9B85B9', '#7F6A9C'],
-];
-
-/* A still picture of the Wheel. The eight areas are listed as text below it. */
-function WheelPicture() {
-  const R = 150, r = 57;
-  const at = (radius, deg) => {
-    const a = (deg * Math.PI) / 180;
-    return (radius * Math.cos(a)).toFixed(1) + ' ' + (radius * Math.sin(a)).toFixed(1);
-  };
-  return (
-    <svg className="cw-wheel" viewBox="-300 -215 600 430" role="img"
-      aria-label="The Wheel: eight equal areas of wellbeing, each in its own colour.">
-      {CW_DOMAINS.map(([name, , colour, label], i) => {
-        const start = i * 45 - 90;
-        const mid = ((start + 22.5) * Math.PI) / 180;
-        const x = Math.cos(mid) * 166, y = Math.sin(mid) * 166;
-        const split = name.indexOf('&') + 1;
-        const firstLine = Math.sin(mid) < -0.5 ? y - 26 : Math.sin(mid) > 0.5 ? y + 22 : y - 4;
-        return (
-          <g key={name}>
-            <path fill={colour} d={`M${at(R, start + 0.76)}A${R} ${R} 0 0 1 ${at(R, start + 44.24)}L${at(r, start + 43)}A${r} ${r} 0 0 0 ${at(r, start + 2)}Z`} />
-            <text x={x} y={firstLine} textAnchor={x > 0 ? 'start' : 'end'} fill={label}>
-              {name.slice(0, split)}<tspan x={x} dy="1.15em">{name.slice(split + 1)}</tspan>
-            </text>
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
+/* The Wheel and the free survey are in wellbeing-wheel.jsx. */
 
 const CW_MSG = {
   emailMissing: 'Enter your email address.',
@@ -67,7 +27,7 @@ const CW_MSG = {
 };
 
 /* Sent with each registration, so the record shows what was agreed to. */
-const CW_CONSENT = 'I agree to receive emails about Caregiver. I can unsubscribe at any time.';
+const CW_CONSENT = 'I agree to receive emails about Carer Wellbeing. I can unsubscribe at any time.';
 
 const CW_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CW_LIVE = /(^|\.)krispierce\.com\.au$/i.test(window.location.hostname);
@@ -81,8 +41,8 @@ function submitRegistration({ firstName, email, country, attemptId }) {
   let timer;
   const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve('unknown'), CW_TIMEOUT_MS); });
   const send = sendLead({
-    subject: 'Caregiver: new registration of interest',
-    from_name: 'Caregiver',
+    subject: 'Carer Wellbeing: new registration of interest',
+    from_name: 'Carer Wellbeing',
     replyto: email,
     'First name': firstName || 'Not given',
     Email: email,
@@ -232,59 +192,69 @@ function WellbeingPage() {
 
         <section className="cw-panel cw-panel--white cw-split cw-intro" aria-labelledby="cw-title">
           <div>
-            <img className="cw-logo" src="/assets/caregiver/caregiver-logo.svg" width="854" height="274"
-              alt="Caregiver. Space for YOU." />
-            <h1 id="cw-title" className="cw-h1">Caring for someone can leave little room to consider your own
-              wellbeing.</h1>
-            <p className="cw-lead">Caregiver offers a place to begin.</p>
+            <div className="cw-brand">
+              <img src="/assets/caregiver/symbol-colour.svg" width="990" height="1004" alt="" />
+              <p><strong>Carer Wellbeing</strong>Eight dimensions of balance, distilled for real life</p>
+            </div>
+            <h1 id="cw-title" className="cw-h1">You look after someone. And you?</h1>
+            <p className="cw-lead">Eight parts of your life, looked at one small piece at a time.</p>
             <p className="cw-body">For anyone providing unpaid care, whether you care for a child, young person,
-              adult or ageing parent.</p>
+              adult or ageing parent. You don't need spare time to begin. The free survey is eight statements.</p>
             <div className="cw-actions">
-              <a className="cw-btn" href="#register-interest">Register your interest</a>
+              <a className="cw-btn" href="#wheel">Try the free survey</a>
               <a className="cw-tap" href="#support">Need support now?</a>
             </div>
           </div>
-          <WheelPicture />
+          <CarerWheel label="The Wheel: eight equal parts of life, each in its own colour." />
         </section>
 
-        <div className="cw-panel cw-panel--sea cw-split cw-split--top">
-          <section id="caregiving" aria-labelledby="cw-caregiving">
-            <h2 id="cw-caregiving" className="cw-h2">Your wellbeing belongs in the picture</h2>
-            <p className="cw-body">Caring can shape your time, your routines and the choices available to you.
-              Your own needs matter within that reality.</p>
-            <p className="cw-body">Balance can look different from one week to the next. It can begin with
-              noticing what needs attention and considering what is manageable for you.</p>
-            <p className="cw-body">Caregiver brings attention to your own life alongside the care you
-              provide.</p>
-          </section>
-          <section id="guided-journey" aria-labelledby="cw-journey">
-            <h2 id="cw-journey" className="cw-h2">An eight-week Guided Journey</h2>
-            <p className="cw-body">The Guided Journey will use One small thing: one action each week, taking
-              less than five minutes.</p>
-            <p className="cw-body">It is a way to make space to consider your wellbeing within everyday life.</p>
-          </section>
-        </div>
+        <section id="how-it-works" className="cw-panel cw-panel--sea cw-split" aria-labelledby="cw-how">
+          <div>
+            <h2 id="cw-how" className="cw-h2">What the Wheel shows you</h2>
+            <p className="cw-body">Each wedge is one part of your life. The further it reaches, the more that part is
+              working for you at the moment.</p>
+            <p className="cw-body">Caring can pull the wedges out of line. You might be keeping up with exercise while
+              money worries go unopened on the bench, or holding the house together while nobody asks how you are.</p>
+            <p className="cw-body">The aim is to bring the wedges closer to the same level, by giving a little attention
+              to the parts that get missed. Some of what holds a wedge back is out of your hands, and the Wheel isn't a
+              judgement of how you're doing.</p>
+          </div>
+          <div className="cw-card">
+            <CarerWheel values={CW_EXAMPLE} label="An example Wheel with uneven wedges." />
+            <p className="cw-meta">An example. Body &amp; energy reaches the edge, while Money &amp; practical needs and
+              Feelings &amp; emotions sit close to the centre.</p>
+          </div>
+        </section>
 
         <section id="wheel" className="cw-panel cw-panel--white" aria-labelledby="cw-wheel">
-          <h2 id="cw-wheel" className="cw-h2">The Wheel</h2>
-          <p className="cw-status">Coming soon</p>
-          <p className="cw-body">The Wheel will offer a way to reflect on eight areas of wellbeing:</p>
-          <ul className="cw-domains">
-            {CW_DOMAINS.map(([name, icon]) => (
-              <li key={name}><img src={`/assets/caregiver/icon-${icon}.svg`} width="56" height="56" alt="" />{name}</li>
-            ))}
-          </ul>
-          <p className="cw-body">All eight areas have equal weight. The Wheel is for reflection, with no scores
-            or ranking.</p>
+          <h2 id="cw-wheel" className="cw-h2">The free survey</h2>
+          <FreeSurvey />
         </section>
 
         <section id="register-interest" className="cw-panel cw-panel--sea cw-split cw-split--top" aria-labelledby="cw-register">
           <div>
-            <h2 id="cw-register" className="cw-h2" tabIndex={-1}>Register your interest</h2>
-            <p className="cw-body">Be the first to hear when the eight-week Guided Journey opens. We'll email you
-              about Caregiver and nothing else.</p>
+            <h2 id="cw-register" className="cw-h2" tabIndex={-1}>The eight-week Guided Journey</h2>
+            <p className="cw-body">The free survey gives you a first look. The Journey will work through all eight parts,
+              a small piece at a time, with a fuller survey and your own Wheel.</p>
+            <p className="cw-body">Each week asks for One small thing, taking less than five minutes. If a week falls
+              apart, you pick up where you left off.</p>
+            <p className="cw-body">It isn't open yet. Register your interest and be the first to hear when it is. We'll email you
+              about Carer Wellbeing and nothing else.</p>
           </div>
           <div className="cw-card"><RegistrationForm /></div>
+        </section>
+
+        <section id="speaking" className="cw-panel cw-panel--white cw-split cw-split--top" aria-labelledby="cw-speaking">
+          <div>
+            <h2 id="cw-speaking" className="cw-h2">For workplaces and organisations</h2>
+            <p className="cw-body">Many people at work are also caring for someone, and it often goes unsaid. Kris Pierce
+              can speak to your team about caring, work and the eight parts of the Wheel.</p>
+          </div>
+          <div>
+            <h3 className="cw-h3">Ask about a talk</h3>
+            <p className="cw-body">Email <a href="mailto:info@krispierce.com.au">info@krispierce.com.au</a> with your
+              organisation, the audience and a rough date.</p>
+          </div>
         </section>
 
         <div className="cw-pair">
@@ -301,7 +271,7 @@ function WellbeingPage() {
           </section>
           <section id="contact" className="cw-panel cw-panel--white" aria-labelledby="cw-contact">
             <h2 id="cw-contact" className="cw-h2">Contact</h2>
-            <p className="cw-body">Caregiver is operated by Kris Pierce Consulting.</p>
+            <p className="cw-body">Carer Wellbeing is operated by Kris Pierce Consulting.</p>
             <p><a className="cw-tap" href="mailto:info@krispierce.com.au">info@krispierce.com.au</a></p>
             <p className="cw-body">This page provides general wellbeing information, not a diagnosis. If you are
               worried about your health or wellbeing, talk to your GP.</p>

@@ -1,13 +1,13 @@
 /* Kris Pierce Consulting — Privacy statement page.
    Plain-language privacy statement covering the contact form, newsletter
-   signup, resource downloads, and Caregiver registrations (all
+   signup, resource downloads, and Carer Wellbeing registrations (all
    delivered via Web3Forms).
    Voice: AU/British spelling, first person, no em dashes.
    Reuses the .page-block chrome from the About page; no new visual language. */
 
 function PrivacyPage() {
   /* The page renders after load, so the browser can't find a linked section
-     by itself. Used by the Caregiver form's privacy link. */
+     by itself. Used by the Carer Wellbeing form's privacy link. */
   React.useEffect(() => {
     const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
     if (target) target.scrollIntoView();
@@ -46,7 +46,7 @@ function PrivacyPage() {
           <div className="page-block__body">
             <p className="page-prose">The contact form asks for your name, organisation, email, phone number, and a
               message about what you need. The newsletter signup and resource downloads ask for your name and email.
-              Registering for Caregiver asks for your email, and your first name and country if you want to
+              Registering for Carer Wellbeing asks for your email, and your first name and country if you want to
               give them. There are no accounts and no profiling. When you send a form, the form service may also record
               technical details, set out below.</p>
           </div>
@@ -81,17 +81,29 @@ function PrivacyPage() {
         <hr className="page-divider" />
 
         <section className="page-block" id="caregiver-wellbeing" style={{ scrollMarginTop: '96px' }}>
-          <div className="page-block__label">Caregiver registrations</div>
+          <div className="page-block__label">Carer Wellbeing registrations</div>
           <div className="page-block__body">
-            <p className="page-prose">Caregiver is run by Kris Pierce Consulting. When you register your
+            <p className="page-prose">Carer Wellbeing is run by Kris Pierce Consulting. When you register your
               interest, I collect your email, your agreement to receive emails, and your first name and country if you
-              give them. I use them to email you about Caregiver and nothing else. They are stored in my
+              give them. I use them to email you about Carer Wellbeing and nothing else. They are stored in my
               email and by Web3Forms, as described above.</p>
             <p className="page-prose">Please don't send health details about yourself or the person you care for. The
               form doesn't ask for them.</p>
             <p className="page-prose">To stop the emails, or to have your registration deleted, email
               <a href="mailto:info@krispierce.com.au"> info@krispierce.com.au</a>. I will remove your details from my
               records and from Web3Forms.</p>
+          </div>
+        </section>
+
+        <hr className="page-divider" />
+
+        <section className="page-block" id="wheel-survey" style={{ scrollMarginTop: '96px' }}>
+          <div className="page-block__label">The free Wheel survey</div>
+          <div className="page-block__body">
+            <p className="page-prose">Your answers to the free survey are kept in your own browser, so you can pause and
+              come back. They are not sent to me or to anyone else, and I can't see them.</p>
+            <p className="page-prose">Anyone who uses the same browser could see them. To remove them, choose "Clear my
+              answers" in the survey, or clear this site's data in your browser settings.</p>
           </div>
         </section>
 
