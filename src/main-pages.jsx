@@ -19,6 +19,7 @@ import '../sections2.jsx';
 import '../pages.jsx';
 import '../work-with-me.jsx';
 import '../privacy.jsx';
+import '../wellbeing-wheel.jsx';
 import '../wellbeing.jsx';
 import '../spectrum.jsx';
 import '../service-pages-data.js';
