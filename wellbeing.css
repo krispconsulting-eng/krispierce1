@@ -1,4 +1,4 @@
-/* Caregiver page body.
+/* Carer Wellbeing page body.
    Source of truth: brand brief v3, Rose dawn (26 December 2026).
    Kris, 26 December 2026: keep the page to few colours, little orange, not too
    much pink. So: warm paper and white lead, sea mist is the one panel colour,
@@ -45,7 +45,11 @@
 .cw-pair { gap: 24px; }
 .cw-card { background: var(--cw-white); border-radius: 18px; padding: 32px; }
 
-.cw-logo { display: block; width: 280px; height: auto; margin: 0 0 32px; }
+/* The symbol beside the name as page text, until logo files with the new name exist. */
+.cw-brand { display: flex; align-items: center; gap: 16px; margin: 0 0 32px; }
+.cw-brand img { display: block; flex: none; width: 80px; height: auto; }
+.cw-brand p { margin: 0; max-width: 30ch; }
+.cw-brand strong { display: block; font-size: 20px; font-weight: 600; }
 .cw-wheel { display: block; width: 100%; height: auto; font: 500 17px/1 var(--cw-text); }
 
 .cw-h1 { font-family: var(--cw-head); font-weight: 400; font-size: 44px; line-height: 1.15;
@@ -112,7 +116,7 @@
   .cw-panel { padding: 28px 20px; }
   .cw-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .cw-card { padding: 24px 16px; }
-  .cw-logo { width: 240px; margin-bottom: 24px; }
+  .cw-brand { margin-bottom: 24px; }
   .cw-h1 { font-size: 32px; }
   .cw-h2 { font-size: 25px; }
   .cw-wheel { font-size: 24px; }

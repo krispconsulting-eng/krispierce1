@@ -106,7 +106,7 @@ const NEED_OPTIONS = [
   { value: 'Industry or sponsor support', label: 'Industry or sponsor support' },
   { value: 'Advocacy or advocate training', label: 'Advocacy or advocate training' },
   { value: 'Not-for-profit mentoring', label: 'Not-for-profit mentoring' },
-  { value: 'Caregiver wellbeing', label: 'Caregiver wellbeing' },
+  { value: 'Carer wellbeing', label: 'Carer wellbeing' },
   { value: 'Speaking or facilitation', label: 'Speaking or facilitation' },
   { value: 'Something else', label: 'Something else' },
 ];
