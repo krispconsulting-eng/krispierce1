@@ -111,12 +111,16 @@
 /* Form. The scroll margin keeps a field with an error clear of the header. */
 .cw-field { margin: 16px 0 8px; }
 .cw-field label { display: block; font-size: 16px; font-weight: 600; margin-bottom: 8px; }
-.cw-field input { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--cw-ocean);
+.cw-field input, .cw-field select { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--cw-ocean);
   border-radius: 10px; background: var(--cw-white); color: var(--cw-ocean); font-family: var(--cw-text);
   font-size: 16px; }
-.cw-field input, .cw-consent input { scroll-margin: 152px 0 120px; }
-.cw-field input[aria-invalid="true"] { border-width: 2px; }
+.cw-field input, .cw-field select, .cw-choice input, .cw-consent input { scroll-margin: 152px 0 120px; }
+.cw-field input[aria-invalid="true"], .cw-field select[aria-invalid="true"] { border-width: 2px; }
 .cw-optional { font-weight: 400; }
+.cw-choices { border: 0; margin: 20px 0 8px; padding: 0; min-width: 0; }
+.cw-choices legend { font-size: 16px; font-weight: 600; padding: 0; margin-bottom: 4px; }
+.cw-choice { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16px; cursor: pointer; }
+.cw-choice input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--cw-rose); }
 .cw-consent { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 0; }
 .cw-consent input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--cw-rose); }
 .cw-consent label { font-size: 16px; line-height: 1.5; cursor: pointer; min-height: 44px; }
