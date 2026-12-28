@@ -46,8 +46,8 @@ function PrivacyPage() {
           <div className="page-block__body">
             <p className="page-prose">The contact form asks for your name, organisation, email, phone number, and a
               message about what you need. The newsletter signup and resource downloads ask for your name and email.
-              Registering for Carer Wellbeing asks for your email, and your first name and country if you want to
-              give them. There are no accounts and no profiling. When you send a form, the form service may also record
+              Registering for Carer Wellbeing asks for your name, email, age group, who you care for (such as a
+              child or a parent), country and state. There are no accounts and no profiling. When you send a form, the form service may also record
               technical details, set out below.</p>
           </div>
         </section>
@@ -72,8 +72,8 @@ function PrivacyPage() {
         <section className="page-block">
           <div className="page-block__label">How I use your details</div>
           <div className="page-block__body">
-            <p className="page-prose">Two things only: to respond to your enquiry, and to send the updates or resources
-              you asked for. I do not sell your details, and I do not share them with anyone beyond the service
+            <p className="page-prose">To respond to your enquiry, and to send the updates or resources you asked for.
+              Carer Wellbeing registrations have one more use, set out below. I do not sell your details, and I do not share them with anyone beyond the service
               providers needed to run this site and deliver your message.</p>
           </div>
         </section>
@@ -84,11 +84,14 @@ function PrivacyPage() {
           <div className="page-block__label">Carer Wellbeing registrations</div>
           <div className="page-block__body">
             <p className="page-prose">Carer Wellbeing is run by Kris Pierce Consulting. When you register your
-              interest, I collect your email, your agreement to receive emails, and your first name and country if you
-              give them. I use them to email you about Carer Wellbeing and nothing else. They are stored in my
-              email and by Web3Forms, as described above.</p>
-            <p className="page-prose">Please don't send health details about yourself or the person you care for. The
-              form doesn't ask for them.</p>
+              interest, I collect your name, email, age group, who you care for (such as a child or a parent), country,
+              state, and your agreement to receive emails. You can choose "Prefer not to say" for your age and for who
+              you care for.</p>
+            <p className="page-prose">I use your name and email to contact you about Carer Wellbeing. I use the other
+              answers to understand who it reaches and to make it more useful. If I report on them, I use totals only,
+              never names. Your details are stored in my email and by Web3Forms, as described above.</p>
+            <p className="page-prose">Please don't send the name or health details of the person you care for, or health
+              details about yourself. The form doesn't ask for them.</p>
             <p className="page-prose">To stop the emails, or to have your registration deleted, email
               <a href="mailto:info@krispierce.com.au"> info@krispierce.com.au</a>. I will remove your details from my
               records and from Web3Forms.</p>

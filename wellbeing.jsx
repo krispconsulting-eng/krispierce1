@@ -18,6 +18,11 @@
 /* The Wheel and the free survey are in wellbeing-wheel.jsx. */
 
 const CW_MSG = {
+  nameMissing: 'Enter your name.',
+  ageMissing: 'Choose an age group, or "Prefer not to say".',
+  caringForMissing: 'Choose at least one, or "Prefer not to say".',
+  countryMissing: 'Choose your country.',
+  stateMissing: 'Choose your state or territory.',
   emailMissing: 'Enter your email address.',
   emailInvalid: 'Check your email address and try again.',
   consentMissing: 'Tick the box to agree to receive emails.',
@@ -29,6 +34,24 @@ const CW_MSG = {
 /* Sent with each registration, so the record shows what was agreed to. */
 const CW_CONSENT = 'I agree to receive emails about Carer Wellbeing. I can unsubscribe at any time.';
 
+const CW_NOT_SAID = 'Prefer not to say';
+const CW_AGES = ['Under 18', '18 to 24', '25 to 34', '35 to 44', '45 to 54', '55 to 64', '65 to 74', '75 or over', CW_NOT_SAID];
+/* Relationship only. The form never asks for the person's name or health. */
+const CW_CARING_FOR = ['My child, of any age', 'My partner', 'My parent', 'My grandparent', 'My brother or sister',
+  'Another family member', 'A friend or neighbour', 'Someone else', CW_NOT_SAID];
+const CW_AU_STATES = ['Australian Capital Territory', 'New South Wales', 'Northern Territory', 'Queensland',
+  'South Australia', 'Tasmania', 'Victoria', 'Western Australia'];
+const CW_COUNTRIES = (() => {
+  const codes = ('AF AL DZ AD AO AG AR AM AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI KH CM CA CV CF TD '
+    + 'CL CN CO KM CG CD CK CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN '
+    + 'GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI XK KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW '
+    + 'MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG NU MK NO OM PK PW PS PA PG PY PE PH PL '
+    + 'PT QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO '
+    + 'TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW').split(' ');
+  const names = new Intl.DisplayNames(['en-AU'], { type: 'region' });
+  return codes.map((c) => names.of(c)).sort((a, b) => a.localeCompare(b, 'en-AU'));
+})();
+
 const CW_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CW_LIVE = /(^|\.)krispierce\.com\.au$/i.test(window.location.hostname);
 const CW_TIMEOUT_MS = 20000;
@@ -36,7 +59,7 @@ const CW_TIMEOUT_MS = 20000;
 /* Resolves to 'accepted' only once Web3Forms confirms receipt, 'failed' when
    it refuses, and 'unknown' when there is no readable answer (a timeout or a
    dropped connection), because the registration may have arrived. */
-function submitRegistration({ firstName, email, country, attemptId }) {
+function submitRegistration({ name, email, age, caringFor, country, state, attemptId }) {
   if (!CW_LIVE) return new Promise((resolve) => setTimeout(() => resolve('accepted'), 700));
   let timer;
   const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve('unknown'), CW_TIMEOUT_MS); });
@@ -44,9 +67,12 @@ function submitRegistration({ firstName, email, country, attemptId }) {
     subject: 'Carer Wellbeing: new registration of interest',
     from_name: 'Carer Wellbeing',
     replyto: email,
-    'First name': firstName || 'Not given',
+    Name: name,
     Email: email,
-    Country: country || 'Not given',
+    Age: age,
+    'Cares for': caringFor.join('; '),
+    Country: country,
+    State: state || 'Not given',
     Consent: 'Yes: "' + CW_CONSENT + '"',
     Reference: attemptId,
   }).then(() => 'accepted', (err) => (err instanceof TypeError ? 'unknown' : 'failed'));
@@ -54,11 +80,12 @@ function submitRegistration({ firstName, email, country, attemptId }) {
 }
 
 function RegistrationForm() {
-  const [form, setForm] = React.useState({ firstName: '', email: '', country: '', consent: false, check: '' });
+  const [form, setForm] = React.useState({
+    name: '', email: '', age: '', caringFor: [], country: '', state: '', consent: false, check: '',
+  });
   const [errors, setErrors] = React.useState({});
   const [status, setStatus] = React.useState('idle');
-  const emailRef = React.useRef(null);
-  const consentRef = React.useRef(null);
+  const formRef = React.useRef(null);
   const resultRef = React.useRef(null);
   const attemptRef = React.useRef(null);
 
@@ -69,17 +96,49 @@ function RegistrationForm() {
     setErrors((er) => (er[key] ? { ...er, [key]: undefined } : er));
   };
 
+  /* A state belongs to its country, so changing country clears it. */
+  const setCountry = (e) => {
+    const country = e.target.value;
+    setForm((f) => ({ ...f, country, state: '' }));
+    setErrors((er) => ({ ...er, country: undefined, state: undefined }));
+  };
+  /* "Prefer not to say" and the other answers rule each other out. */
+  const toggleCaring = (option) => () => {
+    setForm((f) => {
+      if (f.caringFor.includes(option)) return { ...f, caringFor: f.caringFor.filter((o) => o !== option) };
+      if (option === CW_NOT_SAID) return { ...f, caringFor: [option] };
+      return { ...f, caringFor: CW_CARING_FOR.filter((o) => o === option || (o !== CW_NOT_SAID && f.caringFor.includes(o))) };
+    });
+    setErrors((er) => ({ ...er, caringFor: undefined }));
+  };
+  const inAustralia = form.country === 'Australia';
+  const invalid = (key) => ({
+    'aria-invalid': errors[key] ? 'true' : 'false',
+    'aria-describedby': errors[key] ? 'cw-' + key + '-error' : undefined,
+  });
+  const error = (key) => errors[key] && <p id={'cw-' + key + '-error'} className="cw-error">{CW_MSG[errors[key]]}</p>;
+
   const onSubmit = (e) => {
     e.preventDefault();
     if (sending) return;
     const email = form.email.trim();
     const next = {};
+    if (!form.name.trim()) next.name = 'nameMissing';
     if (!email) next.email = 'emailMissing';
     else if (!CW_EMAIL_RE.test(email)) next.email = 'emailInvalid';
+    if (!form.age) next.age = 'ageMissing';
+    if (!form.caringFor.length) next.caringFor = 'caringForMissing';
+    if (!form.country) next.country = 'countryMissing';
+    if (inAustralia && !form.state) next.state = 'stateMissing';
     if (!form.consent) next.consent = 'consentMissing';
     setErrors(next);
-    if (next.email) { emailRef.current && emailRef.current.focus(); return; }
-    if (next.consent) { consentRef.current && consentRef.current.focus(); return; }
+    /* Keys were added in page order, so the first is the highest on the page. */
+    const first = Object.keys(next)[0];
+    if (first) {
+      const field = formRef.current && formRef.current.querySelector('[data-field="' + first + '"]');
+      if (field) field.focus();
+      return;
+    }
     /* Hidden field: only automated form fillers see it. Say it failed rather
        than thank someone whose browser filled it in. */
     if (form.check) { setStatus('failed'); return; }
@@ -89,7 +148,8 @@ function RegistrationForm() {
     }
     setStatus('sending');
     submitRegistration({
-      firstName: form.firstName.trim(), email, country: form.country.trim(), attemptId: attemptRef.current.id,
+      name: form.name.trim(), email, age: form.age, caringFor: form.caringFor, country: form.country,
+      state: form.state.trim(), attemptId: attemptRef.current.id,
     }).then(setStatus);
   };
 
@@ -108,43 +168,89 @@ function RegistrationForm() {
   }
 
   return (
-    <form className="cw-form" noValidate onSubmit={onSubmit} aria-busy={sending ? 'true' : 'false'}>
+    <form className="cw-form" ref={formRef} noValidate onSubmit={onSubmit} aria-busy={sending ? 'true' : 'false'}>
       {!CW_LIVE && <p className="cw-meta">Preview only: this form doesn't send anything.</p>}
 
       <div className="cw-field">
-        <label htmlFor="cw-first-name">First name <span className="cw-optional">(optional)</span></label>
-        <input id="cw-first-name" type="text" name="given-name" autoComplete="given-name" maxLength={80}
-          value={form.firstName} onChange={set('firstName')} />
+        <label htmlFor="cw-name">Your name</label>
+        <input id="cw-name" data-field="name" type="text" name="name" autoComplete="name" maxLength={120} required
+          value={form.name} onChange={set('name')} {...invalid('name')} />
+        {error('name')}
       </div>
 
       <div className="cw-field">
         <label htmlFor="cw-email">Email</label>
         <input
-          id="cw-email" ref={emailRef} type="email" name="email" autoComplete="email" inputMode="email"
-          maxLength={254} required value={form.email} onChange={set('email')}
-          aria-invalid={errors.email ? 'true' : 'false'} aria-describedby={errors.email ? 'cw-email-error' : undefined} />
-        {errors.email && <p id="cw-email-error" className="cw-error">{CW_MSG[errors.email]}</p>}
+          id="cw-email" data-field="email" type="email" name="email" autoComplete="email" inputMode="email"
+          maxLength={254} required value={form.email} onChange={set('email')} {...invalid('email')} />
+        {error('email')}
       </div>
 
       <div className="cw-field">
-        <label htmlFor="cw-country">Country <span className="cw-optional">(optional)</span></label>
-        <input id="cw-country" type="text" name="country-name" autoComplete="country-name" maxLength={80}
-          value={form.country} onChange={set('country')} />
+        <label htmlFor="cw-age">Your age</label>
+        <select id="cw-age" data-field="age" name="age" required value={form.age} onChange={set('age')} {...invalid('age')}>
+          <option value="">Choose an age group</option>
+          {CW_AGES.map((o) => <option key={o}>{o}</option>)}
+        </select>
+        {error('age')}
       </div>
 
-      <p className="cw-meta">Please don't include health details about yourself or the person you care for.</p>
+      <fieldset className="cw-choices" {...(errors.caringFor ? { 'aria-describedby': 'cw-caringFor-error' } : {})}>
+        <legend>Who do you care for?</legend>
+        <p className="cw-meta">Choose all that apply. We don't need their name or any health details.</p>
+        {CW_CARING_FOR.map((o, i) => (
+          <label key={o} className="cw-choice">
+            <input type="checkbox" name="caring-for" value={o} data-field={i === 0 ? 'caringFor' : undefined}
+              checked={form.caringFor.includes(o)} onChange={toggleCaring(o)} />
+            <span>{o}</span>
+          </label>
+        ))}
+        {error('caringFor')}
+      </fieldset>
+
+      <div className="cw-field">
+        <label htmlFor="cw-country">Country</label>
+        <select id="cw-country" data-field="country" name="country-name" autoComplete="country-name" required
+          value={form.country} onChange={setCountry} {...invalid('country')}>
+          <option value="">Choose your country</option>
+          <option>Australia</option>
+          {CW_COUNTRIES.map((o) => <option key={o}>{o}</option>)}
+        </select>
+        {error('country')}
+      </div>
+
+      {inAustralia && (
+        <div className="cw-field">
+          <label htmlFor="cw-state">State or territory</label>
+          <select id="cw-state" data-field="state" name="state" autoComplete="address-level1" required
+            value={form.state} onChange={set('state')} {...invalid('state')}>
+            <option value="">Choose your state or territory</option>
+            {CW_AU_STATES.map((o) => <option key={o}>{o}</option>)}
+          </select>
+          {error('state')}
+        </div>
+      )}
+      {form.country && !inAustralia && (
+        <div className="cw-field">
+          <label htmlFor="cw-state">State, province or region <span className="cw-optional">(optional)</span></label>
+          <input id="cw-state" type="text" name="state" autoComplete="address-level1" maxLength={80}
+            value={form.state} onChange={set('state')} />
+        </div>
+      )}
+
+      <p className="cw-meta">Your age, who you care for and where you live help us see who Carer Wellbeing reaches
+        and make it more useful.</p>
 
       <input type="text" className="hp-field" name="cw-check" tabIndex={-1} autoComplete="off" aria-hidden="true"
         value={form.check} onChange={set('check')} />
 
       <div className="cw-consent">
         <input
-          id="cw-consent" ref={consentRef} type="checkbox" name="consent" required
-          checked={form.consent} onChange={set('consent')}
-          aria-invalid={errors.consent ? 'true' : 'false'} aria-describedby={errors.consent ? 'cw-consent-error' : undefined} />
+          id="cw-consent" data-field="consent" type="checkbox" name="consent" required
+          checked={form.consent} onChange={set('consent')} {...invalid('consent')} />
         <label htmlFor="cw-consent">{CW_CONSENT}</label>
       </div>
-      {errors.consent && <p id="cw-consent-error" className="cw-error">{CW_MSG[errors.consent]}</p>}
+      {error('consent')}
 
       <p><a className="cw-tap" href="/privacy#caregiver-wellbeing">How your details are stored and used</a></p>
 
