@@ -304,8 +304,9 @@ function WellbeingPage() {
             </div>
             <h1 id="cw-title" className="cw-h1">You look after someone. And you?</h1>
             <p className="cw-lead">Eight parts of your life, looked at one small piece at a time.</p>
-            <p className="cw-body">For anyone providing unpaid care, whether you care for a child, young person,
-              adult or ageing parent. You don't need spare time to begin. The free survey is eight statements.</p>
+            <p className="cw-body">For anyone providing unpaid care to a child or an adult, whether you're
+              family, a friend or part of their life in another way. The free survey is 24 short statements. You can stop
+              and come back.</p>
             <div className="cw-actions">
               <a className="cw-btn" href="#wheel">Try the free survey</a>
               <a className="cw-tap" href="#support">Need support now?</a>
@@ -327,7 +328,7 @@ function WellbeingPage() {
           </div>
           <div className="cw-card">
             <CarerWheel values={CW_EXAMPLE} label="An example Wheel with uneven wedges." />
-            <p className="cw-meta">An example. Body &amp; energy reaches the edge, while Money &amp; practical needs and
+            <p className="cw-meta">An example. Body &amp; energy reaches close to the edge, while Money &amp; practical needs and
               Feelings &amp; emotions sit close to the centre.</p>
           </div>
         </section>
@@ -341,7 +342,7 @@ function WellbeingPage() {
           <div>
             <h2 id="cw-register" className="cw-h2" tabIndex={-1}>The eight-week Guided Journey</h2>
             <p className="cw-body">The free survey gives you a first look. The Journey will work through all eight parts,
-              a small piece at a time, with a fuller survey and your own Wheel.</p>
+              a small piece at a time, with a fuller survey before you start and after you finish.</p>
             <p className="cw-body">Each week asks for One small thing, taking less than five minutes. If a week falls
               apart, you pick up where you left off.</p>
             <p className="cw-body">It isn't open yet. Register your interest and be the first to hear when it is. We'll email you
