@@ -59,117 +59,127 @@ const cwPlace = (value) => (value < 1.5 ? 'sits close to the centre'
 const CW_LEVEL_WITHIN = 0.6;
 const CW_EXAMPLE = [3, 1, 2, 2, 1, 3, 2, 3];
 
-/* The Wheel as a tyre with a puncture. A rubber tyre is stretched around the
-   wedges. Where a wedge is short there is nothing to hold it up, so it sags and
-   flops flat on the road. Level wedges give a round tyre that rolls smoothly.
-   Kept under five seconds, so it needs no pause button. */
-const CW_ROLL = { ms: 4900, from: 0.09, to: 0.85, road: 150, turn: 720 };
+/* The Wheel as a tyre with a puncture. The wedges are rigid, like the inside of
+   a real wheel, and hold the tyre up. Where a wedge is short nothing holds the
+   rubber, so the Wheel sinks and the tyre goes flat on the road. Level wedges
+   give a round tyre that rolls smoothly. */
+const CW_ROLL = { ms: 7600, tyreOn: 0.12, from: 0.16, to: 0.85, turn: 720 };
+const CW_HUB = 44, CW_GAP = 3.5;
 const cwBetween = (n, low, high) => Math.min(1, Math.max(0, (n - low) / (high - low)));
 const cwEase = (n) => n * n * (3 - 2 * n);
+const cwPolar = (radius, deg) => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return [radius * Math.cos(a), radius * Math.sin(a)];
+};
+const cwXY = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 
-function cwTyre(values) {
-  /* How far out the wedges support the tyre at every degree. */
-  const tight = Array.from({ length: 360 }, (_, deg) => Math.max(...values.map((value, i) => {
-    const off = Math.abs(((deg - (i * 45 + 22.5) + 540) % 360) - 180);
-    return cwReach(value) - 0.1 * Math.max(0, off - 21) ** 2;
-  })));
-  const firm = tight.map((_, deg) => {
-    let sum = 0;
-    for (let n = -7; n <= 7; n += 1) sum += tight[(deg + n + 360) % 360];
-    return sum / 15 + 13;
-  });
-  /* In the air the rubber keeps most of its round shape and only dents a little.
-     On the road the firm parts hold and the unsupported parts collapse. */
-  const full = Math.max(...firm);
-  const tyre = firm.map((radius) => full - (full - radius) * 0.35);
-  /* Height of the centre above the road after each degree of turn. The full
-     parts of the tyre hold it up; the flat part lets it sink. */
-  const height = firm.map((_, turn) => {
-    const under = (180 - turn + 360) % 360;
-    let held = 0;
-    for (let n = -80; n <= 80; n += 1) held = Math.max(held, firm[(under + n + 360) % 360] * Math.cos((n * Math.PI) / 180));
-    return held - (held - firm[under]) * 0.7 - 5;
-  });
-  /* When each degree is reached: slower on the way up, quicker as it flops. */
-  const top = Math.max(...height), time = [0];
-  for (let n = 1; n <= CW_ROLL.turn; n += 1) {
-    const ends = Math.min(1, 0.2 + Math.min(n, CW_ROLL.turn - n) / 90);
-    time.push(time[n - 1] + 1 / (ends * (1 + (top - height[n % 360]) / 30)));
-  }
-  return { tyre, height, time };
+/* One wedge: softly rounded corners, and the same white gap from hub to edge. */
+function cwWedge(i, reach) {
+  const start = i * 45, end = start + 45, r = CW_HUB;
+  const length = Math.max(0.5, reach - r), big = Math.min(11, length * 0.4), small = Math.min(6, length * 0.3);
+  const gap = (radius) => (Math.asin(CW_GAP / radius) * 180) / Math.PI;
+  const arc = (px, radius) => (px / radius) * (180 / Math.PI);
+  const at = (radius, side, along = 0) => cwXY(cwPolar(radius, side ? end - gap(radius) - along : start + gap(radius) + along));
+  return `M${at(reach, 0, arc(big, reach))}A${reach} ${reach} 0 0 1 ${at(reach, 1, arc(big, reach))}`
+    + `Q${at(reach, 1)} ${at(reach - big, 1)}L${at(r + small, 1)}Q${at(r, 1)} ${at(r, 1, arc(small, r))}`
+    + `A${r} ${r} 0 0 0 ${at(r, 0, arc(small, r))}Q${at(r, 0)} ${at(r + small, 0)}L${at(reach - big, 0)}Q${at(reach, 0)} ${at(reach, 0, arc(big, reach))}Z`;
 }
 
-/* Draws one moment of the roll, from 0 to 1, onto the Wheel's own shapes. */
-function cwDrawRoll(wheel, values, { tyre, height, time }, now) {
-  const { from, to, road } = CW_ROLL;
-  const want = cwBetween(now, from, to) * time[CW_ROLL.turn];
+function cwTyre(values) {
+  const reach = values.map(cwReach), far = Math.max(...reach);
+  const soften = (list, by) => list.map((_, deg) => {
+    let sum = 0;
+    for (let n = -by; n <= by; n += 1) sum += list[(deg + n + 360) % 360];
+    return sum / (by * 2 + 1);
+  });
+  /* Off the road, the rubber dips slightly wherever no wedge reaches it. */
+  const radius = soften(Array.from({ length: 360 }, (_, deg) => far + 21 - (far - reach[Math.floor(deg / 45)]) * 0.12), 24);
+  /* Height of the centre above the road at each degree of turn: the wedge tips
+     nearest the road carry the Wheel, with squashed rubber under them. */
+  const tips = reach.flatMap((len, i) => [2, 12, 22.5, 33, 43].map((off) => [len, i * 45 + off]));
+  const height = soften(Array.from({ length: 360 }, (_, turn) => (
+    Math.max(...tips.map(([len, deg]) => -Math.cos(((deg + turn) * Math.PI) / 180) * len)) + 15)), 5);
+  /* When each degree is reached: slower over the high points, quicker as it drops. */
+  const top = Math.max(...height), time = [0];
+  for (let n = 1; n <= CW_ROLL.turn; n += 1) {
+    const ends = Math.min(1, 0.12 + Math.min(n, CW_ROLL.turn - n) / 110);
+    time.push(time[n - 1] + 1 / (ends * Math.sqrt(1 + (top - height[n % 360]) / 14)));
+  }
+  return { reach, far, radius, height, time, road: far + 15 };
+}
+
+/* Draws one moment, from 0 to 1, onto the Wheel's own shapes. */
+function cwDrawRoll(wheel, { reach, far, radius, height, time, road }, now) {
+  const { tyreOn, from, to, turn } = CW_ROLL;
+  const want = cwBetween(now, from, to) * time[turn];
   let n = time.findIndex((t) => t >= want);
   if (n > 0) n -= (time[n] - want) / (time[n] - time[n - 1]);
   const low = Math.floor(n) % 360, h = height[low] + (height[(low + 1) % 360] - height[low]) * (n % 1);
-  const down = cwEase(cwBetween(now, 0, from)) * (1 - cwEase(cwBetween(now, to, 1)));
+  const down = cwEase(cwBetween(now, tyreOn, from + 0.02)) * (1 - cwEase(cwBetween(now, to, to + 0.07)));
   const y0 = (road - h) * down;
-  /* Rubber that would go through the road spreads along it instead. */
-  const point = (radius, deg, floor) => {
-    const a = ((deg + n - 90) * Math.PI) / 180;
-    const x = Math.cos(a) * radius, y = y0 + Math.sin(a) * radius;
-    const push = cwEase(cwBetween(y, floor - 40, floor + 10)) * down * 0.13;
-    return `${(x * (1 + push)).toFixed(1)} ${(y + (Math.min(y, floor) - y) * down).toFixed(1)}`;
-  };
-  wheel.querySelectorAll('.cw-wedge').forEach((el, i) => {
-    const reach = cwReach(values[i]), start = i * 45, out = 114 / reach, inn = 114 / 44;
-    const edge = Array.from({ length: 13 }, (_, k) => point(reach, start + out + ((45 - 2 * out) * k) / 12, road - 13));
-    const hub = Array.from({ length: 7 }, (_, k) => point(44, start + 45 - inn - ((45 - 2 * inn) * k) / 6, road - 13));
-    /* Points down each side let a squashed wedge bend. */
-    const side = (deg0, deg1, outward) => [1, 2, 3, 4, 5, 6, 7, 8, 9].map((step) => step / 10).map((k) => {
-      const f = outward ? k : 1 - k;
-      return point(44 + (reach - 44) * f, deg0 + (deg1 - deg0) * f, road - 13);
+
+  /* First the wedges grow out from the hub, one after another. */
+  if (now < tyreOn + 0.02) {
+    wheel.querySelectorAll('.cw-wedge').forEach((el, i) => {
+      const grown = 1 - (1 - cwBetween(now, i * 0.007, 0.062 + i * 0.007)) ** 3;
+      el.setAttribute('d', cwWedge(i, CW_HUB + 1 + (reach[i] - CW_HUB - 1) * grown));
     });
-    el.setAttribute('d', `M${[...edge, ...side(start + 45 - inn, start + 45 - out, false), ...hub, ...side(start + inn, start + out, true)].join('L')}Z`);
-  });
-  const shown = cwBetween(now, 0.02, from) * (1 - cwBetween(now, to, to + 0.07));
-  const rubber = wheel.querySelector('.cw-tyre'), line = wheel.querySelector('.cw-road');
-  rubber.setAttribute('d', `M${Array.from({ length: 180 }, (_, k) => point(tyre[k * 2], k * 2, road - 5)).join('L')}Z`);
-  rubber.style.opacity = shown;
-  line.style.opacity = shown;
-  line.style.strokeDashoffset = `${n * 2}px`;
-  wheel.querySelectorAll('.cw-track').forEach((el) => { el.style.opacity = 1 - shown; });
-  /* The names come back one after another, clockwise from the top. */
-  wheel.querySelectorAll('text').forEach((el, i) => {
-    el.style.opacity = now < 0.5 ? 1 - cwBetween(now, 0, from / 2) : cwBetween(now, to + i * 0.012, to + 0.06 + i * 0.012);
+  }
+  wheel.querySelector('.cw-turning').setAttribute('transform', `translate(0 ${y0.toFixed(2)}) rotate(${(n % 360).toFixed(2)})`);
+
+  const on = cwEase(cwBetween(now, tyreOn - 0.03, tyreOn + 0.02)) * (1 - cwEase(cwBetween(now, to + 0.02, to + 0.08)));
+  const spare = (1 - on) * 14, sunk = Math.max(0, far + 21 - h) * down;
+  /* Rubber that would go through the road lies along it and bulges sideways. */
+  const point = (inward, deg) => {
+    const k = ((deg % 360) + 360) % 360, a = Math.floor(k);
+    const base = radius[a] + (radius[(a + 1) % 360] - radius[a]) * (k - a) + spare - inward;
+    const [x, up] = cwPolar(base, k + n), y = y0 + up, floor = road - inward * 0.7;
+    const flat = floor - 4 * Math.log(1 + Math.exp((floor - y) / 4));
+    const bulge = Math.exp(-(((y - road + 16) / 26) ** 2)) * Math.tanh(x / 45) * sunk * 0.2;
+    return [x + bulge * down, y + (flat - y) * down];
+  };
+  const ring = (inward) => `M${Array.from({ length: 180 }, (_, k) => cwXY(point(inward, k * 2))).join('L')}Z`;
+  wheel.querySelector('.cw-tyre').setAttribute('d', ring(0) + ring(16));
+  wheel.querySelector('.cw-sidewall').setAttribute('d', ring(9));
+  wheel.querySelector('.cw-rubber').style.opacity = on;
+  const ground = wheel.querySelector('.cw-road');
+  ground.style.opacity = on;
+  ground.setAttribute('transform', `translate(0 ${road + 1})`);
+  ground.lastChild.style.strokeDashoffset = `${((n * Math.PI) / 180) * far}px`;
+  wheel.querySelectorAll('.cw-track').forEach((el) => { el.style.opacity = 1 - on; });
+  /* The names arrive one after another, clockwise from the top. */
+  wheel.querySelectorAll('.cw-name').forEach((el, i) => {
+    el.style.opacity = cwEase(cwBetween(now, to + 0.05 + i * 0.008, to + 0.09 + i * 0.008));
   });
 }
 
 /* The Wheel. Without values every wedge is full length; with values (1 to 3
    for each area) the wedges reach out by different amounts. */
 function CarerWheel({ values, label, wheelRef }) {
-  const R = 150, r = 44;
-  const at = (radius, deg) => {
-    const a = (deg * Math.PI) / 180;
-    return (radius * Math.cos(a)).toFixed(1) + ' ' + (radius * Math.sin(a)).toFixed(1);
-  };
-  const wedge = (i, reach) => {
-    const start = i * 45 - 90, out = 114 / reach, inn = 114 / r;
-    return `M${at(reach, start + out)}A${reach} ${reach} 0 0 1 ${at(reach, start + 45 - out)}L${at(r, start + 45 - inn)}A${r} ${r} 0 0 0 ${at(r, start + inn)}Z`;
-  };
+  const R = 150;
   return (
-    <svg className="cw-wheel" viewBox="-300 -215 600 430" role="img" aria-label={label} ref={wheelRef}>
-      {wheelRef && <path className="cw-road" d={`M-190 ${R + 2}H190`} />}
-      {wheelRef && <path className="cw-tyre" />}
-      {values && CW_DOMAINS.map(([name], i) => <path className="cw-track" key={name} fill="#F8F7F2" d={wedge(i, R)} />)}
-      <g>
+    <svg className={wheelRef ? 'cw-wheel cw-wheel--own' : 'cw-wheel'} viewBox={wheelRef ? '-262 -240 524 480' : '-300 -215 600 430'} role="img" aria-label={label} ref={wheelRef}>
+      {values && CW_DOMAINS.map(([name], i) => <path className="cw-track" key={name} fill="#F8F7F2" d={cwWedge(i, R)} />)}
+      {wheelRef && <g className="cw-road"><path d="M-236 0H236" /><path d="M-206 11H206" /></g>}
+      {wheelRef && <g className="cw-rubber"><path className="cw-tyre" /><path className="cw-sidewall" /></g>}
+      <g className="cw-turning">
         {CW_DOMAINS.map(([name, , colour], i) => (
-          <path className="cw-wedge" key={name} fill={colour} d={wedge(i, values ? cwReach(values[i]) : R)} />
+          <path className="cw-wedge" key={name} fill={colour} d={cwWedge(i, values ? cwReach(values[i]) : R)} />
         ))}
       </g>
-      {CW_DOMAINS.map(([name, , , shade], i) => {
-        const mid = ((i * 45 - 67.5) * Math.PI) / 180;
-        const x = Math.cos(mid) * 166, y = Math.sin(mid) * 166;
-        const split = name.indexOf('&') + 1;
-        const firstLine = Math.sin(mid) < -0.5 ? y - 26 : Math.sin(mid) > 0.5 ? y + 22 : y - 4;
+      {CW_DOMAINS.map(([name, icon, , shade], i) => {
+        const [x, y] = cwPolar(166, i * 45 + 22.5);
+        const split = name.indexOf('&') + 1, end = y < -80 ? -1 : y > 80 ? 1 : 0;
+        const firstLine = end < 0 ? y - 26 : end > 0 ? y + 22 : y - 4;
+        /* On the person's own Wheel each name has its icon, above or below it. */
+        const iconY = end > 0 || (!end && y > 0) ? firstLine + 30 : firstLine - 52;
         return (
-          <text key={name} x={x} y={firstLine} textAnchor={x > 0 ? 'start' : 'end'} fill={shade}>
-            {name.slice(0, split)}<tspan x={x} dy="1.15em">{name.slice(split + 1)}</tspan>
-          </text>
+          <g className="cw-name" key={name}>
+            {wheelRef && <image href={`/assets/caregiver/icon-${icon}.svg`} x={x > 0 ? x - 2 : x - 34} y={iconY} width="36" height="36" />}
+            <text x={x} y={firstLine} textAnchor={x > 0 ? 'start' : 'end'} fill={shade}>
+              {name.slice(0, split)}<tspan x={x} dy="1.15em">{name.slice(split + 1)}</tspan>
+            </text>
+          </g>
         );
       })}
     </svg>
@@ -196,36 +206,41 @@ function cwShape(values) {
 }
 
 /* The person's own Wheel. It rolls when the result opens, then settles with its
-   labels. It stays still for anyone who has asked their device for less motion. */
+   labels. It can be stopped at any time, and stays still for anyone who has
+   asked their device for less motion. */
 function TurningWheel({ values, label }) {
   const wheelRef = React.useRef(null);
   const stopRef = React.useRef(() => {});
   const [still] = React.useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [rolling, setRolling] = React.useState(false);
   const roll = React.useCallback(() => {
     const wheel = wheelRef.current;
     if (still || !wheel) return undefined;
     stopRef.current();
-    const wedges = [...wheel.querySelectorAll('.cw-wedge')], rest = wedges.map((el) => el.getAttribute('d'));
     const tyre = cwTyre(values);
     let frame, began;
     const stop = () => {
       cancelAnimationFrame(frame);
-      wedges.forEach((el, i) => el.setAttribute('d', rest[i]));
-      wheel.querySelectorAll('path, text').forEach((el) => el.removeAttribute('style'));
+      wheel.querySelectorAll('.cw-wedge').forEach((el, i) => el.setAttribute('d', cwWedge(i, tyre.reach[i])));
+      wheel.querySelector('.cw-turning').removeAttribute('transform');
+      wheel.querySelectorAll('[style]').forEach((el) => el.removeAttribute('style'));
       stopRef.current = () => {};
+      setRolling(false);
     };
     const step = (time) => {
       began = began || time;
       const now = (time - began) / CW_ROLL.ms;
       if (now >= 1) { stop(); return; }
-      cwDrawRoll(wheel, values, tyre, now);
+      cwDrawRoll(wheel, tyre, now);
       frame = requestAnimationFrame(step);
     };
     stopRef.current = stop;
+    setRolling(true);
+    cwDrawRoll(wheel, tyre, 0);
     frame = requestAnimationFrame(step);
     return stop;
   }, [still, values.join()]);
-  React.useEffect(() => roll(), [roll]);
+  React.useLayoutEffect(() => roll(), [roll]);
   const even = Math.max(...values) - Math.min(...values) < CW_LEVEL_WITHIN;
   return (
     <div>
@@ -233,9 +248,11 @@ function TurningWheel({ values, label }) {
       {!still && (
         <div className="cw-turn">
           <p>{even
-            ? 'Your wedges are close to the same length, so your Wheel rolls smoothly.'
-            : 'Your Wheel rolls like a tyre with a puncture. It goes flat wherever a wedge is short. The aim is to bring the short wedges closer to the others, so it rolls smoothly.'}</p>
-          <button type="button" className="cw-line" onClick={() => roll()}>Roll it again</button>
+            ? (Math.max(...values) < 1.7
+              ? 'Your Wheel is small at the moment, because so much is resting on you. With more support, it can grow.'
+              : 'The parts of your life are getting a similar amount of support, so your Wheel turns smoothly.')
+            : 'When some parts of life get less support than others, your wellbeing becomes unbalanced and the ride gets bumpy. A little care for the smaller wedges can help it feel steadier.'}</p>
+          <button type="button" className="cw-line" onClick={() => (rolling ? stopRef.current() : roll())}>{rolling ? 'Stop' : 'Watch it again'}</button>
         </div>
       )}
     </div>

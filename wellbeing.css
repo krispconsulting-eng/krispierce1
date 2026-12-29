@@ -93,8 +93,11 @@
 .cw .cw-card > .cw-meta:last-child { margin-bottom: 0; }
 
 /* The free survey */
-.cw-road { fill: none; stroke: var(--cw-ocean); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 26 14; opacity: 0; }
-.cw-tyre { fill: none; stroke: var(--cw-ocean); stroke-width: 10; stroke-linejoin: round; opacity: 0; }
+.cw-road, .cw-rubber { opacity: 0; }
+.cw-road path { fill: none; stroke: var(--cw-ocean); stroke-width: 2; stroke-linecap: round; }
+.cw-road path + path { stroke-width: 1.5; stroke-dasharray: 34 58 12 96 52 74 8 66; }
+.cw-tyre { fill: var(--cw-ocean); fill-rule: evenodd; }
+.cw-sidewall { fill: none; stroke: #CFE8E3; stroke-width: 1.5; }
 .cw-turn { text-align: center; margin-top: 8px; }
 .cw .cw-turn p { max-width: 44ch; margin: 0 auto 12px; font-size: 16px; }
 .cw-line { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px;
@@ -153,4 +156,6 @@
   .cw-h1 { font-size: 32px; }
   .cw-h2 { font-size: 25px; }
   .cw-wheel { font-size: 24px; }
+  .cw-wheel--own { font-size: 21px; overflow: visible; }
+  .cw-name image { display: none; }
 }
