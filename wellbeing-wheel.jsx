@@ -59,9 +59,26 @@ const cwPlace = (value) => (value < 1.5 ? 'sits close to the centre'
 const CW_LEVEL_WITHIN = 0.6;
 const CW_EXAMPLE = [3, 1, 2, 2, 1, 3, 2, 3];
 
+/* Two turns of the Wheel, as animation steps. The Wheel rises and dips with the
+   length of the wedge at the bottom, so uneven wedges jolt and level ones turn
+   steadily. It starts and stops upright. The movement is softened on purpose. */
+const CW_TURN_MS = 4800;
+function cwTurnSteps(values) {
+  const reachAt = (deg) => {
+    const place = ((((deg + 67.5) / 45) % 8) + 8) % 8;
+    const i = Math.floor(place), mix = (1 - Math.cos((place - i) * Math.PI)) / 2;
+    return cwReach(values[i]) * (1 - mix) + cwReach(values[(i + 1) % 8]) * mix;
+  };
+  return Array.from({ length: 161 }, (_, n) => {
+    const t = n / 160, turn = 720 * (1 - (1 - t) ** 2);
+    const lift = (reachAt(90) - reachAt(90 - turn)) * 0.35;
+    return { transform: `translateY(${lift.toFixed(2)}px) rotate(${turn.toFixed(2)}deg)` };
+  });
+}
+
 /* The Wheel. Without values every wedge is full length; with values (1 to 3
    for each area) the wedges reach out by different amounts. */
-function CarerWheel({ values, label }) {
+function CarerWheel({ values, label, wheelRef }) {
   const R = 150, r = 44;
   const at = (radius, deg) => {
     const a = (deg * Math.PI) / 180;
@@ -72,20 +89,24 @@ function CarerWheel({ values, label }) {
     return `M${at(reach, start + out)}A${reach} ${reach} 0 0 1 ${at(reach, start + 45 - out)}L${at(r, start + 45 - inn)}A${r} ${r} 0 0 0 ${at(r, start + inn)}Z`;
   };
   return (
-    <svg className="cw-wheel" viewBox="-300 -215 600 430" role="img" aria-label={label}>
-      {CW_DOMAINS.map(([name, , colour, shade], i) => {
+    <svg className="cw-wheel" viewBox="-300 -215 600 430" role="img" aria-label={label} ref={wheelRef}>
+      <g className="cw-wedges">
+        {CW_DOMAINS.map(([name, , colour], i) => (
+          <React.Fragment key={name}>
+            {values && <path fill="#F8F7F2" d={wedge(i, R)} />}
+            <path fill={colour} d={wedge(i, values ? cwReach(values[i]) : R)} />
+          </React.Fragment>
+        ))}
+      </g>
+      {CW_DOMAINS.map(([name, , , shade], i) => {
         const mid = ((i * 45 - 67.5) * Math.PI) / 180;
         const x = Math.cos(mid) * 166, y = Math.sin(mid) * 166;
         const split = name.indexOf('&') + 1;
         const firstLine = Math.sin(mid) < -0.5 ? y - 26 : Math.sin(mid) > 0.5 ? y + 22 : y - 4;
         return (
-          <g key={name}>
-            {values && <path fill="#F8F7F2" d={wedge(i, R)} />}
-            <path fill={colour} d={wedge(i, values ? cwReach(values[i]) : R)} />
-            <text x={x} y={firstLine} textAnchor={x > 0 ? 'start' : 'end'} fill={shade}>
-              {name.slice(0, split)}<tspan x={x} dy="1.15em">{name.slice(split + 1)}</tspan>
-            </text>
-          </g>
+          <text key={name} x={x} y={firstLine} textAnchor={x > 0 ? 'start' : 'end'} fill={shade}>
+            {name.slice(0, split)}<tspan x={x} dy="1.15em">{name.slice(split + 1)}</tspan>
+          </text>
         );
       })}
     </svg>
@@ -109,6 +130,37 @@ function cwShape(values) {
   const far = names(high), near = names(low);
   return { title: 'Your wedges are uneven at the moment',
     text: `${cwList(far)} ${far.length > 1 ? 'reach' : 'reaches'} furthest. ${cwList(near)} ${near.length > 1 ? 'sit' : 'sits'} closest to the centre. Caring can take attention from some parts of life before others.` };
+}
+
+/* The person's own Wheel. It turns when the result opens, then settles with its
+   labels. It stays still for anyone who has asked their device for less motion. */
+function TurningWheel({ values, label }) {
+  const wheelRef = React.useRef(null);
+  const [still] = React.useState(() => !Element.prototype.animate
+    || window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const turn = React.useCallback(() => {
+    const wheel = wheelRef.current;
+    if (still || !wheel) return;
+    wheel.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    wheel.querySelector('.cw-wedges').animate(cwTurnSteps(values), CW_TURN_MS);
+    wheel.querySelectorAll('text').forEach((t) => t.animate(
+      [{ opacity: 0 }, { opacity: 0, offset: 0.85 }, { opacity: 1 }], CW_TURN_MS));
+  }, [still, values.join()]);
+  React.useEffect(turn, [turn]);
+  const even = Math.max(...values) - Math.min(...values) < CW_LEVEL_WITHIN;
+  return (
+    <div>
+      <CarerWheel values={values} label={label} wheelRef={wheelRef} />
+      {!still && (
+        <div className="cw-turn">
+          <p>{even
+            ? 'Your wedges are close to the same length, so your Wheel turns steadily.'
+            : 'Your Wheel jolts each time a short wedge comes around. The aim is to bring the short wedges closer to the others, so it turns steadily.'}</p>
+          <button type="button" className="cw-line" onClick={turn}>Turn it again</button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 const CW_WHEEL_KEY = 'cw-free-survey-1';
@@ -204,7 +256,7 @@ function FreeSurvey() {
     return (
       <div>
         <div className="cw-split">
-          <CarerWheel values={values} label={'Your Wheel. ' + cwDescribe(values)} />
+          <TurningWheel values={values} label={'Your Wheel. ' + cwDescribe(values)} />
           <div>
             <h3 className="cw-h3" tabIndex={-1} ref={headingRef}>{shape.title}</h3>
             <p className="cw-body">{shape.text}</p>
