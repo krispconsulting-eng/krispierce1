@@ -36,7 +36,8 @@ select t.fails('insert into answers select (select id from surveys),''Q1-8'',5',
 insert into answers select (select id from surveys),id,null from questions where may_not_apply;
 select t.fails('update answers set value=null where question_id=''Q1-1''','skip a statement that applies to all');
 select submit_survey('before');
-select t.eq((select string_agg(distinct round(percentage)::text,',') from wedge_percentages),'0','all 1s is 0%, not-applicable left out');
+select t.fails('select * from wedge_percentages','carer reads a percentage');
+select t.eq((select count(*)::text from answers),'64','carer reads their own answers, to draw their Wheel');
 update answers set value=3;
 select t.eq((select count(*)::text from answers where value=3),'0','finished survey cannot be changed');
 select t.fails('insert into feedback(stage,share_permission,share_wording) values(''halfway'',''first_name'',''x'')','sharing permission at halfway');
@@ -60,6 +61,7 @@ set role authenticated; set request.uid='00000000-0000-0000-0000-000000000000';
 select t.eq((select count(*)::text from sponsor_totals()),'0','9 agreed: no totals shown');
 select t.eq((select count(*)::text from answers),'0','admin cannot read individual answers');
 select t.eq((select count(*)::text from registrations),'1','admin reads sign-ups');
+select t.fails('select * from wedge_percentages','admin reads one person''s percentages');
 reset role;
 insert into consents(user_id,purpose,wording) values('00000000-0000-0000-0000-000000000010','sponsor_totals','x');
 set role authenticated;

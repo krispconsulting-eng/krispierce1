@@ -143,8 +143,12 @@ begin
   update public.surveys set submitted_at = now() where id = s;
 end $$;
 
--- Percentages, kept in one place so the formula can change once.
--- PROPOSED, not yet approved by Kris: the three answers count 0, 1 and 2 points.
+-- Carers never see a score or a percentage (Kris, 29 December 2026). They see
+-- the Wheel, where it is out of balance, and what that means.
+-- This view only feeds the group totals below, and nobody signed in can read it.
+-- NOT YET DECIDED by Kris: whether group figures are kept at all. If not, delete
+-- this view, sponsor_totals() and the 'sponsor_totals' consent.
+-- PROPOSED formula: the three answers count 0, 1 and 2 points.
 -- A part's percentage is its points out of the most possible, leaving out
 -- "doesn't apply to me". The overall figure is the average of the parts.
 create view public.wedge_percentages with (security_invoker = true) as
@@ -234,7 +238,7 @@ grant execute on function public.user_id_for_email(text), public.record_refund(t
   public.record_payment(uuid, text, text, text, integer, text) to service_role;
 
 grant select on public.registrations, public.payments, public.enrolments, public.consents, public.questions,
-  public.surveys, public.answers, public.feedback, public.wedge_percentages to authenticated;
+  public.surveys, public.answers, public.feedback to authenticated;
 grant insert (purpose, wording) on public.consents to authenticated;
 grant update (withdrawn_at) on public.consents to authenticated;
 grant insert (stage) on public.surveys to authenticated;
