@@ -93,6 +93,7 @@
 .cw .cw-card > .cw-meta:last-child { margin-bottom: 0; }
 
 /* The free survey */
+.cw-road { fill: none; stroke: var(--cw-ocean); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 26 14; opacity: 0; }
 .cw-turn { text-align: center; margin-top: 8px; }
 .cw .cw-turn p { max-width: 44ch; margin: 0 auto 12px; font-size: 16px; }
 .cw-line { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px;

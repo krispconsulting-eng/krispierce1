@@ -59,21 +59,34 @@ const cwPlace = (value) => (value < 1.5 ? 'sits close to the centre'
 const CW_LEVEL_WITHIN = 0.6;
 const CW_EXAMPLE = [3, 1, 2, 2, 1, 3, 2, 3];
 
-/* Two turns of the Wheel, as animation steps. The Wheel rises and dips with the
-   length of the wedge at the bottom, so uneven wedges jolt and level ones turn
-   steadily. It starts and stops upright. The movement is softened on purpose. */
-const CW_TURN_MS = 4800;
-function cwTurnSteps(values) {
-  const reachAt = (deg) => {
-    const place = ((((deg + 67.5) / 45) % 8) + 8) % 8;
-    const i = Math.floor(place), mix = (1 - Math.cos((place - i) * Math.PI)) / 2;
-    return cwReach(values[i]) * (1 - mix) + cwReach(values[(i + 1) % 8]) * mix;
-  };
-  return Array.from({ length: 161 }, (_, n) => {
-    const t = n / 160, turn = 720 * (1 - (1 - t) ** 2);
-    const lift = (reachAt(90) - reachAt(90 - turn)) * 0.35;
-    return { transform: `translateY(${lift.toFixed(2)}px) rotate(${turn.toFixed(2)}deg)` };
-  });
+/* One turn of the Wheel along a road. The Wheel is set down, rolls on the ends of
+   its wedges, then lifts back to the middle. How far its centre sits above the
+   road comes from the wedge lengths, so uneven wedges cause real bumps and level
+   ones roll smoothly. It turns faster as it drops and slower as it climbs.
+   Kept under five seconds, so it needs no pause button. */
+const CW_ROLL = { ms: 4900, from: 0.09, to: 0.84, road: 150 };
+function cwRollSteps(values) {
+  /* Height of the centre above the road when the Wheel has turned this far. */
+  const height = (turn) => Math.max(...values.map((value, i) => {
+    const reach = cwReach(value), half = 22.5 - 114 / reach;
+    const off = Math.abs(((((i * 45 - 67.5 + turn - 90) % 360) + 540) % 360) - 180);
+    return reach * Math.cos((Math.max(0, off - half) * Math.PI) / 180);
+  }));
+  const turns = Array.from({ length: 181 }, (_, n) => n * 2);
+  const drop = turns.map((turn) => CW_ROLL.road - height(turn));
+  /* Time spent on each two degrees: longer at the ends and at the top of a climb. */
+  const time = [0];
+  for (let n = 1; n < turns.length; n += 1) {
+    const ends = Math.min(1, 0.22 + Math.min(n, 181 - n) / 26);
+    time.push(time[n - 1] + 1 / (ends * (1 + drop[n] / 60)));
+  }
+  const at = (n) => CW_ROLL.from + (time[n] / time[180]) * (CW_ROLL.to - CW_ROLL.from);
+  const place = (y, turn) => `translateY(${y.toFixed(2)}px) rotate(${turn}deg)`;
+  return [
+    { offset: 0, transform: place(0, 0), easing: 'ease-in' },
+    ...turns.map((turn, n) => ({ offset: at(n), transform: place(drop[n], turn), easing: n === 180 ? 'ease-in-out' : 'linear' })),
+    { offset: 1, transform: place(0, 360) },
+  ];
 }
 
 /* The Wheel. Without values every wedge is full length; with values (1 to 3
@@ -90,10 +103,11 @@ function CarerWheel({ values, label, wheelRef }) {
   };
   return (
     <svg className="cw-wheel" viewBox="-300 -215 600 430" role="img" aria-label={label} ref={wheelRef}>
+      {wheelRef && <path className="cw-road" d={`M-190 ${R + 2}H190`} />}
       <g className="cw-wedges">
         {CW_DOMAINS.map(([name, , colour], i) => (
           <React.Fragment key={name}>
-            {values && <path fill="#F8F7F2" d={wedge(i, R)} />}
+            {values && <path className="cw-track" fill="#F8F7F2" d={wedge(i, R)} />}
             <path fill={colour} d={wedge(i, values ? cwReach(values[i]) : R)} />
           </React.Fragment>
         ))}
@@ -132,7 +146,7 @@ function cwShape(values) {
     text: `${cwList(far)} ${far.length > 1 ? 'reach' : 'reaches'} furthest. ${cwList(near)} ${near.length > 1 ? 'sit' : 'sits'} closest to the centre. Caring can take attention from some parts of life before others.` };
 }
 
-/* The person's own Wheel. It turns when the result opens, then settles with its
+/* The person's own Wheel. It rolls when the result opens, then settles with its
    labels. It stays still for anyone who has asked their device for less motion. */
 function TurningWheel({ values, label }) {
   const wheelRef = React.useRef(null);
@@ -142,9 +156,21 @@ function TurningWheel({ values, label }) {
     const wheel = wheelRef.current;
     if (still || !wheel) return;
     wheel.getAnimations({ subtree: true }).forEach((a) => a.cancel());
-    wheel.querySelector('.cw-wedges').animate(cwTurnSteps(values), CW_TURN_MS);
-    wheel.querySelectorAll('text').forEach((t) => t.animate(
-      [{ opacity: 0 }, { opacity: 0, offset: 0.85 }, { opacity: 1 }], CW_TURN_MS));
+    const { ms, from, to } = CW_ROLL;
+    const steps = cwRollSteps(values);
+    wheel.querySelector('.cw-wedges').animate(steps, ms);
+    /* The road slides past at the speed the Wheel is turning. */
+    wheel.querySelector('.cw-road').animate(steps.map(({ offset }, n) => ({
+      offset,
+      opacity: offset < from || offset === 1 ? 0 : 1,
+      strokeDashoffset: `${Math.min(Math.max(n - 1, 0), 180) * 4}px`,
+    })), ms);
+    wheel.querySelectorAll('.cw-track').forEach((t) => t.animate(
+      [{ opacity: 1 }, { opacity: 0, offset: from }, { opacity: 0, offset: to }, { opacity: 1 }], ms));
+    /* The names come back one after another, clockwise from the top. */
+    wheel.querySelectorAll('text').forEach((t, i) => t.animate(
+      [{ opacity: 1 }, { opacity: 0, offset: from / 2 }, { opacity: 0, offset: to + i * 0.012 },
+        { opacity: 1, offset: to + 0.07 + i * 0.012 }, { opacity: 1 }], ms));
   }, [still, values.join()]);
   React.useEffect(turn, [turn]);
   const even = Math.max(...values) - Math.min(...values) < CW_LEVEL_WITHIN;
@@ -154,9 +180,9 @@ function TurningWheel({ values, label }) {
       {!still && (
         <div className="cw-turn">
           <p>{even
-            ? 'Your wedges are close to the same length, so your Wheel turns steadily.'
-            : 'Your Wheel jolts each time a short wedge comes around. The aim is to bring the short wedges closer to the others, so it turns steadily.'}</p>
-          <button type="button" className="cw-line" onClick={turn}>Turn it again</button>
+            ? 'Your wedges are close to the same length, so your Wheel rolls smoothly.'
+            : 'Your Wheel bumps along because its wedges are different lengths. The aim is to bring the short ones closer to the others, so it rolls smoothly.'}</p>
+          <button type="button" className="cw-line" onClick={turn}>Roll it again</button>
         </div>
       )}
     </div>
