@@ -146,8 +146,8 @@ end $$;
 -- Carers never see a score or a percentage (Kris, 29 December 2026). They see
 -- the Wheel, where it is out of balance, and what that means.
 -- This view only feeds the group totals below, and nobody signed in can read it.
--- NOT YET DECIDED by Kris: whether group figures are kept at all. If not, delete
--- this view, sponsor_totals() and the 'sponsor_totals' consent.
+-- Kris chose to keep group figures for sponsors, with each person's agreement
+-- (29 December 2026). That agreement is the separate 'sponsor_totals' consent.
 -- PROPOSED formula: the three answers count 0, 1 and 2 points.
 -- A part's percentage is its points out of the most possible, leaving out
 -- "doesn't apply to me". The overall figure is the average of the parts.
