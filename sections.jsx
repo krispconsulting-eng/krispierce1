@@ -9,7 +9,7 @@ const NAV_LINKS = [
   ['About','about','/about'],
   ['Resources','resources','/resources'],
   ['Wellbeing Programs','wellbeing',null,[
-    ['Carer Wellbeing','/wellbeing'],
+    ['Carer Wellbeing','/carer-wellbeing'],
     ['Wellness',null],
   ]],
 ];
