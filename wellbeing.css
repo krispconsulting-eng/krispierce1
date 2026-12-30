@@ -116,8 +116,15 @@
 .cw-shows li { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
 .cw-shows img { flex: none; }
 .cw-next { margin-top: 32px; padding: 28px; border-radius: 18px; background: #FCEBE8; }
-.cw-next ul { margin: 0 0 24px; padding-left: 20px; }
-.cw-next li { margin-bottom: 6px; }
+.cw h4 { font-family: var(--cw-text); color: var(--cw-ocean); letter-spacing: 0; font-size: 18px; font-weight: 600; margin: 24px 0 12px; }
+.cw-peek { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: center; margin-top: 8px; }
+.cw-peek figure { margin: 0; }
+.cw-peek figure div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cw-peek img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.cw-peek figcaption { margin-top: 12px; }
+.cw-peek ul { margin: 0 0 24px; padding-left: 20px; }
+.cw-peek li { margin-bottom: 10px; }
+.cw .cw-peek .cw-btn + .cw-meta { margin: 16px 0 0; }
 .cw-toprint { margin-top: 40px; }
 
 /* The printed sheet: A4, ink on white, only what the person asked to print. */
@@ -186,4 +193,5 @@
   .cw-wheel--own { font-size: 21px; overflow: visible; }
   .cw-name image { display: none; }
   .cw-next { padding: 20px 16px; }
+  .cw-peek { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }

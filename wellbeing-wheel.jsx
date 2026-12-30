@@ -239,6 +239,60 @@ const CW_SHOWS = [
   'It may be harder than usual to feel what matters to you, or what steadies you.',
 ];
 
+/* Where the Journey picks each part up, in the same order as CW_DOMAINS. Week
+   titles are the ones in the lessons (caregiver-wellbeing, content/weeks). */
+const CW_WEEKS = [
+  [2, 'A body that never clocks off', 'Looking after your body when there\'s no spare time.'],
+  [3, 'The feelings that come with caring', 'Putting names to grief, guilt and loneliness, at your own pace.'],
+  [5, 'Your people and your mind', 'What caring does to friendships, and small ways back.'],
+  [4, 'Money, work and the life you had planned', 'What caring does to work, and to who you are outside it.'],
+  [4, 'Money, work and the life you had planned', 'What caring really costs, and finding support without drowning in it.'],
+  [2, 'A body that never clocks off', 'Making home a place that restores you too.'],
+  [5, 'Your people and your mind', 'Keeping a corner of your mind for yourself.'],
+  [3, 'The feelings that come with caring', 'Finding small anchors of meaning.'],
+];
+
+/* What the paid Guided Journey adds to the free trial. No urgency, guilt or
+   pressure (brand brief). The report pages are a sample with made-up answers. */
+function JourneyTeaser({ parts }) {
+  return (
+    <div className="cw-next">
+      <h3 className="cw-h2">That was your free trial. There's much more in the Journey.</h3>
+      <p className="cw-body">Your trial gives you a first look at your own Wheel. The eight-week Guided Journey helps you see
+        what's behind it, and gives you one small thing to try each week.</p>
+      {parts.length > 0 && (
+        <div>
+          <h4>Where the Journey would take you</h4>
+          <ul className="cw-shows">{parts.map((i) => (
+            <li key={i}><img src={`/assets/caregiver/icon-${CW_DOMAINS[i][1]}.svg`} width="36" height="36" alt="" />
+              <span><strong>Week {CW_WEEKS[i][0]}: {CW_WEEKS[i][1]}</strong><br />{CW_WEEKS[i][2]}</span></li>
+          ))}</ul>
+        </div>
+      )}
+      <div className="cw-peek">
+        <figure>
+          <div>
+            <img src="/assets/caregiver/sample-report-2.webp" width="910" height="1287" loading="lazy" alt="A sample report page: a Wheel, what it shows, and one small thing to try for two parts of life." />
+            <img src="/assets/caregiver/sample-report-3.webp" width="910" height="1287" loading="lazy" alt="A sample report page: what the answers say about each of the eight parts of life." />
+          </div>
+          <figcaption className="cw-meta">Pages from a sample report, with made-up answers.</figcaption>
+        </figure>
+        <div>
+          <h4>In the full Journey you get</h4>
+          <ul>
+            <li><strong>The full survey.</strong> 64 questions, for a much closer look than the 24 in your trial.</li>
+            <li><strong>Your own Wheel report to keep.</strong> What your answers mean, part by part, and one small thing to try.</li>
+            <li><strong>Eight weeks of short lessons.</strong> Each one is made for days that are already full.</li>
+            <li><strong>Your Wheel, before and after.</strong> Take the survey again at the end and see what has changed.</li>
+          </ul>
+          <a className="cw-btn" href="#register-interest">I'd like the full Journey</a>
+          <p className="cw-meta">The Journey is a paid program and isn't open yet. Leave your details and you'll be the first to hear. There's nothing to pay now.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* The free result: the person's Wheel, a short summary and the way on to the
    Guided Journey. Support and safety numbers always stay in the free result. */
 function Result({ answers, headingRef, change, clear }) {
@@ -268,7 +322,7 @@ function Result({ answers, headingRef, change, clear }) {
                 <span><strong>{CW_DOMAINS[i][0]}</strong><br />{CW_SHOWS[i]}</span></li>
             ))}</ul>
           )}
-          <p className="cw-body">This is a first look at your past two weeks, and it can change. It isn't a score or a diagnosis. If you're worried
+          <p className="cw-body">This is a first look at how your past two weeks have felt, and it can change. It isn't a score or a diagnosis. If you're worried
             about how you're feeling, your GP can help.</p>
         </div>
       </div>
@@ -278,17 +332,9 @@ function Result({ answers, headingRef, change, clear }) {
             threatening or controlling you, you can call 1800RESPECT on <a href="tel:1800737732">1800 737 732</a>, any time.</p>
         </div>
       )}
-      <div className="cw-next">
-        <h3 className="cw-h3">Would you like to look more closely?</h3>
-        <p className="cw-body">The free survey gives you a first look at your Wheel. The eight-week Guided Journey helps you understand
-          what's behind it, and what could help. It's a paid program, and it includes:</p>
-        <ul>
-          <li>a fuller survey of 64 questions before you start, and again when you finish</li>
-          <li>your full Wheel report to keep, with what your answers mean and one small thing to try</li>
-          <li>eight weeks through all eight parts of your life, a small piece at a time.</li>
-        </ul>
-        <a className="cw-btn" href="#register-interest">Hear when the Guided Journey opens</a>
-      </div>
+      {answers['HOME-03'] === 1
+        ? <p className="cw-body" style={{ marginTop: 28 }}>When you're ready, you can <a href="#register-interest">read about the eight-week Guided Journey</a>. There's no rush.</p>
+        : <JourneyTeaser parts={!even && near.length < 4 ? near : []} />}
       <div className="cw-actions">
         <button type="button" className="cw-line" onClick={change}>Change my answers</button>
         <button type="button" className="cw-line" onClick={clear}>Clear my answers</button>
@@ -442,12 +488,13 @@ function FreeSurvey() {
       <h3 className="cw-h3" tabIndex={-1} ref={headingRef}>A little space to reflect</h3>
       <p className="cw-body">Think about how things have felt over the past two weeks. Choose the response that feels
         closest for each statement. There are no right answers. You can pause and come back.</p>
-      <p className="cw-body">There are 24 statements, three for each part of the Wheel. Your answers stay on this device and are
+      <p className="cw-body">Your free trial is 24 statements, three for each part of the Wheel. At the end you'll see your own
+        Wheel and what it may be telling you. There's no sign-up and nothing to pay. Your answers stay on this device and are
         not sent to anyone. If you share this device, clear them when you finish. <a href="/privacy#wheel-survey">How
         this works</a>.</p>
       <div className="cw-actions">
         <button type="button" className="cw-btn" onClick={() => (started && !open.length ? go('result') : go('ask', open[0] || 0))}>
-          {!started ? 'Start' : open.length ? 'Carry on' : 'See my Wheel'}
+          {!started ? 'Start my free trial' : open.length ? 'Carry on' : 'See my Wheel'}
         </button>
         {started && <button type="button" className="cw-line" onClick={clear}>Clear my answers</button>}
       </div>

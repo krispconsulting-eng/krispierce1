@@ -305,10 +305,10 @@ function WellbeingPage() {
             <h1 id="cw-title" className="cw-h1">You look after someone. And you?</h1>
             <p className="cw-lead">Eight parts of your life, looked at one small piece at a time.</p>
             <p className="cw-body">For anyone providing unpaid care to a child or an adult, whether you're
-              family, a friend or part of their life in another way. The free survey is 24 short statements. You can stop
-              and come back.</p>
+              family, a friend or part of their life in another way. Start with a free trial: 24 short statements, then a
+              first look at your own Wheel.</p>
             <div className="cw-actions">
-              <a className="cw-btn" href="#wheel">Try the free survey</a>
+              <a className="cw-btn" href="#wheel">Start your free trial</a>
               <a className="cw-tap" href="#support">Need support now?</a>
             </div>
           </div>
@@ -334,15 +334,15 @@ function WellbeingPage() {
         </section>
 
         <section id="wheel" className="cw-panel cw-panel--white" aria-labelledby="cw-wheel">
-          <h2 id="cw-wheel" className="cw-h2">The free survey</h2>
+          <h2 id="cw-wheel" className="cw-h2">Your free trial</h2>
           <FreeSurvey />
         </section>
 
         <section id="register-interest" className="cw-panel cw-panel--sea cw-split cw-split--top" aria-labelledby="cw-register">
           <div>
             <h2 id="cw-register" className="cw-h2" tabIndex={-1}>The eight-week Guided Journey</h2>
-            <p className="cw-body">The free survey gives you a first look. The Journey will work through all eight parts,
-              a small piece at a time, with a fuller survey before you start and after you finish.</p>
+            <p className="cw-body">The free trial gives you a first look. The full Journey works through all eight parts,
+              a small piece at a time. You get the full 64-question survey before and after, and your own Wheel report to keep.</p>
             <p className="cw-body">Each week asks for One small thing, taking less than five minutes. If a week falls
               apart, you pick up where you left off.</p>
             <p className="cw-body">It isn't open yet. Register your interest and be the first to hear when it is. We'll email you
