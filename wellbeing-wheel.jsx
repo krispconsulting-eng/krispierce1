@@ -225,18 +225,19 @@ function TurningWheel({ values, label }) {
   );
 }
 
-/* What a small wedge can indicate, in the same order as CW_DOMAINS. The free
+/* What a small wedge may suggest, in the same order as CW_DOMAINS. Each line
+   follows "Your free Wheel may suggest:" (Kris, 30 December 2026). The free
    survey gives indications only. What each answer means, the suggestions and the
    report belong to the paid Guided Journey (Kris, 30 December 2026). */
 const CW_SHOWS = [
-  'Rest, energy or your own health may be getting less attention than you need.',
-  'You may be carrying a lot of feeling without much room for it.',
-  'You may be without enough people who understand, or someone to turn to.',
-  'Caring may be taking up much of the room for your own choices and sense of self.',
-  'Everyday costs, money decisions or finding practical help may be weighing on you.',
-  'Your surroundings may not be giving you the ease, safety or space to pause that you need.',
-  'There may be little room left for your own interests and curiosity.',
-  'It may be harder than usual to feel what matters to you, or what steadies you.',
+  'Rest, energy or your own health are getting less attention than you need.',
+  'You\'re carrying a lot of feeling without much room for it.',
+  'You could do with more people who understand, or someone to turn to.',
+  'Caring is taking up much of the room for your own choices and sense of self.',
+  'Everyday costs, money decisions or finding practical help are weighing on you.',
+  'Your surroundings aren\'t giving you the ease, safety or space to pause that you need.',
+  'There\'s little room left for your own interests and curiosity.',
+  'It\'s harder than usual to feel what matters to you, or what steadies you.',
 ];
 
 /* Where the Journey picks each part up, in the same order as CW_DOMAINS. Week
@@ -257,9 +258,9 @@ const CW_WEEKS = [
 function JourneyTeaser({ parts }) {
   return (
     <div className="cw-next">
-      <h3 className="cw-h2">That was your free trial. There's much more in the Journey.</h3>
-      <p className="cw-body">Your trial gives you a first look at your own Wheel. The eight-week Guided Journey helps you see
-        what's behind it, and gives you one small thing to try each week.</p>
+      <h3 className="cw-h2">Find out more, and find ways to feel more balanced</h3>
+      <p className="cw-body">That was your free trial. The eight-week Guided Journey looks more closely at what your Wheel is showing,
+        and helps you find ways to feel more balanced and focus on yourself, one small thing at a time.</p>
       {parts.length > 0 && (
         <div>
           <h4>Where the Journey would take you</h4>
@@ -308,19 +309,22 @@ function Result({ answers, headingRef, change, clear }) {
         <div>
           <h3 className="cw-h3" tabIndex={-1} ref={headingRef}>{stretched ? 'You\'re carrying a lot, in every part of life'
             : even ? 'Your wellbeing is fairly balanced right now' : 'Your wellbeing has become unbalanced'}</h3>
-          {stretched && <p className="cw-body">All eight parts of your life are low on support at the same time. That says how much is being asked
+          {stretched && <p className="cw-body">Your free Wheel may suggest that all eight parts of your life are low on support at the same time. That says how much is being asked
             of you, not how well you're coping. Carer Gateway can talk with you about respite and counselling on <a href="tel:1800422737">1800 422 737</a>.
             If you need to talk to someone now, Lifeline is there any time on <a href="tel:131114">13 11 14</a>.</p>}
-          {even && !stretched && <p className="cw-body">The eight parts of your life are getting a similar amount of support.
+          {even && !stretched && <p className="cw-body">Your free Wheel may suggest that the eight parts of your life are getting a similar amount of support.
             {Object.values(answers).includes(1) && ' Some things are still hard at the moment, even so.'}</p>}
           {!even && <p className="cw-body">{names(near)} {near.length > 1 ? 'have' : 'has'} had the least support lately. {far.length > 3
             ? 'Other parts of your life are better supported.' : `${names(far)} ${far.length > 1 ? 'are' : 'is'} better supported.`} That
             happens easily when you're looking after someone else.</p>}
           {!even && near.length < 4 && (
+            <div>
+            <p className="cw-body"><strong>Your free Wheel may suggest:</strong></p>
             <ul className="cw-shows">{near.map((i) => (
               <li key={i}><img src={`/assets/caregiver/icon-${CW_DOMAINS[i][1]}.svg`} width="36" height="36" alt="" />
                 <span><strong>{CW_DOMAINS[i][0]}</strong><br />{CW_SHOWS[i]}</span></li>
             ))}</ul>
+            </div>
           )}
           <p className="cw-body">This is a first look at how your past two weeks have felt, and it can change. It isn't a score or a diagnosis. If you're worried
             about how you're feeling, your GP can help.</p>
