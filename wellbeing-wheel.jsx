@@ -138,8 +138,8 @@ function cwDrawRoll(wheel, { reach, far, height, time, ground }, now) {
 
 /* The Wheel. Without values every wedge is full length; with values (1 to 3
    for each area) the wedges reach out by different amounts. */
-function CarerWheel({ values, label, wheelRef, own = !!wheelRef }) {
-  const R = 150;
+function CarerWheel({ values, label, wheelRef }) {
+  const R = 150, own = !!wheelRef;
   return (
     <svg className={own ? 'cw-wheel cw-wheel--own' : 'cw-wheel'} viewBox={own ? '-262 -240 524 480' : '-300 -215 600 430'} role="img" aria-label={label} ref={wheelRef}>
       {values && CW_DOMAINS.map(([name], i) => <path className="cw-track" key={name} fill="#F8F7F2" d={cwWedge(i, R)} />)}
@@ -265,35 +265,46 @@ const CW_START = [
   "Think of one thing that has steadied you before, such as faith, nature, music or quiet. Go back to it once this week.",
 ];
 
-/* The result, on screen and, with paper, on the printed page. */
-function Result({ answers, headingRef, change, clear, paper }) {
+/* What the answers show, in words. The page and the report both use it. */
+const CW_SAFETY = 'If you\'re in danger, call 000. If someone is hurting, threatening or controlling you, you can call 1800RESPECT on 1800 737 732, any time.';
+const CW_SAFE_START = 'Your safety comes first. The people on the numbers above can help.';
+function cwReading(answers) {
   const values = CW_DOMAINS.map((_, i) => CW_AREA(i).reduce((sum, [id]) => sum + answers[id], 0) / 3);
   const high = Math.max(...values), low = Math.min(...values), even = high - low < CW_LEVEL_WITHIN;
   const same = (v) => CW_DOMAINS.map((_, i) => i).filter((i) => Math.abs(values[i] - v) < 0.01);
   const names = (list) => cwList(list.map((i) => CW_DOMAINS[i][0]));
   const near = same(low), far = same(high), unsafe = answers['HOME-03'] === 1;
-  const gaps = CW_STATEMENTS.filter(([id]) => answers[id] === 1);
+  const gaps = CW_STATEMENTS.filter(([id]) => answers[id] === 1).map(([id]) => id);
   const short = even && high < 1.7;
-  const explain = !even && near.length < 4 ? near : [];
-  const means = (i) => CW_AREA(i).map(([id]) => <li key={id}>{CW_MEANS[id][answers[id] - 1]}</li>);
-  const label = 'Your Wheel. ' + cwDescribe(values);
+  const words = [];
+  if (short) words.push('All eight parts of your life are low on support at the same time. That says how much is being asked of you, not how well you\'re coping. You don\'t have to sort this out alone. Carer Gateway can talk with you about respite and counselling on 1800 422 737. If you need to talk to someone now, Lifeline is there any time on 13 11 14.');
+  else if (even) words.push(`The eight parts of your life are getting a similar amount of support. ${gaps.length
+    ? 'A few things are still hard at the moment, and they\'re listed below.'
+    : 'Nothing stood out as missing. If some answers were "partly true", those are places you could come back to when you have room.'}`);
+  else words.push(
+    `${names(near)} ${near.length > 1 ? 'have' : 'has'} had the least support lately. ${far.length > 3 ? 'The other parts of your life are better supported.'
+      : `${names(far)} ${far.length > 1 ? 'are' : 'is'} better supported.`} That happens easily when you're looking after someone else.`,
+    `You don't need to do more of everything. ${near.length > 1 ? 'Beginning with one of the smaller wedges' : 'Beginning with the smallest wedge'} is enough.`);
+  words.push('This reflects your past two weeks, and it can change. It isn\'t a score or a diagnosis. If you\'re worried about how you\'re feeling, your GP can help.');
+  return {
+    values, even, short, far, unsafe, gaps, words,
+    heading: short ? 'You\'re carrying a lot, in every part of life' : even ? 'Your wellbeing is fairly balanced right now' : 'Your wellbeing has become unbalanced',
+    explain: !even && near.length < 4 ? near : [],
+  };
+}
+const cwMeans = (answers, id) => CW_MEANS[id][answers[id] - 1];
+
+/* The result on the page. */
+function Result({ answers, headingRef, change, clear }) {
+  const { values, even, short, far, unsafe, gaps, words, heading, explain } = cwReading(answers);
+  const means = (i) => CW_AREA(i).map(([id]) => <li key={id}>{cwMeans(answers, id)}</li>);
   return (
     <div>
       <div className="cw-split">
-        {paper ? <CarerWheel values={values} label={label} own /> : <TurningWheel values={values} label={label} />}
+        <TurningWheel values={values} label={'Your Wheel. ' + cwDescribe(values)} />
         <div>
-          <h3 className="cw-h3" tabIndex={-1} ref={headingRef}>{short ? 'You\'re carrying a lot, in every part of life'
-            : even ? 'Your wellbeing is fairly balanced right now' : 'Your wellbeing has become unbalanced'}</h3>
-          {short && <p className="cw-body">All eight parts of your life are low on support at the same time. That says how much is being asked of
-            you, not how well you're coping. You don't have to sort this out alone. Carer Gateway can talk with you about respite and
-            counselling on 1800 422 737. If you need to talk to someone now, Lifeline is there any time on 13 11 14.</p>}
-          {even && !short && <p className="cw-body">The eight parts of your life are getting a similar amount of support. {gaps.length
-            ? 'A few things are still hard at the moment, and they\'re listed below.'
-            : 'Nothing stood out as missing. If some answers were "partly true", those are places you could come back to when you have room.'}</p>}
-          {!even && <p className="cw-body">{names(near)} {near.length > 1 ? 'have' : 'has'} had the least support lately. {far.length > 3 ? 'The other parts of your life are better supported.'
-            : `${names(far)} ${far.length > 1 ? 'are' : 'is'} better supported.`} That happens easily when you're looking after someone else.</p>}
-          {!even && <p className="cw-body">You don't need to do more of everything. {near.length > 1 ? 'Beginning with one of the smaller wedges' : 'Beginning with the smallest wedge'} is enough.</p>}
-          <p className="cw-body">This reflects your past two weeks, and it can change. It isn't a score or a diagnosis. If you're worried about how you're feeling, your GP can help.</p>
+          <h3 className="cw-h3" tabIndex={-1} ref={headingRef}>{heading}</h3>
+          {words.map((line) => <p className="cw-body" key={line}>{line}</p>)}
         </div>
       </div>
       {unsafe && (
@@ -308,11 +319,11 @@ function Result({ answers, headingRef, change, clear, paper }) {
             <article key={i}>
               <h3 className="cw-h3">{CW_DOMAINS[i][0]}</h3>
               <h4>What you've told us</h4><ul>{means(i)}</ul>
-              <h4>One small thing to try</h4><p>{i === 5 && unsafe ? 'Your safety comes first. The people on the numbers above can help.' : CW_START[i]}</p>
+              <h4>One small thing to try</h4><p>{i === 5 && unsafe ? CW_SAFE_START : CW_START[i]}</p>
             </article>
           ))}
-          {!explain.length && <article><h3 className="cw-h3">What's hard right now</h3><ul>{gaps.map(([id]) => <li key={id}>{CW_MEANS[id][0]}</li>)}</ul></article>}
-          {!paper && far.length < 4 && explain.length > 0 && explain.length < 3 && (
+          {!explain.length && <article><h3 className="cw-h3">What's hard right now</h3><ul>{gaps.map((id) => <li key={id}>{CW_MEANS[id][0]}</li>)}</ul></article>}
+          {far.length < 4 && explain.length > 0 && explain.length < 3 && (
             <article>
               <h3 className="cw-h3">{CW_DOMAINS[far[0]][0]}</h3>
               <h4>What you've told us</h4><ul>{means(far[0])}</ul>
@@ -322,23 +333,69 @@ function Result({ answers, headingRef, change, clear, paper }) {
         </div>
       )}
       {even && !short && gaps.length > 0 && (
-        <div className="cw-why"><article><h3 className="cw-h3">What's hard right now</h3><ul>{gaps.map(([id]) => <li key={id}>{CW_MEANS[id][0]}</li>)}</ul></article></div>
+        <div className="cw-why"><article><h3 className="cw-h3">What's hard right now</h3><ul>{gaps.map((id) => <li key={id}>{CW_MEANS[id][0]}</li>)}</ul></article></div>
       )}
-      {!paper && (
-        <React.Fragment>
-          <p className="cw-body" style={{ marginTop: 28 }}>The Guided Journey looks at all eight parts, one small thing at a time, and shows your Wheel before and after.</p>
-          <div className="cw-actions">
-            <a className="cw-btn" href="#register-interest">Hear when the Guided Journey opens</a>
-            <button type="button" className="cw-line" onClick={change}>Change my answers</button>
-            <button type="button" className="cw-line" onClick={clear}>Clear my answers</button>
-          </div>
-          <PrintPart answers={answers} name="Print my Wheel and answers">
-            {unsafe
-              ? 'The printed page includes your answer about feeling safe. Only print it if it\'s safe for you to have it on paper.'
-              : 'You can keep a copy, or take it to your GP or someone you trust. It includes your answers, so keep it somewhere private.'}
-          </PrintPart>
-        </React.Fragment>
-      )}
+      <p className="cw-body" style={{ marginTop: 28 }}>The Guided Journey looks at all eight parts, one small thing at a time, and shows your Wheel before and after.</p>
+      <div className="cw-actions">
+        <a className="cw-btn" href="#register-interest">Hear when the Guided Journey opens</a>
+        <button type="button" className="cw-line" onClick={change}>Change my answers</button>
+        <button type="button" className="cw-line" onClick={clear}>Clear my answers</button>
+      </div>
+      <DownloadPart answers={answers} unsafe={unsafe} />
+    </div>
+  );
+}
+
+const cwToday = () => new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+const cwAsset = async (name) => {
+  const file = await fetch(`/assets/caregiver/${name}`);
+  if (!file.ok) throw new Error(name);
+  return new Uint8Array(await file.arrayBuffer());
+};
+async function cwSaveFile({ url, name }) {
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
+/* The browsers inside social media apps often block downloads. */
+const cwInsideApp = () => /Instagram|FBAN|FBAV|FB_IAB|LinkedInApp|BytedanceWebview|musical_ly|TikTok/i.test(navigator.userAgent);
+
+/* The report: why the Wheel looks at eight parts, then the person's own
+   results and answers. It is made in this browser and saved to this device. */
+function DownloadPart({ answers, unsafe }) {
+  const [state, setState] = React.useState('');
+  const [file, setFile] = React.useState('');
+  React.useEffect(() => () => { if (file) URL.revokeObjectURL(file); }, [file]);
+  const download = async () => {
+    if (state === 'busy') return;
+    setState('busy');
+    try {
+      const { default: buildReport } = await import('./wellbeing-report.js');
+      const bytes = await buildReport({
+        asset: cwAsset, today: cwToday(), domains: CW_DOMAINS, statements: CW_STATEMENTS, answerNames: CW_ANSWERS, answers,
+        reading: { ...cwReading(answers), safety: CW_SAFETY }, means: (id) => cwMeans(answers, id),
+        small: (i) => (i === 5 && unsafe ? 'Your safety comes first. 1800RESPECT can help, any time, on 1800 737 732.' : CW_START[i]), wedge: cwWedge, reach: cwReach,
+      });
+      const pdf = new Blob([bytes], { type: 'application/pdf' }), url = URL.createObjectURL(pdf);
+      setFile(url);
+      await cwSaveFile({ pdf, url, name: 'my-wheel-report.pdf' });
+      setState('done');
+    } catch (e) { setState('failed'); }
+  };
+  return (
+    <div className="cw-toprint">
+      <h3 className="cw-h3">Keep your results</h3>
+      <p className="cw-body">Your report explains why every part of your life matters when you're caring, then shows your Wheel, what
+        you've told us and your answers. {unsafe
+        ? 'It includes your answer about feeling safe. Only download it if it\'s safe for you to have it on this device.'
+        : 'You can keep it, print it, or take it to your GP or someone you trust. It includes your answers, so keep it somewhere private.'}</p>
+      <button type="button" className="cw-line" onClick={download}>Download my Wheel report (PDF)</button>
+      <p className="cw-body" role="status" style={{ marginTop: 12 }}>{{ busy: 'Making your report.', done: 'Your report is ready. Look in your downloads.',
+        failed: 'The report couldn\'t be made this time. Please try again.' }[state]}</p>
+      {state === 'done' && <p className="cw-body">Can't find it? <a href={file} target="_blank" rel="noopener">Open the report</a>, then save it from there.</p>}
     </div>
   );
 }
@@ -356,45 +413,38 @@ async function cwPrint(sheet) {
   ['pointerdown', 'keydown'].forEach((type) => addEventListener(type, () => paper.remove(), { once: true }));
 }
 
-/* A print button with its sheet. With answers it prints the result and the
-   answers; without, the 24 statements to fill in by hand. */
-function PrintPart({ answers, name, children }) {
+/* The 24 statements on one page, to fill in by hand. */
+function PrintQuestions() {
   const sheetRef = React.useRef(null);
-  const [today] = React.useState(() => new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }));
   return (
     <div className="cw-toprint">
-      <p className="cw-body">{children}</p>
-      <button type="button" className="cw-line" onClick={() => cwPrint(sheetRef.current)}>{name}</button>
+      <p className="cw-body">Prefer pen and paper? You can print the 24 statements and fill them in by hand.</p>
+      <button type="button" className="cw-line" onClick={() => cwPrint(sheetRef.current)}>Print the questions</button>
       <div className="cw-site cw cw-paper" ref={sheetRef} hidden>
         <header>
           <img src="/assets/caregiver/carer-wellbeing-logo.svg" alt="Carer Wellbeing" />
-          <p>{answers ? `My Wheel, ${today}` : 'The free Wheel survey'}</p>
+          <p>The free Wheel survey</p>
         </header>
-        {answers && <Result answers={answers} paper />}
-        <section>
-          <h3 className="cw-h3">{answers ? 'My answers' : 'A little space to reflect'}</h3>
-          <p>{answers ? 'How things have felt over the past two weeks.'
-            : 'Think about how things have felt over the past two weeks. Tick the response that feels closest for each statement. There are no right answers.'}</p>
-          <table>
-            <thead><tr><th scope="col">Statement</th>{CW_ANSWERS.map(([value, text]) => <th scope="col" key={value}>{text}</th>)}</tr></thead>
-            {CW_DOMAINS.map(([area], i) => (
-              <tbody key={area}>
-                <tr><th colSpan="4" scope="rowgroup">{area}</th></tr>
-                {CW_AREA(i).map(([id, text]) => (
-                  <tr key={id}><td>{text}</td>{CW_ANSWERS.map(([value]) => (
-                    <td key={value}><svg viewBox="0 0 20 20" width="16" height="16" role="img" aria-label={answers && answers[id] === value ? 'My answer' : 'Not chosen'}>
-                      <circle cx="10" cy="10" r="8" fill="none" stroke="#14384A" strokeWidth="1.5" />
-                      {answers && answers[id] === value && <circle cx="10" cy="10" r="5" fill="#14384A" />}
-                    </svg></td>
-                  ))}</tr>
-                ))}
-              </tbody>
-            ))}
-          </table>
-        </section>
+        <h3 className="cw-h3">A little space to reflect</h3>
+        <p>Think about how things have felt over the past two weeks. Tick the response that feels closest for each statement. There are no right answers.</p>
+        <table>
+          <thead><tr><th scope="col">Statement</th>{CW_ANSWERS.map(([value, text]) => <th scope="col" key={value}>{text}</th>)}</tr></thead>
+          {CW_DOMAINS.map(([area], i) => (
+            <tbody key={area}>
+              <tr><th colSpan="4" scope="rowgroup">{area}</th></tr>
+              {CW_AREA(i).map(([id, text]) => (
+                <tr key={id}><td>{text}</td>{CW_ANSWERS.map(([value]) => (
+                  <td key={value}><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                    <circle cx="10" cy="10" r="8" fill="none" stroke="#14384A" strokeWidth="1.5" />
+                  </svg></td>
+                ))}</tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
         <footer>
-          <p>Carer Gateway 1800 422 737. Lifeline 13 11 14, any time. In an emergency, call 000.</p>
-          <p>{answers ? 'General wellbeing information, not a diagnosis.' : 'To see your Wheel, answer the same statements at krispierce.com.au/wellbeing.'} Carer Wellbeing, Kris Pierce Consulting, info@krispierce.com.au</p>
+          <p>Carer Gateway 1800 422 737. Lifeline 13 11 14, any time. In an emergency, call 000.</p>
+          <p>To see your Wheel, answer the same statements at krispierce.com.au/wellbeing. Carer Wellbeing, Kris Pierce Consulting, info@krispierce.com.au</p>
         </footer>
       </div>
     </div>
@@ -504,7 +554,9 @@ function FreeSurvey() {
         </button>
         {started && <button type="button" className="cw-line" onClick={clear}>Clear my answers</button>}
       </div>
-      <PrintPart name="Print the questions">Prefer pen and paper? You can print the 24 statements and fill them in by hand.</PrintPart>
+      {cwInsideApp() && <p className="cw-body" style={{ marginTop: 20 }}>If you'd like to keep a copy of your results, open this page in your
+        usual browser, such as Safari or Chrome, before you start. Downloads often don't work inside social media apps.</p>}
+      <PrintQuestions />
     </div>
   );
 }

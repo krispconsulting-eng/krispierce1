@@ -131,21 +131,9 @@
 .cw.cw-paper[hidden] { display: none; }
 .cw-paper header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px; }
 .cw-paper header img { width: 170px; height: auto; }
-.cw.cw-paper .cw-body { max-width: none; }
 .cw.cw-paper p { margin: 0 0 8px; font-size: inherit; }
 .cw.cw-paper header p { margin: 0; }
 .cw-paper .cw-h3 { font-size: 16pt; margin-bottom: 8px; break-after: avoid; }
-.cw-paper .cw-split { display: block; }
-.cw-paper .cw-wheel { width: 100mm; max-width: none; margin: 0 auto 12px; overflow: visible; }
-.cw-paper .cw-name image { display: inline; }
-.cw-paper .cw-why { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 28px; margin-top: 12px; }
-.cw-paper .cw-why article { padding: 0; background: none; break-inside: avoid; }
-.cw-paper .cw-why .cw-h3 { font-size: 13pt; margin-bottom: 0; }
-.cw-paper .cw-why article:only-child { grid-column: 1 / -1; }
-.cw-paper h4 { font-size: 10.5pt; margin: 8px 0 2px; }
-.cw-paper .cw-why li { margin-bottom: 2px; }
-.cw-paper .cw-safe { background: none; padding: 0; border-radius: 0; margin-top: 12px; }
-.cw-paper > div + section { break-before: page; }
 .cw-paper table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
 .cw-paper tbody { break-inside: avoid; }
 .cw-paper th { text-align: left; font-weight: 600; line-height: 1.25; padding: 5px 6px 1px; vertical-align: bottom; }
