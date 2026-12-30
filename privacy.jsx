@@ -107,8 +107,6 @@ function PrivacyPage() {
               come back. They are not sent to me or to anyone else, and I can't see them.</p>
             <p className="page-prose">Anyone who uses the same browser could see them. To remove them, choose "Clear my
               answers" in the survey, or clear this site's data in your browser settings.</p>
-            <p className="page-prose">If you download your Wheel report, it is made in your browser and saved to your
-              device. It includes your answers, and it isn't sent to me. Clearing your answers doesn't delete it.</p>
           </div>
         </section>
 

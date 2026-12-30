@@ -217,7 +217,7 @@ function TurningWheel({ values, label }) {
             ? (Math.max(...values) < 1.7
               ? 'Your Wheel is small at the moment, because so much is resting on you. With more support, it can grow.'
               : 'The parts of your life are getting a similar amount of support, so your Wheel turns smoothly.')
-            : 'When some parts of life get less support than others, your wellbeing becomes unbalanced and the ride gets bumpy. A little care for the smaller wedges can help it feel steadier.'}</p>
+            : 'When some parts of life get less support than others, your wellbeing becomes unbalanced and the ride gets bumpy.'}</p>
           <button type="button" className="cw-line" onClick={() => (rolling ? stopRef.current() : roll())}>{rolling ? 'Stop' : 'Watch it again'}</button>
         </div>
       )}
@@ -225,177 +225,74 @@ function TurningWheel({ values, label }) {
   );
 }
 
-/* What each answer means: not true, partly true, mostly true. Gentle and
-   specific, about circumstances and never fault (Kris, 30 December 2026). */
-const CW_MEANS = {
-  'BODY-01': ["Your days are asking for more energy than you have.", "Some days you have the energy you need. Other days ask for more.", "You have the energy your days ask for."],
-  'BODY-02': ["Chances to rest have been hard to find.", "You get some rest, though not always when you need it most.", "You can rest when you need to."],
-  'BODY-03': ["Your own health has had to wait.", "Some of your health needs are being looked after, and some are still waiting.", "Your own health is being looked after."],
-  'FEEL-01': ["It's hard to put a name to how you're feeling, which is common when there's a lot going on.", "Some of the time you can tell how you're feeling.", "You can tell how you're feeling."],
-  'FEEL-02': ["You've been carrying difficult feelings without a safe place to share them.", "You sometimes have a safe place for difficult feelings.", "You have a safe place for difficult feelings."],
-  'FEEL-03': ["Being kind to yourself is hard at the moment.", "You're kind to yourself some of the time. You deserve that on the hard days too.", "You're kind to yourself when things are hard."],
-  'PEOPLE-01': ["You've been caring without someone who really understands what it involves.", "Someone understands part of what caring involves for you.", "Someone in your life understands what caring involves for you."],
-  'PEOPLE-02': ["The people who matter to you feel far away at the moment.", "You feel close to the people who matter to you some of the time.", "You feel connected to the people who matter to you."],
-  'PEOPLE-03': ["You've been getting through the hard times without someone to turn to.", "Sometimes there's someone to turn to when things are hard.", "You have someone or somewhere to turn to when things are hard."],
-  'PURPOSE-01': ["Your days are mostly being decided by what others need.", "You have a say in some parts of your day.", "You have a say in how your days run."],
-  'PURPOSE-02': ["Caring has taken up so much room that it's hard to feel like yourself.", "You feel like yourself some of the time, outside caring.", "You still have a sense of who you are beyond caring."],
-  'PURPOSE-03': ["You do a great deal, and it isn't being recognised.", "What you do is recognised some of the time.", "The work you do is recognised."],
-  'MONEY-01': ["Meeting everyday costs is hard right now.", "You can meet some everyday costs, and others are a stretch.", "You can meet the practical costs of daily life."],
-  'MONEY-02': ["Money decisions that affect you are being made without your say.", "You have a say in some of the money decisions that affect you.", "You have a say in the money decisions that affect you."],
-  'MONEY-03': ["It isn't clear where to go for help with money or practical needs. There may be support you haven't been told about.", "You know some places to look for help. There may be more you haven't been told about.", "You know where to look for financial or practical help."],
-  'HOME-01': ["Your surroundings are making caring harder than it needs to be.", "Your surroundings help with some of the caring you do.", "Your surroundings support the caring you do."],
-  'HOME-02': ["You don't have a place to pause at the moment.", "You sometimes have a place to pause.", "You have a place where you can pause."],
-  'HOME-03': ["You don't feel safe where you are right now.", "You don't always feel safe where you are.", "You feel safe where you are."],
-  'LEARN-01': ["Your own interests have had to be set aside.", "There's a little room for your own interests.", "You have room for interests of your own."],
-  'LEARN-02': ["It's been hard to find a chance to learn or explore something you enjoy.", "Now and then you get to learn or explore something you enjoy.", "You get to learn and explore things that interest you."],
-  'LEARN-03': ["Your mind is full, with little space left to be curious.", "Some of the time your mind has space to be curious.", "Your mind has space to be curious."],
-  'MEAN-01': ["It's hard to see what matters to you right now, with so much else to think about.", "You have some sense of what matters to you, and it comes and goes.", "You know what matters to you right now."],
-  'MEAN-02': ["The things that usually steady you, such as your values, beliefs or practices, aren't bringing much comfort at the moment.", "Your values, beliefs or practices help some of the time.", "Your values, beliefs or practices help you through hard times."],
-  'MEAN-03': ["Moments of meaning or connection have been hard to notice lately.", "You notice moments of meaning or connection now and then.", "You notice moments of meaning and connection."],
-};
-/* Where to start, in the same order as CW_DOMAINS. */
-const CW_START = [
-  "Next time the kettle boils, take three slow breaths before you pour. If a proper break would help, Carer Gateway can talk with you about respite on 1800 422 737. If the tiredness stays, your GP is a good person to tell.",
-  "When a harsh thought about yourself turns up, try adding \"and I'm tired\" or \"and this is hard\". If you'd like someone to talk to, Carer Gateway offers counselling for carers on 1800 422 737.",
-  "Next time the kettle boils, send one text to someone you miss. \"Thinking of you\" is enough. Carer Gateway can also introduce you to other carers on 1800 422 737.",
-  "Choose one thing that would make your days a little easier, and tell one person about it.",
-  "When you have ten minutes, Carer Gateway can talk you through the support you may be able to get, on 1800 422 737. If a bill arrives first, write the next step on it, then put it down.",
-  "Choose one small spot, such as a chair or the end of a bench, and let it be yours.",
-  "Give ten minutes this week to something you used to love that has nothing to do with caring.",
-  "Think of one thing that has steadied you before, such as faith, nature, music or quiet. Go back to it once this week.",
+/* What a small wedge can indicate, in the same order as CW_DOMAINS. The free
+   survey gives indications only. What each answer means, the suggestions and the
+   report belong to the paid Guided Journey (Kris, 30 December 2026). */
+const CW_SHOWS = [
+  'Rest, energy or your own health may be getting less attention than you need.',
+  'You may be carrying a lot of feeling without much room for it.',
+  'You may be without enough people who understand, or someone to turn to.',
+  'Caring may be taking up much of the room for your own choices and sense of self.',
+  'Everyday costs, money decisions or finding practical help may be weighing on you.',
+  'Your surroundings may not be giving you the ease, safety or space to pause that you need.',
+  'There may be little room left for your own interests and curiosity.',
+  'It may be harder than usual to feel what matters to you, or what steadies you.',
 ];
 
-/* What the answers show, in words. The page and the report both use it. */
-const CW_SAFETY = 'If you\'re in danger, call 000. If someone is hurting, threatening or controlling you, you can call 1800RESPECT on 1800 737 732, any time.';
-const CW_SAFE_START = 'Your safety comes first. The people on the numbers above can help.';
-function cwReading(answers) {
+/* The free result: the person's Wheel, a short summary and the way on to the
+   Guided Journey. Support and safety numbers always stay in the free result. */
+function Result({ answers, headingRef, change, clear }) {
   const values = CW_DOMAINS.map((_, i) => CW_AREA(i).reduce((sum, [id]) => sum + answers[id], 0) / 3);
   const high = Math.max(...values), low = Math.min(...values), even = high - low < CW_LEVEL_WITHIN;
   const same = (v) => CW_DOMAINS.map((_, i) => i).filter((i) => Math.abs(values[i] - v) < 0.01);
   const names = (list) => cwList(list.map((i) => CW_DOMAINS[i][0]));
-  const near = same(low), far = same(high), unsafe = answers['HOME-03'] === 1;
-  const gaps = CW_STATEMENTS.filter(([id]) => answers[id] === 1).map(([id]) => id);
-  const short = even && high < 1.7;
-  const words = [];
-  if (short) words.push('All eight parts of your life are low on support at the same time. That says how much is being asked of you, not how well you\'re coping. You don\'t have to sort this out alone. Carer Gateway can talk with you about respite and counselling on 1800 422 737. If you need to talk to someone now, Lifeline is there any time on 13 11 14.');
-  else if (even) words.push(`The eight parts of your life are getting a similar amount of support. ${gaps.length
-    ? 'A few things are still hard at the moment, and they\'re listed below.'
-    : 'Nothing stood out as missing. If some answers were "partly true", those are places you could come back to when you have room.'}`);
-  else words.push(
-    `${names(near)} ${near.length > 1 ? 'have' : 'has'} had the least support lately. ${far.length > 3 ? 'The other parts of your life are better supported.'
-      : `${names(far)} ${far.length > 1 ? 'are' : 'is'} better supported.`} That happens easily when you're looking after someone else.`,
-    `You don't need to do more of everything. ${near.length > 1 ? 'Beginning with one of the smaller wedges' : 'Beginning with the smallest wedge'} is enough.`);
-  words.push('This reflects your past two weeks, and it can change. It isn\'t a score or a diagnosis. If you\'re worried about how you\'re feeling, your GP can help.');
-  return {
-    values, even, short, far, unsafe, gaps, words,
-    heading: short ? 'You\'re carrying a lot, in every part of life' : even ? 'Your wellbeing is fairly balanced right now' : 'Your wellbeing has become unbalanced',
-    explain: !even && near.length < 4 ? near : [],
-  };
-}
-const cwMeans = (answers, id) => CW_MEANS[id][answers[id] - 1];
-
-/* The result on the page. */
-function Result({ answers, headingRef, change, clear }) {
-  const { values, even, short, far, unsafe, gaps, words, heading, explain } = cwReading(answers);
-  const means = (i) => CW_AREA(i).map(([id]) => <li key={id}>{cwMeans(answers, id)}</li>);
+  const near = same(low), far = same(high), stretched = even && high < 1.7;
   return (
     <div>
       <div className="cw-split">
         <TurningWheel values={values} label={'Your Wheel. ' + cwDescribe(values)} />
         <div>
-          <h3 className="cw-h3" tabIndex={-1} ref={headingRef}>{heading}</h3>
-          {words.map((line) => <p className="cw-body" key={line}>{line}</p>)}
+          <h3 className="cw-h3" tabIndex={-1} ref={headingRef}>{stretched ? 'You\'re carrying a lot, in every part of life'
+            : even ? 'Your wellbeing is fairly balanced right now' : 'Your wellbeing has become unbalanced'}</h3>
+          {stretched && <p className="cw-body">All eight parts of your life are low on support at the same time. That says how much is being asked
+            of you, not how well you're coping. Carer Gateway can talk with you about respite and counselling on <a href="tel:1800422737">1800 422 737</a>.
+            If you need to talk to someone now, Lifeline is there any time on <a href="tel:131114">13 11 14</a>.</p>}
+          {even && !stretched && <p className="cw-body">The eight parts of your life are getting a similar amount of support.
+            {Object.values(answers).includes(1) && ' Some things are still hard at the moment, even so.'}</p>}
+          {!even && <p className="cw-body">{names(near)} {near.length > 1 ? 'have' : 'has'} had the least support lately. {far.length > 3
+            ? 'Other parts of your life are better supported.' : `${names(far)} ${far.length > 1 ? 'are' : 'is'} better supported.`} That
+            happens easily when you're looking after someone else.</p>}
+          {!even && near.length < 4 && (
+            <ul className="cw-shows">{near.map((i) => (
+              <li key={i}><img src={`/assets/caregiver/icon-${CW_DOMAINS[i][1]}.svg`} width="36" height="36" alt="" />
+                <span><strong>{CW_DOMAINS[i][0]}</strong><br />{CW_SHOWS[i]}</span></li>
+            ))}</ul>
+          )}
+          <p className="cw-body">This is a first look at your past two weeks, and it can change. It isn't a score or a diagnosis. If you're worried
+            about how you're feeling, your GP can help.</p>
         </div>
       </div>
-      {unsafe && (
+      {answers['HOME-03'] === 1 && (
         <div className="cw-result cw-safe">
           <p>You told us you don't feel safe where you are, and that matters most. If you're in danger, call <a href="tel:000">000</a>. If someone is hurting,
-            threatening or controlling you, you can call 1800RESPECT on <a href="tel:1800737732">1800 737 732</a>, any time.</p>
+            threatening or controlling you, you can call 1800RESPECT on <a href="tel:1800737732">1800 737 732</a>, any time.</p>
         </div>
       )}
-      {!even && (
-        <div className="cw-why">
-          {explain.map((i) => (
-            <article key={i}>
-              <h3 className="cw-h3">{CW_DOMAINS[i][0]}</h3>
-              <h4>What you've told us</h4><ul>{means(i)}</ul>
-              <h4>One small thing to try</h4><p>{i === 5 && unsafe ? CW_SAFE_START : CW_START[i]}</p>
-            </article>
-          ))}
-          {!explain.length && <article><h3 className="cw-h3">What's hard right now</h3><ul>{gaps.map((id) => <li key={id}>{CW_MEANS[id][0]}</li>)}</ul></article>}
-          {far.length < 4 && explain.length > 0 && explain.length < 3 && (
-            <article>
-              <h3 className="cw-h3">{CW_DOMAINS[far[0]][0]}</h3>
-              <h4>What you've told us</h4><ul>{means(far[0])}</ul>
-              <h4>Good to know</h4><p>This part of your life is well supported. You can leave it as it is for now.</p>
-            </article>
-          )}
-        </div>
-      )}
-      {even && !short && gaps.length > 0 && (
-        <div className="cw-why"><article><h3 className="cw-h3">What's hard right now</h3><ul>{gaps.map((id) => <li key={id}>{CW_MEANS[id][0]}</li>)}</ul></article></div>
-      )}
-      <p className="cw-body" style={{ marginTop: 28 }}>The Guided Journey looks at all eight parts, one small thing at a time, and shows your Wheel before and after.</p>
-      <div className="cw-actions">
+      <div className="cw-next">
+        <h3 className="cw-h3">Would you like to look more closely?</h3>
+        <p className="cw-body">The free survey gives you a first look at your Wheel. The eight-week Guided Journey helps you understand
+          what's behind it, and what could help. It's a paid program, and it includes:</p>
+        <ul>
+          <li>a fuller survey of 64 questions before you start, and again when you finish</li>
+          <li>your full Wheel report to keep, with what your answers mean and one small thing to try</li>
+          <li>eight weeks through all eight parts of your life, a small piece at a time.</li>
+        </ul>
         <a className="cw-btn" href="#register-interest">Hear when the Guided Journey opens</a>
+      </div>
+      <div className="cw-actions">
         <button type="button" className="cw-line" onClick={change}>Change my answers</button>
         <button type="button" className="cw-line" onClick={clear}>Clear my answers</button>
       </div>
-      <DownloadPart answers={answers} unsafe={unsafe} />
-    </div>
-  );
-}
-
-const cwToday = () => new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
-const cwAsset = async (name) => {
-  const file = await fetch(`/assets/caregiver/${name}`);
-  if (!file.ok) throw new Error(name);
-  return new Uint8Array(await file.arrayBuffer());
-};
-async function cwSaveFile({ url, name }) {
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-}
-/* The browsers inside social media apps often block downloads. */
-const cwInsideApp = () => /Instagram|FBAN|FBAV|FB_IAB|LinkedInApp|BytedanceWebview|musical_ly|TikTok/i.test(navigator.userAgent);
-
-/* The report: why the Wheel looks at eight parts, then the person's own
-   results and answers. It is made in this browser and saved to this device. */
-function DownloadPart({ answers, unsafe }) {
-  const [state, setState] = React.useState('');
-  const [file, setFile] = React.useState('');
-  React.useEffect(() => () => { if (file) URL.revokeObjectURL(file); }, [file]);
-  const download = async () => {
-    if (state === 'busy') return;
-    setState('busy');
-    try {
-      const { default: buildReport } = await import('./wellbeing-report.js');
-      const bytes = await buildReport({
-        asset: cwAsset, today: cwToday(), domains: CW_DOMAINS, statements: CW_STATEMENTS, answerNames: CW_ANSWERS, answers,
-        reading: { ...cwReading(answers), safety: CW_SAFETY }, means: (id) => cwMeans(answers, id),
-        small: (i) => (i === 5 && unsafe ? 'Your safety comes first. 1800RESPECT can help, any time, on 1800 737 732.' : CW_START[i]), wedge: cwWedge, reach: cwReach,
-      });
-      const pdf = new Blob([bytes], { type: 'application/pdf' }), url = URL.createObjectURL(pdf);
-      setFile(url);
-      await cwSaveFile({ pdf, url, name: 'my-wheel-report.pdf' });
-      setState('done');
-    } catch (e) { setState('failed'); }
-  };
-  return (
-    <div className="cw-toprint">
-      <h3 className="cw-h3">Keep your results</h3>
-      <p className="cw-body">Your report explains why every part of your life matters when you're caring, then shows your Wheel, what
-        you've told us and your answers. {unsafe
-        ? 'It includes your answer about feeling safe. Only download it if it\'s safe for you to have it on this device.'
-        : 'You can keep it, print it, or take it to your GP or someone you trust. It includes your answers, so keep it somewhere private.'}</p>
-      <button type="button" className="cw-line" onClick={download}>Download my Wheel report (PDF)</button>
-      <p className="cw-body" role="status" style={{ marginTop: 12 }}>{{ busy: 'Making your report.', done: 'Your report is ready. Look in your downloads.',
-        failed: 'The report couldn\'t be made this time. Please try again.' }[state]}</p>
-      {state === 'done' && <p className="cw-body">Can't find it? <a href={file} target="_blank" rel="noopener">Open the report</a>, then save it from there.</p>}
     </div>
   );
 }
@@ -554,8 +451,6 @@ function FreeSurvey() {
         </button>
         {started && <button type="button" className="cw-line" onClick={clear}>Clear my answers</button>}
       </div>
-      {cwInsideApp() && <p className="cw-body" style={{ marginTop: 20 }}>If you'd like to keep a copy of your results, open this page in your
-        usual browser, such as Safari or Chrome, before you start. Downloads often don't work inside social media apps.</p>}
       <PrintQuestions />
     </div>
   );
