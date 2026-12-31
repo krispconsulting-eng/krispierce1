@@ -299,9 +299,8 @@ function WellbeingPage() {
         <section className="cw-panel cw-panel--white cw-split cw-intro" aria-labelledby="cw-title">
           <div>
             <h1 id="cw-title" className="cw-title">
-              <img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="842" height="154" alt="Wellbeing in Full" />
+              <img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms." />
             </h1>
-            <p className="cw-byline">On our terms.</p>
             <p className="cw-lead"><strong>An eight-week, self-paced wellbeing programme for carers and caregivers.</strong></p>
             <p className="cw-body">Caring can take up a great deal of time and attention. Alongside the needs of the
               person you care for, you have your own health, relationships, interests and priorities.</p>

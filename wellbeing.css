@@ -45,12 +45,10 @@
 .cw-pair { gap: 24px; }
 .cw-card { background: var(--cw-white); border-radius: 18px; padding: 32px; }
 
-/* The logo is the page heading, with the name on one line at every width. It carries the name only, so the byline is page text
-   under it. The gap is wider than the thickness of the C, the logo's clear space. */
+/* The logo is the page heading: the name on one line at every width, with the
+   byline under it. The gap is wider than the logo's clear space. */
 .cw-title { margin: 0 0 28px; }
-.cw-title img { display: block; width: 480px; max-width: 100%; height: auto; }
-.cw .cw-byline { font-family: var(--cw-head); font-style: italic; font-size: 28px; line-height: 1.25;
-  margin: 0 0 24px; }
+.cw-title img { display: block; width: 520px; max-width: 100%; height: auto; }
 .cw-wheel { display: block; width: 100%; height: auto; font: 500 17px/1 var(--cw-text); }
 
 .cw-h2 { font-family: var(--cw-head); font-weight: 400; font-size: 30px; line-height: 1.25;
