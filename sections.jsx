@@ -2,14 +2,15 @@
 
 /* A link is [label, id, href]. A fourth entry makes it a dropdown group: the
    label becomes a heading and the entries are [label, href]; a null href
-   shows the program as "Coming soon" and is not clickable. */
+   shows the program as "Coming soon" and is not clickable. A list of
+   [label, href] in place of the href makes the label a category heading. */
 const NAV_LINKS = [
   ['Engagement','engagement','/engagement'],
   ['Work with me','work','/work-with-me'],
   ['About','about','/about'],
   ['Resources','resources','/resources'],
-  ['Wellbeing Programs','wellbeing',null,[
-    ['Carer Wellbeing','/carer-wellbeing'],
+  ['Programmes','wellbeing',null,[
+    ['Caregiving',[['Wellbeing in Full','/wellbeing-in-full']]],
     ['Wellness',null],
   ]],
 ];
@@ -39,7 +40,12 @@ function NavGroup({ label, id, items, active }) {
         <Icon name="chevron-down" size={14} />
       </button>
       <div id={menuId} className="v3-nav__menu" hidden={!open}>
-        {items.map(([itemLabel, href]) => href
+        {items.map(([itemLabel, href]) => Array.isArray(href)
+          ? <React.Fragment key={itemLabel}>
+              <p className="v3-nav__category">{itemLabel}</p>
+              {href.map(([subLabel, subHref]) => <a key={subLabel} href={subHref}>{subLabel}</a>)}
+            </React.Fragment>
+          : href
           ? <a key={itemLabel} href={href}>{itemLabel}</a>
           : <span key={itemLabel} className="v3-nav__soon">{itemLabel}<em>Coming soon</em></span>)}
       </div>
@@ -80,7 +86,12 @@ function Nav({ active, variant, quiet }) {
             {NAV_LINKS.map(([label, id, href, items]) => items ? (
               <div key={id} className="site-nav__group">
                 <p className="site-nav__heading">{label}</p>
-                {items.map(([itemLabel, itemHref]) => itemHref
+                {items.map(([itemLabel, itemHref]) => Array.isArray(itemHref)
+                  ? <React.Fragment key={itemLabel}>
+                      <p className="site-nav__category">{itemLabel}</p>
+                      {itemHref.map(([subLabel, subHref]) => <a key={subLabel} href={subHref} onClick={() => setOpen(false)}>{subLabel}</a>)}
+                    </React.Fragment>
+                  : itemHref
                   ? <a key={itemLabel} href={itemHref} onClick={() => setOpen(false)}>{itemLabel}</a>
                   : <span key={itemLabel} className="site-nav__soon">{itemLabel}<em>Coming soon</em></span>)}
               </div>
