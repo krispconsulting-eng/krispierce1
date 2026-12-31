@@ -1,4 +1,4 @@
-/* Carer Wellbeing page body.
+/* Wellbeing in Full page body.
    Source of truth: brand brief v3, Rose dawn (26 December 2026).
    Kris, 26 December 2026: keep the page to few colours, little orange, not too
    much pink. So: warm paper and white lead, sea mist is the one panel colour,
@@ -45,15 +45,12 @@
 .cw-pair { gap: 24px; }
 .cw-card { background: var(--cw-white); border-radius: 18px; padding: 32px; }
 
-/* The logo carries the name only, so the tagline is page text under it. The gap is
-   wider than the thickness of the C, the logo's clear space. */
-.cw-brand { margin: 0 0 40px; }
-.cw-brand img { display: block; width: 240px; height: auto; }
-.cw-brand p { margin: 20px 0 0; }
+/* The logo is the page heading: the name on one line at every width, with the
+   byline under it. The gap is wider than the logo's clear space. */
+.cw-title { margin: 0 0 28px; }
+.cw-title img { display: block; width: 520px; max-width: 100%; height: auto; }
 .cw-wheel { display: block; width: 100%; height: auto; font: 500 17px/1 var(--cw-text); }
 
-.cw-h1 { font-family: var(--cw-head); font-weight: 400; font-size: 44px; line-height: 1.15;
-  margin: 0 0 20px; color: var(--cw-ocean); letter-spacing: 0; text-wrap: balance; }
 .cw-h2 { font-family: var(--cw-head); font-weight: 400; font-size: 30px; line-height: 1.25;
   margin: 0 0 16px; color: var(--cw-ocean); letter-spacing: 0; text-wrap: balance; }
 .cw-lead { font-size: 20px; line-height: 1.5; }
@@ -137,7 +134,7 @@
 .cw.cw-paper { display: block; max-width: none; padding: 0; background: #FFFFFF; font-size: 10.5pt; line-height: 1.4; }
 .cw.cw-paper[hidden] { display: none; }
 .cw-paper header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px; }
-.cw-paper header img { width: 170px; height: auto; }
+.cw-paper header img { width: 250px; height: auto; }
 .cw.cw-paper p { margin: 0 0 8px; font-size: inherit; }
 .cw.cw-paper header p { margin: 0; }
 .cw-paper .cw-h3 { font-size: 16pt; margin-bottom: 8px; break-after: avoid; }
@@ -184,10 +181,7 @@
   .cw-panel { padding: 28px 20px; }
   .cw-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .cw-card { padding: 24px 16px; }
-  .cw-brand { margin-bottom: 28px; }
-  .cw-brand img { width: 208px; }
   .cw-opts { grid-template-columns: minmax(0, 1fr); }
-  .cw-h1 { font-size: 32px; }
   .cw-h2 { font-size: 25px; }
   .cw-wheel { font-size: 24px; }
   .cw-wheel--own { font-size: 21px; overflow: visible; }

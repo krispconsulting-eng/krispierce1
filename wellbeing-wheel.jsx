@@ -1,9 +1,9 @@
-/* The Wheel and the free survey on the Carer Wellbeing page.
+/* The Wheel and the free survey on the Wellbeing in Full page.
 
    Statements and the three responses are the locked "24-question entry Wheel
    v1.0" (Kris, 25 September 2026): keep them word for word. All 24 are the free
    survey (Kris, 28 December 2026). The 64-question survey belongs to the paid
-   Guided Journey and must not be added here.
+   programme and must not be added here.
 
    Answers stay in this browser (localStorage) and are never sent. The privacy
    statement (privacy.jsx, "The free Wheel survey") says so: change both
@@ -228,7 +228,7 @@ function TurningWheel({ values, label }) {
 /* What a small wedge may suggest, in the same order as CW_DOMAINS. Each line
    follows "Your free Wheel may suggest:" (Kris, 30 December 2026). The free
    survey gives indications only. What each answer means, the suggestions and the
-   report belong to the paid Guided Journey (Kris, 30 December 2026). */
+   report belong to the paid programme (Kris, 30 December 2026). */
 const CW_SHOWS = [
   'Rest, energy or your own health are getting less attention than you need.',
   'You\'re carrying a lot of feeling without much room for it.',
@@ -240,7 +240,7 @@ const CW_SHOWS = [
   'It\'s harder than usual to feel what matters to you, or what steadies you.',
 ];
 
-/* Where the Journey picks each part up, in the same order as CW_DOMAINS. Week
+/* Where the programme picks each part up, in the same order as CW_DOMAINS. Week
    titles are the ones in the lessons (caregiver-wellbeing, content/weeks). */
 const CW_WEEKS = [
   [2, 'A body that never clocks off', 'Looking after your body when there\'s no spare time.'],
@@ -253,17 +253,17 @@ const CW_WEEKS = [
   [3, 'The feelings that come with caring', 'Finding small anchors of meaning.'],
 ];
 
-/* What the paid Guided Journey adds to the free trial. No urgency, guilt or
+/* What the paid programme adds to the free trial. No urgency, guilt or
    pressure (brand brief). The report pages are a sample with made-up answers. */
-function JourneyTeaser({ parts }) {
+function ProgrammeTeaser({ parts }) {
   return (
     <div className="cw-next">
       <h3 className="cw-h2">Find out more, and find ways to feel more balanced</h3>
-      <p className="cw-body">That was your free trial. The eight-week Guided Journey looks more closely at what your Wheel is showing,
+      <p className="cw-body">That was your free trial. Wellbeing in Full, the eight-week programme, looks more closely at what your Wheel is showing,
         and helps you find ways to feel more balanced and focus on yourself, one small thing at a time.</p>
       {parts.length > 0 && (
         <div>
-          <h4>Where the Journey would take you</h4>
+          <h4>Where the programme would take you</h4>
           <ul className="cw-shows">{parts.map((i) => (
             <li key={i}><img src={`/assets/caregiver/icon-${CW_DOMAINS[i][1]}.svg`} width="36" height="36" alt="" />
               <span><strong>Week {CW_WEEKS[i][0]}: {CW_WEEKS[i][1]}</strong><br />{CW_WEEKS[i][2]}</span></li>
@@ -279,15 +279,15 @@ function JourneyTeaser({ parts }) {
           <figcaption className="cw-meta">Pages from a sample report, with made-up answers.</figcaption>
         </figure>
         <div>
-          <h4>In the full Journey you get</h4>
+          <h4>In the full programme you get</h4>
           <ul>
             <li><strong>The full survey.</strong> 64 questions, for a much closer look than the 24 in your trial.</li>
             <li><strong>Your own Wheel report to keep.</strong> What your answers mean, part by part, and one small thing to try.</li>
             <li><strong>Eight weeks of short lessons.</strong> Each one is made for days that are already full.</li>
             <li><strong>Your Wheel, before and after.</strong> Take the survey again at the end and see what has changed.</li>
           </ul>
-          <a className="cw-btn" href="#register-interest">I'd like the full Journey</a>
-          <p className="cw-meta">The Journey is a paid program and isn't open yet. Leave your details and you'll be the first to hear. There's nothing to pay now.</p>
+          <a className="cw-btn" href="#register-interest">I'd like the full programme</a>
+          <p className="cw-meta">The programme is paid and isn't open yet. Leave your details and you'll be the first to hear. There's nothing to pay now.</p>
         </div>
       </div>
     </div>
@@ -295,7 +295,7 @@ function JourneyTeaser({ parts }) {
 }
 
 /* The free result: the person's Wheel, a short summary and the way on to the
-   Guided Journey. Support and safety numbers always stay in the free result. */
+   programme. Support and safety numbers always stay in the free result. */
 function Result({ answers, headingRef, change, clear }) {
   const values = CW_DOMAINS.map((_, i) => CW_AREA(i).reduce((sum, [id]) => sum + answers[id], 0) / 3);
   const high = Math.max(...values), low = Math.min(...values), even = high - low < CW_LEVEL_WITHIN;
@@ -337,8 +337,8 @@ function Result({ answers, headingRef, change, clear }) {
         </div>
       )}
       {answers['HOME-03'] === 1
-        ? <p className="cw-body" style={{ marginTop: 28 }}>When you're ready, you can <a href="#register-interest">read about the eight-week Guided Journey</a>. There's no rush.</p>
-        : <JourneyTeaser parts={!even && near.length < 4 ? near : []} />}
+        ? <p className="cw-body" style={{ marginTop: 28 }}>When you're ready, you can <a href="#register-interest">read about the eight-week programme</a>. There's no rush.</p>
+        : <ProgrammeTeaser parts={!even && near.length < 4 ? near : []} />}
       <div className="cw-actions">
         <button type="button" className="cw-line" onClick={change}>Change my answers</button>
         <button type="button" className="cw-line" onClick={clear}>Clear my answers</button>
@@ -369,7 +369,7 @@ function PrintQuestions() {
       <button type="button" className="cw-line" onClick={() => cwPrint(sheetRef.current)}>Print the questions</button>
       <div className="cw-site cw cw-paper" ref={sheetRef} hidden>
         <header>
-          <img src="/assets/caregiver/carer-wellbeing-logo.svg" alt="Carer Wellbeing" />
+          <img src="/assets/caregiver/wellbeing-in-full-logo.svg" alt="Wellbeing in Full. On our terms." />
           <p>The free Wheel survey</p>
         </header>
         <h3 className="cw-h3">A little space to reflect</h3>
@@ -391,7 +391,7 @@ function PrintQuestions() {
         </table>
         <footer>
           <p>Carer Gateway 1800 422 737. Lifeline 13 11 14, any time. In an emergency, call 000.</p>
-          <p>To see your Wheel, answer the same statements at krispierce.com.au/wellbeing. Carer Wellbeing, Kris Pierce Consulting, info@krispierce.com.au</p>
+          <p>To see your Wheel, answer the same statements at krispierce.com.au/wellbeing-in-full. Wellbeing in Full, Kris Pierce Consulting, info@krispierce.com.au</p>
         </footer>
       </div>
     </div>

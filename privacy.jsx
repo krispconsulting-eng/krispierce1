@@ -1,13 +1,13 @@
 /* Kris Pierce Consulting — Privacy statement page.
    Plain-language privacy statement covering the contact form, newsletter
-   signup, resource downloads, and Carer Wellbeing registrations (all
+   signup, resource downloads, and Wellbeing in Full registrations (all
    delivered via Web3Forms).
    Voice: AU/British spelling, first person, no em dashes.
    Reuses the .page-block chrome from the About page; no new visual language. */
 
 function PrivacyPage() {
   /* The page renders after load, so the browser can't find a linked section
-     by itself. Used by the Carer Wellbeing form's privacy link. */
+     by itself. Used by the Wellbeing in Full form's privacy link. */
   React.useEffect(() => {
     const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
     if (target) target.scrollIntoView();
@@ -46,7 +46,7 @@ function PrivacyPage() {
           <div className="page-block__body">
             <p className="page-prose">The contact form asks for your name, organisation, email, phone number, and a
               message about what you need. The newsletter signup and resource downloads ask for your name and email.
-              Registering for Carer Wellbeing asks for your name, email, age group, who you care for (such as a
+              Registering for Wellbeing in Full asks for your name, email, age group, who you care for (such as a
               child or a parent), country and state. There are no accounts and no profiling. When you send a form, the form service may also record
               technical details, set out below.</p>
           </div>
@@ -73,7 +73,7 @@ function PrivacyPage() {
           <div className="page-block__label">How I use your details</div>
           <div className="page-block__body">
             <p className="page-prose">To respond to your enquiry, and to send the updates or resources you asked for.
-              Carer Wellbeing registrations have one more use, set out below. I do not sell your details, and I do not share them with anyone beyond the service
+              Wellbeing in Full registrations have one more use, set out below. I do not sell your details, and I do not share them with anyone beyond the service
               providers needed to run this site and deliver your message.</p>
           </div>
         </section>
@@ -81,13 +81,13 @@ function PrivacyPage() {
         <hr className="page-divider" />
 
         <section className="page-block" id="caregiver-wellbeing" style={{ scrollMarginTop: '96px' }}>
-          <div className="page-block__label">Carer Wellbeing registrations</div>
+          <div className="page-block__label">Wellbeing in Full registrations</div>
           <div className="page-block__body">
-            <p className="page-prose">Carer Wellbeing is run by Kris Pierce Consulting. When you register your
+            <p className="page-prose">Wellbeing in Full is run by Kris Pierce Consulting. When you register your
               interest, I collect your name, email, age group, who you care for (such as a child or a parent), country,
               state, and your agreement to receive emails. You can choose "Prefer not to say" for your age and for who
               you care for.</p>
-            <p className="page-prose">I use your name and email to contact you about Carer Wellbeing. I use the other
+            <p className="page-prose">I use your name and email to contact you about Wellbeing in Full. I use the other
               answers to understand who it reaches and to make it more useful. If I report on them, I use totals only,
               never names. Your details are stored in my email and by Web3Forms, as described above.</p>
             <p className="page-prose">Please don't send the name or health details of the person you care for, or health
