@@ -10,7 +10,7 @@ import { POST as webhook } from '../api/stripe-webhook.js';
 const env = { STRIPE_SECRET_KEY: 'rk_test_made_up', STRIPE_WEBHOOK_SECRET: 'whsec_made_up', STRIPE_PRICE_AUD: 'price_aud',
   STRIPE_PRICE_USD: 'price_usd', SUPABASE_URL: 'https://db.invalid', SUPABASE_SECRET_KEY: 'made_up' };
 const useEnv = (values) => { Object.keys(env).concat('CW_LIVE_PAYMENTS').forEach((k) => delete process.env[k]); Object.assign(process.env, values); };
-const program = { program: 'carer-wellbeing-journey' };
+const program = { program: 'wellbeing-in-full' };
 const session = (more) => ({ id: 'cs_test_1', status: 'complete', payment_status: 'paid', metadata: program, currency: 'aud',
   amount_total: 14900, payment_intent: 'pi_1', customer_details: { email: 'carer@example.com' }, discounts: [], ...more });
 const event = (type, object, livemode = false) => ({ id: 'evt_1', object: 'event', type, livemode, data: { object } });

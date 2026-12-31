@@ -1,4 +1,4 @@
--- Carer Wellbeing: database draft v2, 28 December 2026.
+-- Wellbeing in Full: database draft v2, 28 December 2026.
 -- For the new Supabase project in Sydney (ap-southeast-2). NOT applied anywhere.
 -- Replaces site/wellbeing/crm/schema.sql (5 December), which is unchanged.
 --

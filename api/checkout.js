@@ -1,6 +1,6 @@
-/* /api/checkout: the Carer Wellbeing payment step. Settings and rules are in
+/* /api/checkout: the Wellbeing in Full payment step. Settings and rules are in
    server/payments.js.
-     GET                 is the Journey open, and what does it cost?
+     GET                 is the programme open, and what does it cost?
      GET ?session_id=    has this payment gone through?
      POST {currency}     start a payment; returns the Stripe address to go to */
 import { checkoutOptions, paymentState, paymentsOpen, priceFor, stripeClient } from '../server/payments.js';

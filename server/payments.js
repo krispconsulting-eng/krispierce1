@@ -1,4 +1,4 @@
-/* Carer Wellbeing payments: the rules, kept apart from Vercel so they can be
+/* Wellbeing in Full payments: the rules, kept apart from Vercel so they can be
    tested. api/checkout.js and api/stripe-webhook.js are thin wrappers.
 
    Payments stay closed until every setting below exists on Vercel. Card
@@ -10,7 +10,7 @@
      STRIPE_WEBHOOK_SECRET      from the webhook set up for /api/stripe-webhook
      STRIPE_PRICE_AUD           Stripe price ID for Australia
      STRIPE_PRICE_USD           Stripe price ID for everywhere else
-     SUPABASE_URL               the Carer Wellbeing project, never SCN2A's
+     SUPABASE_URL               the Wellbeing in Full project, never SCN2A's
      SUPABASE_SECRET_KEY        server key for that project
      CW_LIVE_PAYMENTS           "approved" only once Kris approves real payments
      STRIPE_AUTOMATIC_TAX       "on" only once GST and tax registrations are set up
@@ -18,7 +18,7 @@
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 
-const PROGRAM = 'carer-wellbeing-journey';
+const PROGRAM = 'wellbeing-in-full';
 const REQUIRED = ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'STRIPE_PRICE_AUD', 'STRIPE_PRICE_USD',
   'SUPABASE_URL', 'SUPABASE_SECRET_KEY'];
 
@@ -44,7 +44,7 @@ export function checkoutOptions(currency, origin, env) {
     metadata: { program: PROGRAM },
     /* Copied to the charge, so a refund can be matched to this program. */
     payment_intent_data: { metadata: { program: PROGRAM } },
-    integration_identifier: 'carer_wellbeing_qhvmtzre',
+    integration_identifier: 'wellbeing_in_full_qhvmtzre',
     success_url: `${origin}/wellbeing-join?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/wellbeing-join?cancelled=1`,
   };
