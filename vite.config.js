@@ -24,6 +24,7 @@ export default defineConfig({
         privacy: 'privacy.html',
         wellbeing: 'wellbeing.html',
         'wellbeing-join': 'wellbeing-join.html',
+        'wellbeing-in-full': 'wellbeing-in-full.html',
         'consulting-policy-hta-engagement': 'consulting/policy-hta-engagement.html',
         'consulting-clinical-trial-readiness': 'consulting/clinical-trial-readiness.html',
         'consulting-rare-disease-strategy': 'consulting/rare-disease-strategy.html',

@@ -1,18 +1,18 @@
-/* Carer Wellbeing: single top-level Wellbeing page.
+/* Wellbeing in Full: the programme page, under Programmes, Caregiving.
 
-   Governing files: DECISIONS.md and BRAND-BRIEF.md (Carer Wellbeing,
-   name and tagline of 27 December 2026) in the project folder. Registration and support copy comes
-   from the launch plan (23 December 2026).
+   Name, byline, introduction, short description and approach wording: Kris,
+   31 December 2026. Keep the introduction word for word. Registration and
+   support copy comes from the launch plan (23 December 2026).
 
    Site chrome (Nav, Footer) stays in the Kris Pierce Consulting brand. The
-   page body uses the Carer Wellbeing brand, scoped under .cw in
+   page body uses the Wellbeing in Full brand, scoped under .cw in
    wellbeing.css.
 
    Registrations go through sendLead (Web3Forms), like the site's other forms.
    Only krispierce.com.au sends: on any other address, such as a preview or
    localhost, the form shows the same states but sends nothing.
 
-   The privacy statement (privacy.jsx, "Carer Wellbeing registrations")
+   The privacy statement (privacy.jsx, "Wellbeing in Full registrations")
    describes these fields and where they are stored. Change both together. */
 
 /* The Wheel and the free survey are in wellbeing-wheel.jsx. */
@@ -32,7 +32,7 @@ const CW_MSG = {
 };
 
 /* Sent with each registration, so the record shows what was agreed to. */
-const CW_CONSENT = 'I agree to receive emails about Carer Wellbeing. I can unsubscribe at any time.';
+const CW_CONSENT = 'I agree to receive emails about Wellbeing in Full. I can unsubscribe at any time.';
 
 const CW_NOT_SAID = 'Prefer not to say';
 const CW_AGES = ['Under 18', '18 to 24', '25 to 34', '35 to 44', '45 to 54', '55 to 64', '65 to 74', '75 or over', CW_NOT_SAID];
@@ -64,8 +64,8 @@ function submitRegistration({ name, email, age, caringFor, country, state, attem
   let timer;
   const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve('unknown'), CW_TIMEOUT_MS); });
   const send = sendLead({
-    subject: 'Carer Wellbeing: new registration of interest',
-    from_name: 'Carer Wellbeing',
+    subject: 'Wellbeing in Full: new registration of interest',
+    from_name: 'Wellbeing in Full',
     replyto: email,
     Name: name,
     Email: email,
@@ -238,7 +238,7 @@ function RegistrationForm() {
         </div>
       )}
 
-      <p className="cw-meta">Your age, who you care for and where you live help us see who Carer Wellbeing reaches
+      <p className="cw-meta">Your age, who you care for and where you live help us see who Wellbeing in Full reaches
         and make it more useful.</p>
 
       <input type="text" className="hp-field" name="cw-check" tabIndex={-1} autoComplete="off" aria-hidden="true"
@@ -255,7 +255,7 @@ function RegistrationForm() {
       <p><a className="cw-tap" href="/privacy#caregiver-wellbeing">How your details are stored and used</a></p>
 
       <button type="submit" className="cw-btn" disabled={sending}>
-        {sending ? CW_MSG.sending : 'Register my interest'}
+        {sending ? CW_MSG.sending : 'Register your interest'}
       </button>
 
       <div role="status" aria-live="polite">
@@ -298,16 +298,21 @@ function WellbeingPage() {
 
         <section className="cw-panel cw-panel--white cw-split cw-intro" aria-labelledby="cw-title">
           <div>
-            <div className="cw-brand">
-              <img src="/assets/caregiver/carer-wellbeing-logo.svg" width="816" height="276" alt="Carer Wellbeing" />
-              <p>Eight dimensions of balance, distilled for real life</p>
-            </div>
-            <h1 id="cw-title" className="cw-h1">You look after someone. And you?</h1>
-            <p className="cw-lead">Eight parts of your life, looked at one small piece at a time.</p>
-            <p className="cw-body">For anyone providing unpaid care, whether you care for a child, young person,
-              adult or ageing parent. You don't need spare time to begin. The free survey is eight statements.</p>
+            <h1 id="cw-title" className="cw-title">
+              <img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms." />
+            </h1>
+            <p className="cw-lead"><strong>An eight-week, self-paced wellbeing programme for carers and caregivers.</strong></p>
+            <p className="cw-body">Caring can take up a great deal of time and attention. Alongside the needs of the
+              person you care for, you have your own health, relationships, interests and priorities.</p>
+            <p className="cw-body"><strong>Wellbeing in Full</strong> gives you space to consider eight areas of your
+              life, from your energy and emotions to your connections, practical needs and what matters to you.</p>
+            <p className="cw-body">You can consider <strong>one small thing</strong> that feels possible in your
+              circumstances. There is no score to achieve and no expectation that you change everything.</p>
+            <p className="cw-body">Created by Kris Pierce, a carer with a background in health and wellbeing, the
+              programme is being designed to work around the realities of caring.</p>
             <div className="cw-actions">
-              <a className="cw-btn" href="#wheel">Try the free survey</a>
+              <a className="cw-btn" href="#register-interest">Register your interest</a>
+              <a className="cw-tap" href="#wheel">Try the free survey</a>
               <a className="cw-tap" href="#support">Need support now?</a>
             </div>
           </div>
@@ -339,13 +344,18 @@ function WellbeingPage() {
 
         <section id="register-interest" className="cw-panel cw-panel--sea cw-split cw-split--top" aria-labelledby="cw-register">
           <div>
-            <h2 id="cw-register" className="cw-h2" tabIndex={-1}>The eight-week Guided Journey</h2>
-            <p className="cw-body">The free survey gives you a first look. The Journey will work through all eight parts,
-              a small piece at a time, with a fuller survey and your own Wheel.</p>
-            <p className="cw-body">Each week asks for One small thing, taking less than five minutes. If a week falls
-              apart, you pick up where you left off.</p>
-            <p className="cw-body">It isn't open yet. Register your interest and be the first to hear when it is. We'll email you
-              about Carer Wellbeing and nothing else.</p>
+            <h2 id="cw-register" className="cw-h2" tabIndex={-1}>The eight-week programme</h2>
+            <p className="cw-body">Wellbeing in Full recognises that wellbeing includes more than physical health. It
+              brings together eight areas of life and invites carers to choose what, if anything, they would like to
+              focus on.</p>
+            <p className="cw-body">One Small Thing is a gentle invitation to consider an action that fits your own
+              circumstances. There is no requirement to change everything or work through the programme in a
+              particular way.</p>
+            <p className="cw-body">It's for anyone providing unpaid care, whether you care for a child, young person,
+              adult or ageing parent. It will include a fuller survey and your own Wheel. If a week falls apart, you
+              pick up where you left off.</p>
+            <p className="cw-body">It isn't open yet. Register your interest and be the first to hear when it is. We'll
+              email you about Wellbeing in Full and nothing else.</p>
           </div>
           <div className="cw-card"><RegistrationForm /></div>
         </section>
@@ -377,7 +387,7 @@ function WellbeingPage() {
           </section>
           <section id="contact" className="cw-panel cw-panel--white" aria-labelledby="cw-contact">
             <h2 id="cw-contact" className="cw-h2">Contact</h2>
-            <p className="cw-body">Carer Wellbeing is operated by Kris Pierce Consulting.</p>
+            <p className="cw-body">Wellbeing in Full is operated by Kris Pierce Consulting.</p>
             <p><a className="cw-tap" href="mailto:info@krispierce.com.au">info@krispierce.com.au</a></p>
             <p className="cw-body">This page provides general wellbeing information, not a diagnosis. If you are
               worried about your health or wellbeing, talk to your GP.</p>
