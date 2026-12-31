@@ -245,12 +245,12 @@ const CW_SHOWS = [
 const CW_WEEKS = [
   [2, 'A body that never clocks off', 'Looking after your body when there\'s no spare time.'],
   [3, 'The feelings that come with caring', 'Putting names to grief, guilt and loneliness, at your own pace.'],
-  [5, 'Your people and your mind', 'What caring does to friendships, and small ways back.'],
+  [5, 'Your people and your mind', 'What caring does to friendships, and ways back to each other.'],
   [4, 'Money, work and the life you had planned', 'What caring does to work, and to who you are outside it.'],
   [4, 'Money, work and the life you had planned', 'What caring really costs, and finding support without drowning in it.'],
   [2, 'A body that never clocks off', 'Making home a place that restores you too.'],
   [5, 'Your people and your mind', 'Keeping a corner of your mind for yourself.'],
-  [3, 'The feelings that come with caring', 'Finding small anchors of meaning.'],
+  [3, 'The feelings that come with caring', 'Finding anchors of meaning.'],
 ];
 
 /* What the paid programme adds to the free trial. No urgency, guilt or
@@ -260,7 +260,7 @@ function ProgrammeTeaser({ parts }) {
     <div className="cw-next">
       <h3 className="cw-h2">Find out more, and find ways to feel more balanced</h3>
       <p className="cw-body">That was your free trial. Wellbeing in Full, the eight-week programme, looks more closely at what your Wheel is showing,
-        and helps you find ways to feel more balanced and focus on yourself, one small thing at a time.</p>
+        and helps you find ways to feel more balanced and focus on yourself, one thing at a time.</p>
       {parts.length > 0 && (
         <div>
           <h4>Where the programme would take you</h4>
@@ -273,7 +273,7 @@ function ProgrammeTeaser({ parts }) {
       <div className="cw-peek">
         <figure>
           <div>
-            <img src="/assets/caregiver/sample-report-2.webp" width="910" height="1287" loading="lazy" alt="A sample report page: a Wheel, what it shows, and one small thing to try for two parts of life." />
+            <img src="/assets/caregiver/sample-report-2.webp" width="910" height="1287" loading="lazy" alt="A sample report page: a Wheel, what it shows, and one thing that feels possible for two parts of life." />
             <img src="/assets/caregiver/sample-report-3.webp" width="910" height="1287" loading="lazy" alt="A sample report page: what the answers say about each of the eight parts of life." />
           </div>
           <figcaption className="cw-meta">Pages from a sample report, with made-up answers.</figcaption>
@@ -282,7 +282,7 @@ function ProgrammeTeaser({ parts }) {
           <h4>In the full programme you get</h4>
           <ul>
             <li><strong>The full survey.</strong> 64 questions, for a much closer look than the 24 in your trial.</li>
-            <li><strong>Your own Wheel report to keep.</strong> What your answers mean, part by part, and one small thing to try.</li>
+            <li><strong>Your own Wheel report to keep.</strong> What your answers mean, part by part, and one thing that feels possible for you.</li>
             <li><strong>Eight weeks of short lessons.</strong> Each one is made for days that are already full.</li>
             <li><strong>Your Wheel, before and after.</strong> Take the survey again at the end and see what has changed.</li>
           </ul>
