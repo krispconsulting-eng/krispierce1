@@ -1,9 +1,9 @@
-/* The Wheel and the free survey on the Carer Wellbeing page.
+/* The Wheel and the free survey on the Wellbeing in Full page.
 
    Statements and the three responses are the locked "24-question entry Wheel
    v1.0" (Kris, 25 September 2026): keep them word for word. The free survey
    uses eight of the 24, one for each area. The full 24 belong to the paid
-   Guided Journey and must not be added here.
+   programme and must not be added here.
 
    Answers stay in this browser (localStorage) and are never sent. The privacy
    statement (privacy.jsx, "The free Wheel survey") says so: change both
@@ -200,7 +200,7 @@ function FreeSurvey() {
         </ul>
         <p className="cw-body">Where you look first is your choice. It doesn't have to be the shortest wedge.</p>
         <div className="cw-actions">
-          <a className="cw-btn" href="#register-interest">Hear when the Guided Journey opens</a>
+          <a className="cw-btn" href="#register-interest">Register your interest</a>
           <button type="button" className="cw-line" onClick={() => go('ask')}>Change my answers</button>
           <button type="button" className="cw-line" onClick={clear}>Clear my answers</button>
         </div>
