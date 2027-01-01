@@ -1,7 +1,7 @@
 /* Wellbeing in Full payments and access: the rules, kept apart from Vercel so
    they can be tested. The files in api/ are thin wrappers.
 
-   There are no participant accounts, passwords or database. Stripe is the only
+   There are no participant accounts or passwords, and no list of participants. Stripe is the only
    record of who paid. Each person gets a private link, and every time it opens
    the site asks Stripe whether that payment is still good. Card details never
    reach this site, and nothing about caring or wellbeing is ever sent to Stripe
@@ -17,6 +17,7 @@
      STRIPE_PRICE_USD           Stripe price ID for everywhere else
      RESEND_API_KEY             sending only, for the email with the private link
      EMAIL_FROM                 the sender, such as Name <info@example.com>
+     BLOB_STORE_ID              added by Vercel when the private file store is connected
      CRON_SECRET                a long random value Vercel sends with the daily reminder run
      CW_LIVE_PAYMENTS           "approved" only once Kris approves real payments
      STRIPE_AUTOMATIC_TAX       "on" only once GST and tax registrations are set up
@@ -30,7 +31,7 @@ export const TERMS = { adultsOnly: true, refundDays: 14, accessMonths: 3, remind
 
 const PROGRAM = 'wellbeing-in-full';
 const REQUIRED = ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'STRIPE_PRICE_AUD', 'STRIPE_PRICE_USD',
-  'RESEND_API_KEY', 'EMAIL_FROM', 'CRON_SECRET'];
+  'RESEND_API_KEY', 'EMAIL_FROM', 'CRON_SECRET', 'BLOB_STORE_ID'];
 
 export const isLiveKey = (key = '') => /^[sr]k_live_/.test(key);
 export const isLinkKey = (key) => typeof key === 'string' && /^cs_[A-Za-z0-9_]{1,250}$/.test(key);
@@ -105,6 +106,12 @@ export async function checkLink(key, stripe, now) {
   const state = accessState(session, now);
   return state === 'open' ? { state, until: accessEnds(session).toISOString() } : { state };
 }
+
+/* Once a link has been checked, the browser carries it in this cookie so the
+   lessons can be checked too. Scripts can't read it, other sites can't use it,
+   and it goes when the browser closes. */
+export const linkCookie = (key) => `wif_link=${key}; Path=/; HttpOnly; Secure; SameSite=Strict`;
+export const linkKeyFrom = (request) => /(?:^|;\s*)wif_link=([^;]*)/.exec(request.headers.get('cookie') ?? '')?.[1];
 
 /* The ID sits after the #, so browsers don't send it to any server. */
 export const privateLink = (session, origin) => `${origin}/wellbeing-programme#${session.id}`;
@@ -197,5 +204,5 @@ export const emailSender = (env) => async ({ to, subject, text, once }) => {
 
 /* Shared by api/. Stripe's own error text can contain a private link's ID, so
    only the kind of error is ever logged. */
-export const reply = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+export const reply = (body, status = 200, headers) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 export const logError = (where, error) => console.error(`[${where}]`, error.type ? `${error.type} ${error.code ?? ''}` : error.message);

@@ -170,9 +170,9 @@ function ProgrammePage() {
               We’ve emailed it to you too.</p>
             <p className="cw-body">Anyone with the link can open your programme, so please don’t share it.
               We’ll email a reminder before it closes.</p>
+            <p><a className="cw-btn" href="/wellbeing-programme/eight-weeks">Open my eight weeks</a></p>
             <p><button type="button" className="cw-btn" onClick={copy}>Copy my link</button></p>
             {copied && <div className="cw-result"><p>{copied}</p></div>}
-            {/* The eight weeks go here once Kris approves them. */}
           </CwSay>
         )}
         {state === 'pending' && (
@@ -231,4 +231,4 @@ function CwFindLink({ wrong }) {
   );
 }
 
-Object.assign(window, { JoinPage, ProgrammePage });
+Object.assign(window, { JoinPage, ProgrammePage, CwShell, CwSay, CwContact, cwAsk });

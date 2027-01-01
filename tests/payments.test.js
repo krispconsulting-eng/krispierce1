@@ -9,10 +9,15 @@ import { GET, POST as checkout } from '../api/checkout.js';
 import { POST as webhook } from '../api/stripe-webhook.js';
 import { POST as link } from '../api/programme-link.js';
 import { GET as reminders } from '../api/programme-reminders.js';
+import { GET as files } from '../api/programme-files.js';
+import { POST as surveys } from '../api/programme-surveys.js';
+import { GET as removalOpen, POST as remove } from '../api/survey-removal.js';
+import { linkCookie, linkKeyFrom } from '../server/payments.js';
+import { isCode, removeSurveys, saveSurvey, surveysOpen } from '../server/surveys.js';
 
 const env = { STRIPE_SECRET_KEY: 'rk_test_made_up', STRIPE_WEBHOOK_SECRET: 'whsec_made_up', STRIPE_PRICE_AUD: 'price_aud',
-  STRIPE_PRICE_USD: 'price_usd', RESEND_API_KEY: 're_made_up', EMAIL_FROM: 'Test <test@example.com>', CRON_SECRET: 'made_up_cron' };
-const useEnv = (values) => { Object.keys(env).concat('CW_LIVE_PAYMENTS').forEach((k) => delete process.env[k]); Object.assign(process.env, values); };
+  STRIPE_PRICE_USD: 'price_usd', RESEND_API_KEY: 're_made_up', EMAIL_FROM: 'Test <test@example.com>', CRON_SECRET: 'made_up_cron', BLOB_STORE_ID: 'store_made_up' };
+const useEnv = (values) => { Object.keys(env).concat('CW_LIVE_PAYMENTS', 'SURVEY_DATABASE_URL', 'CW_SURVEYS').forEach((k) => delete process.env[k]); Object.assign(process.env, values); };
 const site = 'https://x.test';
 const program = { program: 'wellbeing-in-full' };
 const paidAt = Date.UTC(2027, 1, 1) / 1000, now = new Date('2027-03-01T00:00:00Z');
@@ -151,4 +156,41 @@ test('if the email service is down, Stripe is asked to try again, and no address
   assert.equal(calls[1].url, 'https://api.resend.com/emails');
   assert.equal(calls[1].options.headers['Idempotency-Key'], 'welcome-cs_test_1');
   assert.deepEqual(JSON.parse(calls[1].options.body).to, ['carer@example.com']);
+});
+
+test('no lesson is sent without a working link, and nothing outside the programme can be asked for', async () => {
+  const ask = (file, cookie) => files(new Request(`${site}/wellbeing-programme/${file}`, { headers: cookie ? { cookie } : {} }));
+  for (const values of [{}, env]) {
+    useEnv(values);
+    assert.equal((await ask('eight-weeks')).headers.get('location'), '/wellbeing-programme');
+    assert.ok([401, 404].includes((await ask('downloads/week-1-body-energy.pdf')).status));
+    assert.ok([401, 404].includes((await ask('downloads/week-1-body-energy.pdf', 'wif_link=made_up')).status));
+  }
+  for (const file of ['index.json', '..%2Fsecret.pdf', 'a/b.pdf', '.env']) assert.equal((await ask(file)).status, 404, file);
+});
+test('the link cookie is private to this site and read back exactly', () => {
+  assert.match(linkCookie('cs_test_1'), /HttpOnly; Secure; SameSite=Strict/);
+  assert.equal(linkKeyFrom(new Request(site, { headers: { cookie: `a=1; ${linkCookie('cs_test_1')}` } })), 'cs_test_1');
+  assert.equal(linkKeyFrom(new Request(site)), undefined);
+});
+test('surveys stay closed until the agreement is approved, and then need a working link', async () => {
+  const survey = { code: 'ABCDE-FGHJK-MNPQR-STUVW-XYZ23-4', stage: 'start', version: '2027-01', answers: { 'BODY-01': 2 }, groupTotals: false };
+  assert.equal(surveysOpen({ SURVEY_DATABASE_URL: 'x' }), false);
+  useEnv(env);
+  assert.deepEqual(await (await post(surveys, '/api/programme-surveys', survey)).json(), { state: 'closed' });
+  assert.deepEqual(await removalOpen().json(), { open: false });
+  assert.equal((await post(remove, '/api/survey-removal', { code: survey.code })).status, 503);
+  useEnv({ ...env, SURVEY_DATABASE_URL: 'postgres://nowhere.invalid/x', CW_SURVEYS: 'approved' });
+  assert.equal((await post(surveys, '/api/programme-surveys', survey)).status, 401);
+  for (const bad of [{ ...survey, code: 'short' }, { ...survey, stage: 'middle' }, { ...survey, answers: null }])
+    assert.equal((await post(surveys, '/api/programme-surveys', bad)).status, 400);
+  assert.equal((await post(remove, '/api/survey-removal', { code: 'short' })).status, 400);
+});
+test('only the code, survey and group choice reach the database, never the link', async () => {
+  const calls = [], run = async (sql, values) => { calls.push(values); return true; };
+  await saveSurvey({ code: 'C', stage: 'end', version: 'v', answers: { A: 1 }, groupTotals: 'yes', email: 'x@example.com' }, run);
+  await removeSurveys('C', run);
+  assert.deepEqual(calls, [['C', 'end', 'v', '{"A":1}', false], ['C']]);
+  assert.equal(isCode('ABCDE-FGHJK-MNPQR-STUVW-XYZ23-4'), true);
+  assert.equal(isCode('ABCDE'), false);
 });
