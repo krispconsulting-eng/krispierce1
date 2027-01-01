@@ -30,7 +30,7 @@ test('every page in the sitemap has its words, one address and its own title', {
 });
 
 test('no address on the site points at the version without www', { skip }, () => {
-  for (const file of ['dist/index.html', 'dist/wellbeing-in-full.html', 'dist/sitemap.xml', 'dist/robots.txt']) {
+  for (const file of ['dist/index.html', 'dist/wellbeing.html', 'dist/sitemap.xml', 'dist/robots.txt']) {
     assert.doesNotMatch(readFileSync(file, 'utf8'), /https:\/\/krispierce\.com\.au/, file);
   }
 });

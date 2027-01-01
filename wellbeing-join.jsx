@@ -27,23 +27,22 @@ const CwSay = ({ title, children }) => (
 
 const CwClosed = () => (
   <CwSay title="The programme isn’t open yet">
-    <p className="cw-body"><a className="cw-btn" href="/wellbeing-in-full#register-interest">Register your interest</a></p>
+    <p className="cw-body"><a className="cw-btn" href="/wellbeing#register-interest">Register your interest</a></p>
   </CwSay>
 );
 
 const CwShell = ({ children }) => (
   <div className="site cw-site">
     <a className="skip-link" href="#main-content">Skip to content</a>
-    <Nav active="wellbeing" variant="light" quiet />
     <main id="main-content" className="cw">
       <section className="cw-panel cw-panel--white cw-intro">
         <div className="cw-title">
-          <a href="/wellbeing-in-full"><img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms." /></a>
+          <a href="/wellbeing"><img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms." /></a>
         </div>
         {children}
       </section>
     </main>
-    <Footer />
+    <CwFooter />
   </div>
 );
 
