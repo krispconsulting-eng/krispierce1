@@ -440,9 +440,10 @@ function WellbeingPage() {
           </div>
           <img className="cw-kitchen__things" src="/assets/caregiver/home/unopened-post.svg" width="570" height="230" alt="" loading="lazy" />
           <div className="cw-sheet cw-sheet--standing">
-            <CarerWheel values={CW_EXAMPLE} label="An example Wheel with uneven wedges." />
+            <RollingWheel values={CW_EXAMPLE} label="An example Wheel with uneven wedges.">
             <p className="cw-meta">An example. Body &amp; energy reaches close to the edge, while Money &amp; practical needs and
               Feelings &amp; emotions sit close to the centre.</p>
+            </RollingWheel>
           </div>
         </section>
 

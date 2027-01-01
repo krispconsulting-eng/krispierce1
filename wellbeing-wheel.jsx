@@ -59,11 +59,8 @@ const cwPlace = (value) => (value < 1.5 ? 'sits close to the centre'
 const CW_LEVEL_WITHIN = 0.6;
 const CW_EXAMPLE = [3, 1, 2, 2, 1, 3, 2, 3];
 
-/* The Wheel rolls on its own wedges. Long wedges carry it. Where a wedge is
-   short there is little underneath, so the Wheel dips and rises again. Level
-   wedges roll smoothly. */
-const CW_ROLL = { ms: 7600, landed: 0.12, from: 0.16, to: 0.85, turn: 720 };
-const CW_HUB = 44, CW_GAP = 3.5;
+/* How far a wedge can reach, the open centre, and half the white space between wedges. */
+const CW_FULL = 150, CW_HUB = 34, CW_GAP = 2.6;
 const cwBetween = (n, low, high) => Math.min(1, Math.max(0, (n - low) / (high - low)));
 const cwEase = (n) => n * n * (3 - 2 * n);
 const cwPolar = (radius, deg) => {
@@ -72,93 +69,90 @@ const cwPolar = (radius, deg) => {
 };
 const cwXY = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 
-/* One wedge: softly rounded corners, and the same white gap from hub to edge. */
+/* One wedge: softly rounded corners, the same white space from hub to edge, and
+   a fold down one side in its deeper shade, as in the eight icons. */
 function cwWedge(i, reach) {
   const start = i * 45, end = start + 45, r = CW_HUB;
-  const length = Math.max(0.5, reach - r), big = Math.min(11, length * 0.4), small = Math.min(6, length * 0.3);
+  const length = Math.max(0.5, reach - r), big = Math.min(16, length * 0.4), small = Math.min(5, length * 0.3);
   const gap = (radius) => (Math.asin(CW_GAP / radius) * 180) / Math.PI;
   const arc = (px, radius) => (px / radius) * (180 / Math.PI);
   const at = (radius, side, along = 0) => cwXY(cwPolar(radius, side ? end - gap(radius) - along : start + gap(radius) + along));
-  return `M${at(reach, 0, arc(big, reach))}A${reach} ${reach} 0 0 1 ${at(reach, 1, arc(big, reach))}`
+  const shape = `M${at(reach, 0, arc(big, reach))}A${reach} ${reach} 0 0 1 ${at(reach, 1, arc(big, reach))}`
     + `Q${at(reach, 1)} ${at(reach - big, 1)}L${at(r + small, 1)}Q${at(r, 1)} ${at(r, 1, arc(small, r))}`
     + `A${r} ${r} 0 0 0 ${at(r, 0, arc(small, r))}Q${at(r, 0)} ${at(r + small, 0)}L${at(reach - big, 0)}Q${at(reach, 0)} ${at(reach, 0, arc(big, reach))}Z`;
+  const fold = `M${at(r + small, 1)}Q${at(r + length * 0.6, 1, 1)} ${at(reach, 1, arc(big, reach) + 6)}`
+    + `A${reach} ${reach} 0 0 1 ${at(reach, 1, arc(big, reach))}Q${at(reach, 1)} ${at(reach - big, 1)}Z`;
+  return [shape, fold];
 }
 
+/* The Wheel rolls in on its own wedges and comes to rest. Long wedges carry it.
+   Where a wedge is short there is little underneath, so the Wheel dips and rises
+   again. Level wedges roll smoothly. It never slips: how far it travels at each
+   moment is its height above the ground times how far it has turned. */
+const CW_ROLL = { pace: 128, edge: 452, rest: 620, names: 380, step: 40 };
 function cwRide(values) {
-  const reach = values.map(cwReach), far = Math.max(...reach);
-  const soften = (list, by) => list.map((_, deg) => {
-    let sum = 0;
-    for (let n = -by; n <= by; n += 1) sum += list[(deg + n + 360) % 360];
-    return sum / (by * 2 + 1);
-  });
-  /* Height of the centre above the ground at each degree of turn: the wedge
-     edges nearest the ground carry the Wheel. */
-  const tips = reach.flatMap((len, i) => [5.5, 14, 22.5, 31, 39.5].map((off) => [len, i * 45 + off]));
-  const height = soften(Array.from({ length: 360 }, (_, turn) => (
-    Math.max(...tips.map(([len, deg]) => -Math.cos(((deg + turn) * Math.PI) / 180) * len)) + 1)), 2);
-  /* When each degree is reached: slower over the high points, quicker as it drops. */
-  const top = Math.max(...height), time = [0];
-  for (let n = 1; n <= CW_ROLL.turn; n += 1) {
-    const ends = Math.min(1, 0.12 + Math.min(n, CW_ROLL.turn - n) / 110);
-    time.push(time[n - 1] + 1 / (ends * Math.sqrt(1 + (top - height[n % 360]) / 14)));
+  const reach = values.map(cwReach);
+  /* Height of the centre at each degree: the wedge edges nearest the ground carry it. */
+  const tips = reach.flatMap((len, i) => [6, 14, 22.5, 31, 39].map((off) => [len, i * 45 + off]));
+  const sharp = Array.from({ length: 360 }, (_, turn) => (
+    Math.max(...tips.map(([len, deg]) => -Math.cos(((deg + turn) * Math.PI) / 180) * len)) + 1));
+  const height = sharp.map((_, deg) => [-3, -2, -1, 0, 1, 2, 3].reduce((sum, n) => sum + sharp[(deg + n + 360) % 360], 0) / 7);
+  const at = (turn) => height[((turn % 360) + 360) % 360], top = Math.max(...height);
+  /* Worked back from rest: [degrees still to turn, distance still to go, ms still to run]. */
+  const path = [[0, 0, 0]];
+  for (let left = 1, x = 0, ms = 0; x < CW_ROLL.edge; left += 1) {
+    const h = at(-left);
+    x += (h * Math.PI) / 180;
+    /* Quicker as it drops, slower over the high points, and it runs out of pace at the end. */
+    ms += 1000 / (CW_ROLL.pace * Math.sqrt(1 + (top - h) / 26) * Math.sqrt(Math.min(1, left / 110)));
+    path.push([left, x, ms]);
   }
-  return { reach, far, height, time, ground: far + 1 };
+  return { at, path, roll: path[path.length - 1][2], ground: CW_FULL + 1 };
 }
+const cwRideLength = (ride) => ride.roll + CW_ROLL.rest + CW_ROLL.names + CW_ROLL.step * 7;
 
-/* Draws one moment, from 0 to 1, onto the Wheel's own shapes. */
-function cwDrawRoll(wheel, { reach, far, height, time, ground }, now) {
-  const { landed, from, to, turn } = CW_ROLL;
-  const want = cwBetween(now, from, to) * time[turn];
-  let n = time.findIndex((t) => t >= want);
-  if (n > 0) n -= (time[n] - want) / (time[n] - time[n - 1]);
-  const low = Math.floor(n) % 360, h = height[low] + (height[(low + 1) % 360] - height[low]) * (n % 1);
-  const down = cwEase(cwBetween(now, landed, from + 0.02)) * (1 - cwEase(cwBetween(now, to, to + 0.07)));
-  const y0 = (ground - h) * down;
-
-  /* First the wedges grow out from the hub, one after another. */
-  if (now < landed + 0.02) {
-    wheel.querySelectorAll('.cw-wedge').forEach((el, i) => {
-      const grown = 1 - (1 - cwBetween(now, i * 0.007, 0.062 + i * 0.007)) ** 3;
-      el.setAttribute('d', cwWedge(i, CW_HUB + 1 + (reach[i] - CW_HUB - 1) * grown));
-    });
-  }
-  wheel.querySelector('.cw-turning').setAttribute('transform', `translate(0 ${y0.toFixed(2)}) rotate(${(n % 360).toFixed(2)})`);
-
-  const on = cwEase(cwBetween(now, landed - 0.03, landed + 0.02)) * (1 - cwEase(cwBetween(now, to + 0.02, to + 0.08)));
-  const line = wheel.querySelector('.cw-ground');
-  line.style.opacity = on;
-  line.setAttribute('transform', `translate(0 ${ground + 1})`);
-  line.style.strokeDashoffset = `${((n * Math.PI) / 180) * far}px`;
-  wheel.querySelectorAll('.cw-track').forEach((el) => { el.style.opacity = 1 - on; });
-  /* The names arrive one after another, clockwise from the top. */
+/* Draws one moment, in ms, onto the Wheel's own shapes. */
+function cwDrawRoll(wheel, { at, path, roll, ground }, ms) {
+  const left = Math.max(0, roll - ms);
+  let n = path.findIndex(([, , t]) => t >= left);
+  if (n < 0) n = path.length - 1;
+  const [deg, far, t] = path[n], [deg0, far0, t0] = path[Math.max(0, n - 1)];
+  const part = t > t0 ? (left - t0) / (t - t0) : 0;
+  const turn = -(deg0 + (deg - deg0) * part), x = -(far0 + (far - far0) * part);
+  const low = Math.floor(turn), h = at(low) + (at(low + 1) - at(low)) * (turn - low);
+  /* At rest it lifts to the middle, and the full length of each wedge shows behind it. */
+  const lift = cwEase(cwBetween(ms, roll + 60, roll + CW_ROLL.rest));
+  wheel.querySelector('.cw-turning').setAttribute('transform', `translate(${x.toFixed(2)} ${((ground - h) * (1 - lift)).toFixed(2)}) rotate(${turn.toFixed(2)})`);
+  wheel.querySelector('.cw-ground').style.opacity = 1 - lift;
+  wheel.querySelectorAll('.cw-track').forEach((el) => { el.style.opacity = lift; });
   wheel.querySelectorAll('.cw-name').forEach((el, i) => {
-    el.style.opacity = cwEase(cwBetween(now, to + 0.05 + i * 0.008, to + 0.09 + i * 0.008));
+    const from = roll + CW_ROLL.rest * 0.6 + i * CW_ROLL.step;
+    el.style.opacity = cwEase(cwBetween(ms, from, from + CW_ROLL.names));
   });
 }
 
-/* The Wheel. Without values every wedge is full length; with values (1 to 3
-   for each area) the wedges reach out by different amounts. */
+/* The Wheel. Without values every wedge is full length, and it opens once as the
+   page loads; with values (1 to 3 for each area) the wedges reach out by
+   different amounts. Each name has its icon. */
 function CarerWheel({ values, label, wheelRef }) {
-  const R = 150, own = !!wheelRef;
   return (
-    <svg className={own ? 'cw-wheel cw-wheel--own' : 'cw-wheel'} viewBox={own ? '-262 -240 524 480' : '-300 -215 600 430'} role="img" aria-label={label} ref={wheelRef}>
-      {values && CW_DOMAINS.map(([name], i) => <path className="cw-track" key={name} fill="#F8F7F2" d={cwWedge(i, R)} />)}
-      {wheelRef && <path className="cw-ground" d="M-200 0H200" />}
+    <svg className={values ? 'cw-wheel' : 'cw-wheel cw-wheel--opens'} viewBox="-300 -262 600 524" role="img" aria-label={label} ref={wheelRef}>
+      {wheelRef && <path className="cw-ground" d="M-300 151H300V262H-300Z" />}
+      {values && CW_DOMAINS.map(([name], i) => <path className="cw-track" key={name} d={cwWedge(i, CW_FULL)[0]} />)}
       <g className="cw-turning">
-        {CW_DOMAINS.map(([name, , colour], i) => (
-          <path className="cw-wedge" key={name} fill={colour} d={cwWedge(i, values ? cwReach(values[i]) : R)} />
-        ))}
+        {CW_DOMAINS.map(([name, , colour, shade], i) => {
+          const [shape, fold] = cwWedge(i, values ? cwReach(values[i]) : CW_FULL);
+          return <g className="cw-wedge" key={name} style={{ '--i': i }}><path fill={colour} d={shape} /><path fill={shade} d={fold} /></g>;
+        })}
       </g>
       {CW_DOMAINS.map(([name, icon, , shade], i) => {
-        const [x, y] = cwPolar(166, i * 45 + 22.5);
-        const split = name.indexOf('&') + 1, end = y < -80 ? -1 : y > 80 ? 1 : 0;
-        const firstLine = end < 0 ? y - 26 : end > 0 ? y + 22 : y - 4;
-        /* On the person's own Wheel each name has its icon, above or below it. */
-        const iconY = end > 0 || (!end && y > 0) ? firstLine + 30 : firstLine - 52;
+        const [x, y] = cwPolar(169, i * 45 + 22.5), split = name.indexOf('&') + 1, right = x > 0;
+        /* The icon sits on the outer side of the name: above it at the top, below it at the bottom. */
+        const first = y < -80 ? y - 22 : y > 80 ? y + 20 : y < 0 ? y + 8 : y + 2;
         return (
-          <g className="cw-name" key={name}>
-            {own && <image href={`/assets/caregiver/icon-${icon}.svg`} x={x > 0 ? x - 2 : x - 34} y={iconY} width="36" height="36" />}
-            <text x={x} y={firstLine} textAnchor={x > 0 ? 'start' : 'end'} fill={shade}>
+          <g className="cw-name" key={name} style={{ '--i': i }}>
+            <image href={`/assets/caregiver/icon-${icon}.svg`} x={right ? x - 3 : x - 45} y={y < 0 ? first - 71 : first + 34} width="48" height="48" />
+            <text x={x} y={first} textAnchor={right ? 'start' : 'end'} fill={shade}>
               {name.slice(0, split)}<tspan x={x} dy="1.15em">{name.slice(split + 1)}</tspan>
             </text>
           </g>
@@ -171,54 +165,81 @@ function CarerWheel({ values, label, wheelRef }) {
 const cwDescribe = (values) => CW_DOMAINS.map(([name], i) => `${name} ${cwPlace(values[i])}`).join('. ') + '.';
 const cwList = (names) => (names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]);
 
-/* The person's own Wheel. It rolls when the result opens, then settles with its
-   labels. It can be stopped at any time, and stays still for anyone who has
-   asked their device for less motion. */
-function TurningWheel({ values, label }) {
+/* A Wheel that rolls in once it is on the screen, then settles with its names.
+   It can be stopped at any time, and stays still for anyone who has asked their
+   device for less motion. Without JavaScript it is simply still. */
+function useRoll(values) {
   const wheelRef = React.useRef(null);
   const stopRef = React.useRef(() => {});
-  const [still] = React.useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [can, setCan] = React.useState(false);
   const [rolling, setRolling] = React.useState(false);
   const roll = React.useCallback(() => {
-    const wheel = wheelRef.current;
-    if (still || !wheel) return undefined;
+    const wheel = wheelRef.current, ride = cwRide(values), length = cwRideLength(ride);
     stopRef.current();
-    const ride = cwRide(values);
     let frame, began;
     const stop = () => {
       cancelAnimationFrame(frame);
-      wheel.querySelectorAll('.cw-wedge').forEach((el, i) => el.setAttribute('d', cwWedge(i, ride.reach[i])));
+      wheel.classList.remove('is-rolling');
       wheel.querySelector('.cw-turning').removeAttribute('transform');
-      wheel.querySelectorAll('[style]').forEach((el) => el.removeAttribute('style'));
+      wheel.querySelectorAll('.cw-ground, .cw-track, .cw-name').forEach((el) => el.style.removeProperty('opacity'));
       stopRef.current = () => {};
       setRolling(false);
     };
     const step = (time) => {
       began = began || time;
-      const now = (time - began) / CW_ROLL.ms;
-      if (now >= 1) { stop(); return; }
-      cwDrawRoll(wheel, ride, now);
+      if (time - began >= length) { stop(); return; }
+      cwDrawRoll(wheel, ride, time - began);
       frame = requestAnimationFrame(step);
     };
     stopRef.current = stop;
+    wheel.classList.add('is-rolling');
     setRolling(true);
     cwDrawRoll(wheel, ride, 0);
     frame = requestAnimationFrame(step);
-    return stop;
-  }, [still, values.join()]);
-  React.useLayoutEffect(() => roll(), [roll]);
+  }, [values.join()]);
+  React.useEffect(() => {
+    const wheel = wheelRef.current;
+    if (!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    setCan(true);
+    /* Waits out of sight until most of the Wheel is on the screen. */
+    cwDrawRoll(wheel, cwRide(values), 0);
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      seen.disconnect();
+      roll();
+    }, { threshold: 0.6 });
+    seen.observe(wheel);
+    return () => { seen.disconnect(); stopRef.current(); };
+  }, [roll]);
+  const button = can && <button type="button" className="cw-line" onClick={() => (rolling ? stopRef.current() : roll())}>{rolling ? 'Stop' : 'Watch it again'}</button>;
+  return [wheelRef, button];
+}
+
+/* The example in "What the Wheel shows you". */
+function RollingWheel({ values, label, children }) {
+  const [wheelRef, button] = useRoll(values);
+  return <>
+    <CarerWheel values={values} label={label} wheelRef={wheelRef} />
+    {children}
+    {button}
+  </>;
+}
+
+/* The person's own Wheel. */
+function TurningWheel({ values, label }) {
+  const [wheelRef, button] = useRoll(values);
   const even = Math.max(...values) - Math.min(...values) < CW_LEVEL_WITHIN;
   return (
     <div>
       <CarerWheel values={values} label={label} wheelRef={wheelRef} />
-      {!still && (
+      {button && (
         <div className="cw-turn">
           <p>{even
             ? (Math.max(...values) < 1.7
               ? 'Your Wheel is small at the moment, because so much is resting on you. With more support, it can grow.'
               : 'The parts of your life are getting a similar amount of support, so your Wheel turns smoothly.')
             : 'When some parts of life get less support than others, your wellbeing becomes unbalanced and the ride gets bumpy.'}</p>
-          <button type="button" className="cw-line" onClick={() => (rolling ? stopRef.current() : roll())}>{rolling ? 'Stop' : 'Watch it again'}</button>
+          {button}
         </div>
       )}
     </div>
@@ -512,4 +533,4 @@ function FreeSurvey() {
    note on the privacy page, again. */
 const CW_TRIAL_OPEN = false;
 
-Object.assign(window, { CW_DOMAINS, CW_EXAMPLE, CW_TRIAL_OPEN, CarerWheel, FreeSurvey });
+Object.assign(window, { CW_DOMAINS, CW_EXAMPLE, CW_TRIAL_OPEN, CarerWheel, RollingWheel, FreeSurvey });
