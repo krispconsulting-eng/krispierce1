@@ -331,7 +331,37 @@ function WellbeingPage() {
       if (heading) setTimeout(() => heading.focus({ preventScroll: true }), reduce ? 0 : 450);
     };
     document.addEventListener('click', onClick);
-    return () => document.removeEventListener('click', onClick);
+
+    /* A shared link such as /wellbeing-in-full#register-interest: the browser
+       looks for the section before React has drawn it, so go there once it
+       exists, and stay lined up while fonts and images settle. Stops as soon as
+       the person scrolls, taps or types. */
+    let linked = null;
+    try { linked = document.getElementById(decodeURIComponent(window.location.hash.slice(1))); } catch (e) { /* malformed link */ }
+    const moves = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    const align = () => linked && linked.scrollIntoView({ behavior: 'instant', block: 'start' });
+    let settle = null;
+    const stop = () => {
+      linked = null;
+      if (settle) settle.disconnect();
+      moves.forEach((m) => window.removeEventListener(m, stop));
+    };
+    let timer;
+    if (linked) {
+      align();
+      moves.forEach((m) => window.addEventListener(m, stop, { passive: true }));
+      if (window.ResizeObserver) {
+        settle = new ResizeObserver(align);
+        settle.observe(document.body);
+      }
+      timer = setTimeout(stop, 4000);
+    }
+
+    return () => {
+      document.removeEventListener('click', onClick);
+      clearTimeout(timer);
+      stop();
+    };
   }, []);
 
   return (
