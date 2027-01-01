@@ -1,28 +1,37 @@
-/* Wellbeing in Full payments: the rules, kept apart from Vercel so they can be
-   tested. api/checkout.js and api/stripe-webhook.js are thin wrappers.
+/* Wellbeing in Full payments and access: the rules, kept apart from Vercel so
+   they can be tested. The files in api/ are thin wrappers.
 
-   Payments stay closed until every setting below exists on Vercel. Card
-   details never reach this site, and nothing about caring or wellbeing is
-   ever sent to Stripe.
+   There are no participant accounts, passwords or database. Stripe is the only
+   record of who paid. Each person gets a private link, and every time it opens
+   the site asks Stripe whether that payment is still good. Card details never
+   reach this site, and nothing about caring or wellbeing is ever sent to Stripe
+   or put in an email.
+
+   Payments stay closed until every setting below exists on Vercel.
 
    Settings (Vercel, marked Sensitive; never commit them):
-     STRIPE_SECRET_KEY          limited key: Checkout Sessions write, Prices read
+     STRIPE_SECRET_KEY          limited key: Checkout Sessions write; Prices,
+                                PaymentIntents and Charges read
      STRIPE_WEBHOOK_SECRET      from the webhook set up for /api/stripe-webhook
      STRIPE_PRICE_AUD           Stripe price ID for Australia
      STRIPE_PRICE_USD           Stripe price ID for everywhere else
-     SUPABASE_URL               the Wellbeing in Full project, never SCN2A's
-     SUPABASE_SECRET_KEY        server key for that project
+     RESEND_API_KEY             sending only, for the email with the private link
+     EMAIL_FROM                 the sender, such as Name <info@example.com>
      CW_LIVE_PAYMENTS           "approved" only once Kris approves real payments
      STRIPE_AUTOMATIC_TAX       "on" only once GST and tax registrations are set up
    The price is changed in Stripe, by pointing STRIPE_PRICE_* at a new price. */
 import Stripe from 'stripe';
-import { createClient } from '@supabase/supabase-js';
+
+/* DRAFT, not approved by Kris. Change them here and the pages, the email and
+   the access check all follow. Refunds themselves are made in Stripe. */
+export const TERMS = { adultsOnly: true, refundDays: 14, accessMonths: 12 };
 
 const PROGRAM = 'wellbeing-in-full';
 const REQUIRED = ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'STRIPE_PRICE_AUD', 'STRIPE_PRICE_USD',
-  'SUPABASE_URL', 'SUPABASE_SECRET_KEY'];
+  'RESEND_API_KEY', 'EMAIL_FROM'];
 
 export const isLiveKey = (key = '') => /^[sr]k_live_/.test(key);
+export const isLinkKey = (key) => typeof key === 'string' && /^cs_[A-Za-z0-9_]{1,250}$/.test(key);
 
 /* A live key does nothing until Kris's approval is recorded in the settings. */
 export function paymentsOpen(env) {
@@ -42,10 +51,10 @@ export function checkoutOptions(currency, origin, env) {
     adaptive_pricing: { enabled: false },
     ...(env.STRIPE_AUTOMATIC_TAX === 'on' && { automatic_tax: { enabled: true } }),
     metadata: { program: PROGRAM },
-    /* Copied to the charge, so a refund can be matched to this program. */
     payment_intent_data: { metadata: { program: PROGRAM } },
     integration_identifier: 'wellbeing_in_full_qhvmtzre',
-    success_url: `${origin}/wellbeing-join?session_id={CHECKOUT_SESSION_ID}`,
+    /* The page moves the ID behind a # at once, where servers never see it. */
+    success_url: `${origin}/wellbeing-programme?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/wellbeing-join?cancelled=1`,
   };
 }
@@ -56,65 +65,105 @@ export function paymentState(session) {
   return session.status === 'complete' && session.payment_status !== 'unpaid' ? 'confirmed' : 'pending';
 }
 
-/* Gives the place once the money is confirmed. Safe to run more than once for
-   the same payment. */
-export async function fulfil(session, store) {
+export function accessEnds(session) {
+  const start = new Date(session.created * 1000);
+  const end = new Date(start);
+  end.setUTCMonth(end.getUTCMonth() + TERMS.accessMonths);
+  /* 29 February plus a year: end on the last day of February. */
+  if (end.getUTCDate() !== start.getUTCDate()) end.setUTCDate(0);
+  return end;
+}
+
+const WITH_REFUNDS = 'payment_intent.latest_charge';
+
+/* What a payment allows now: open, pending, refunded, ended or unknown. The
+   session must have been read with its latest charge. */
+export function accessState(session, now = new Date()) {
   const state = paymentState(session);
-  if (state !== 'confirmed') return state;
-  const email = session.customer_details?.email;
-  if (!email) throw new Error(`Checkout ${session.id} has no email`);
-  await store.recordPayment({
-    email,
-    sessionId: session.id,
-    paymentIntent: typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id ?? null,
-    currency: session.currency,
-    amount: session.amount_total,
-    promotionCode: session.discounts?.[0]?.promotion_code ?? null,
-  });
-  return 'confirmed';
+  if (state === 'ignored') return 'unknown';
+  if (state === 'pending') return 'pending';
+  /* Only a full refund closes the link. A sponsored place has no charge. */
+  if (session.payment_intent) {
+    const charge = session.payment_intent.latest_charge;
+    if (typeof charge?.refunded !== 'boolean') throw new Error('Stripe did not say whether this was refunded');
+    if (charge.refunded) return 'refunded';
+  }
+  return now < accessEnds(session) ? 'open' : 'ended';
+}
+
+export async function checkLink(key, stripe, now) {
+  if (!isLinkKey(key)) return { state: 'unknown' };
+  let session;
+  try {
+    session = await stripe.checkout.sessions.retrieve(key, { expand: [WITH_REFUNDS] });
+  } catch (error) {
+    if (error.code === 'resource_missing') return { state: 'unknown' };
+    throw error;
+  }
+  const state = accessState(session, now);
+  return state === 'open' ? { state, until: accessEnds(session).toISOString() } : { state };
+}
+
+/* The ID sits after the #, so browsers don't send it to any server. */
+export const privateLink = (session, origin) => `${origin}/wellbeing-programme#${session.id}`;
+
+/* DRAFT wording, not approved by Kris. */
+export function linkEmail(session, origin) {
+  const until = new Intl.DateTimeFormat('en-AU', { dateStyle: 'long', timeZone: 'Australia/Brisbane' }).format(accessEnds(session));
+  return {
+    subject: 'Your private link to Wellbeing in Full',
+    text: [
+      'Your place in Wellbeing in Full is confirmed.',
+      `Open the programme here:\n${privateLink(session, origin)}`,
+      `There is no password. Anyone with this link can open your programme, so please keep this email and don’t share the link. It works until ${until}.`,
+      'Your weekly work stays in your own file. It isn’t sent to me.',
+      'Questions? Email info@krispierce.com.au.',
+      'Kris Pierce\nKris Pierce Consulting',
+    ].join('\n\n'),
+  };
+}
+
+/* The same key twice within a day sends one email, so a repeated message from
+   Stripe or a double click does no harm. */
+export async function sendLink(session, origin, once, sendEmail) {
+  const to = session.customer_details?.email;
+  if (!to) throw new Error('This payment has no email');
+  await sendEmail({ to, once, ...linkEmail(session, origin) });
 }
 
 /* An error thrown here makes Stripe send the message again later. */
-export async function handleEvent(event, store) {
-  const object = event.data.object;
-  switch (event.type) {
-    case 'checkout.session.completed':
-    case 'checkout.session.async_payment_succeeded':
-      return fulfil(object, store);
-    case 'charge.refunded': {
-      if (object.metadata?.program !== PROGRAM) return 'ignored';
-      if (!object.refunded) return 'part refund, place kept';
-      const found = await store.recordRefund(object.payment_intent);
-      if (!found) throw new Error(`Refund for unknown payment ${object.payment_intent}`);
-      return 'refunded';
-    }
-    default:
-      return 'ignored';
+export async function handleEvent(event, origin, sendEmail) {
+  if (event.type !== 'checkout.session.completed' && event.type !== 'checkout.session.async_payment_succeeded') return 'ignored';
+  const session = event.data.object;
+  const state = paymentState(session);
+  if (state === 'confirmed') await sendLink(session, origin, `welcome-${session.id}`, sendEmail);
+  return state;
+}
+
+/* For someone who lost their link. Sends the newest one that still works, at
+   most once an hour. The caller must give the same answer either way, so nobody
+   can use this to find out who has paid. */
+export async function resendLink(email, origin, stripe, sendEmail, now = new Date()) {
+  for (const address of new Set([email, email.toLowerCase()])) {
+    const { data } = await stripe.checkout.sessions.list({ customer_details: { email: address }, status: 'complete',
+      limit: 100, expand: [`data.${WITH_REFUNDS}`] });
+    const session = data.filter((s) => accessState(s, now) === 'open').sort((a, b) => b.created - a.created)[0];
+    if (session) return sendLink(session, origin, `again-${session.id}-${now.toISOString().slice(0, 13)}`, sendEmail);
   }
 }
 
 export const stripeClient = (env) => new Stripe(env.STRIPE_SECRET_KEY);
 
-export function supabaseStore(env) {
-  const db = createClient(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
-  const rpc = async (name, args) => {
-    const { data, error } = await db.rpc(name, args);
-    if (error) throw new Error(`${name}: ${error.message}`);
-    return data;
-  };
-  return {
-    async recordPayment(p) {
-      let userId = await rpc('user_id_for_email', { p_email: p.email });
-      if (!userId) {
-        /* No password: the carer signs in with a link sent to this address. */
-        const { data, error } = await db.auth.admin.createUser({ email: p.email, email_confirm: true });
-        /* Two messages can arrive together, so look again before giving up. */
-        userId = data?.user?.id ?? await rpc('user_id_for_email', { p_email: p.email });
-        if (!userId) throw new Error(`Could not create the account: ${error?.message}`);
-      }
-      await rpc('record_payment', { p_user: userId, p_session: p.sessionId, p_intent: p.paymentIntent,
-        p_currency: p.currency, p_amount: p.amount, p_promotion: p.promotionCode });
-    },
-    recordRefund: (paymentIntent) => rpc('record_refund', { p_intent: paymentIntent }),
-  };
-}
+export const emailSender = (env) => async ({ to, subject, text, once }) => {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': once },
+    body: JSON.stringify({ from: env.EMAIL_FROM, to: [to], subject, text }),
+  });
+  if (!res.ok) throw new Error(`The email service replied ${res.status}`);
+};
+
+/* Shared by api/. Stripe's own error text can contain a private link's ID, so
+   only the kind of error is ever logged. */
+export const reply = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+export const logError = (where, error) => console.error(`[${where}]`, error.type ? `${error.type} ${error.code ?? ''}` : error.message);

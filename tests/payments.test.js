@@ -1,35 +1,46 @@
-/* Payments, tested without a Stripe account: messages are signed with a made-up
-   secret in Stripe's own format, and the database is a stand-in. */
+/* Payments and private links, tested without a Stripe or email account:
+   messages are signed with a made-up secret in Stripe's own format, and the
+   requests to Stripe and the email service are answered here. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Stripe from 'stripe';
-import { checkoutOptions, handleEvent, paymentsOpen } from '../server/payments.js';
+import { TERMS, accessEnds, accessState, checkLink, checkoutOptions, handleEvent, paymentsOpen, resendLink } from '../server/payments.js';
 import { GET, POST as checkout } from '../api/checkout.js';
 import { POST as webhook } from '../api/stripe-webhook.js';
+import { POST as link } from '../api/programme-link.js';
 
 const env = { STRIPE_SECRET_KEY: 'rk_test_made_up', STRIPE_WEBHOOK_SECRET: 'whsec_made_up', STRIPE_PRICE_AUD: 'price_aud',
-  STRIPE_PRICE_USD: 'price_usd', SUPABASE_URL: 'https://db.invalid', SUPABASE_SECRET_KEY: 'made_up' };
+  STRIPE_PRICE_USD: 'price_usd', RESEND_API_KEY: 're_made_up', EMAIL_FROM: 'Test <test@example.com>' };
 const useEnv = (values) => { Object.keys(env).concat('CW_LIVE_PAYMENTS').forEach((k) => delete process.env[k]); Object.assign(process.env, values); };
+const site = 'https://x.test';
 const program = { program: 'wellbeing-in-full' };
-const session = (more) => ({ id: 'cs_test_1', status: 'complete', payment_status: 'paid', metadata: program, currency: 'aud',
-  amount_total: 14900, payment_intent: 'pi_1', customer_details: { email: 'carer@example.com' }, discounts: [], ...more });
+const paidAt = Date.UTC(2027, 1, 1) / 1000, now = new Date('2027-03-01T00:00:00Z');
+const session = (more) => ({ id: 'cs_test_1', status: 'complete', payment_status: 'paid', metadata: program, created: paidAt,
+  payment_intent: { id: 'pi_1', latest_charge: { refunded: false } }, customer_details: { email: 'carer@example.com' }, ...more });
 const event = (type, object, livemode = false) => ({ id: 'evt_1', object: 'event', type, livemode, data: { object } });
-function fakeStore(known = []) {
-  const payments = [], refunds = [];
-  return { payments, refunds, async recordPayment(p) { payments.push(p); },
-    async recordRefund(id) { refunds.push(id); return known.includes(id); } };
-}
+const post = (handler, path, body) => handler(new Request(site + path, { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) }));
 const send = (body, secret = env.STRIPE_WEBHOOK_SECRET) => {
   const payload = JSON.stringify(body);
   const signature = new Stripe('rk_test_made_up').webhooks.generateTestHeaderString({ payload, secret });
-  return webhook(new Request('https://x.test/api/stripe-webhook', { method: 'POST', body: payload, headers: { 'stripe-signature': signature } }));
+  return webhook(new Request(`${site}/api/stripe-webhook`, { method: 'POST', body: payload, headers: { 'stripe-signature': signature } }));
 };
+const outbox = () => { const sent = []; const fn = async (m) => { sent.push(m); }; fn.sent = sent; return fn; };
+const fakeStripe = (sessions) => ({ checkout: { sessions: {
+  async retrieve(id, options) {
+    assert.deepEqual(options.expand, ['payment_intent.latest_charge']);
+    const found = sessions.find((s) => s.id === id);
+    if (!found) throw Object.assign(new Error('No such checkout.session'), { code: 'resource_missing' });
+    return found;
+  },
+  async list({ customer_details: { email } }) { return { data: sessions.filter((s) => s.customer_details.email === email) }; },
+} } });
 
-test('payments are closed until every setting exists', async () => {
+test('everything is closed until every setting exists', async () => {
   for (const name of Object.keys(env)) assert.equal(paymentsOpen({ ...env, [name]: '' }), false, name);
   useEnv({});
-  assert.deepEqual(await (await GET(new Request('https://x.test/api/checkout'))).json(), { open: false });
-  assert.equal((await checkout(new Request('https://x.test/api/checkout', { method: 'POST', body: '{"currency":"aud"}' }))).status, 503);
+  assert.deepEqual(await (await GET()).json(), { open: false });
+  assert.equal((await post(checkout, '/api/checkout', { currency: 'aud', adult: true })).status, 503);
+  assert.deepEqual(await (await post(link, '/api/programme-link', { key: 'cs_test_1' })).json(), { state: 'closed' });
   assert.equal((await send(event('checkout.session.completed', session()))).status, 503);
 });
 test('a live key stays off until approval is recorded', () => {
@@ -38,61 +49,90 @@ test('a live key stays off until approval is recorded', () => {
   assert.equal(paymentsOpen({ ...live, CW_LIVE_PAYMENTS: 'approved' }), true);
 });
 test('checkout uses the right price, and sends Stripe nothing about caring', () => {
-  const options = checkoutOptions('usd', 'https://krispierce.com.au', env);
+  const options = checkoutOptions('usd', site, env);
   assert.equal(options.line_items[0].price, 'price_usd');
   assert.equal(options.payment_method_types, undefined);
   assert.equal(options.automatic_tax, undefined);
   assert.deepEqual(options.metadata, program);
 });
-test('an unknown currency is refused', async () => {
+test('an unknown currency, an unticked age box and a broken request are refused', async () => {
   useEnv(env);
-  assert.equal((await checkout(new Request('https://x.test/api/checkout', { method: 'POST', body: '{"currency":"eur"}' }))).status, 400);
+  for (const body of [{ currency: 'eur', adult: true }, { currency: 'aud' }, { currency: 'aud', adult: 'yes' }, 'null', 'not json'])
+    assert.equal((await post(checkout, '/api/checkout', body)).status, 400);
 });
-test('a card payment gives a place', async () => {
-  const store = fakeStore();
-  assert.equal(await handleEvent(event('checkout.session.completed', session()), store), 'confirmed');
-  assert.deepEqual(store.payments, [{ email: 'carer@example.com', sessionId: 'cs_test_1', paymentIntent: 'pi_1', currency: 'aud', amount: 14900, promotionCode: null }]);
+test('a card payment emails the private link, and nothing else personal', async () => {
+  const email = outbox();
+  assert.equal(await handleEvent(event('checkout.session.completed', session()), site, email), 'confirmed');
+  const [m] = email.sent;
+  assert.equal(m.to, 'carer@example.com');
+  assert.equal(m.once, 'welcome-cs_test_1');
+  assert.match(m.text, /https:\/\/x\.test\/wellbeing-programme#cs_test_1\n/);
+  assert.match(m.text, /1 February 2028/);
+  assert.doesNotMatch(m.subject + m.text, /—|!/);
 });
-test('PayTo waits until the bank confirms', async () => {
-  const store = fakeStore();
-  assert.equal(await handleEvent(event('checkout.session.completed', session({ payment_status: 'unpaid' })), store), 'pending');
-  assert.equal(store.payments.length, 0);
-  await handleEvent(event('checkout.session.async_payment_succeeded', session()), store);
-  assert.equal(store.payments.length, 1);
-});
-test('a failed payment gives nothing', async () => {
-  const store = fakeStore();
-  await handleEvent(event('checkout.session.async_payment_failed', session({ payment_status: 'unpaid' })), store);
-  assert.equal(store.payments.length, 0);
-});
-test('a full-price code gives a place and is recorded', async () => {
-  const store = fakeStore();
-  await handleEvent(event('checkout.session.completed', session({ payment_status: 'no_payment_required', amount_total: 0,
-    payment_intent: null, discounts: [{ promotion_code: 'promo_1' }] })), store);
-  assert.equal(store.payments[0].promotionCode, 'promo_1');
-  assert.equal(store.payments[0].paymentIntent, null);
+test('PayTo waits until the bank confirms, and a failed payment sends nothing', async () => {
+  const email = outbox();
+  assert.equal(await handleEvent(event('checkout.session.completed', session({ payment_status: 'unpaid' })), site, email), 'pending');
+  await handleEvent(event('checkout.session.async_payment_failed', session({ payment_status: 'unpaid' })), site, email);
+  assert.equal(email.sent.length, 0);
+  await handleEvent(event('checkout.session.async_payment_succeeded', session()), site, email);
+  assert.equal(email.sent.length, 1);
 });
 test('sales of anything else are left alone', async () => {
-  const store = fakeStore();
-  assert.equal(await handleEvent(event('checkout.session.completed', session({ metadata: {} })), store), 'ignored');
-  assert.equal(await handleEvent(event('charge.refunded', { metadata: {}, refunded: true, payment_intent: 'pi_9' }), store), 'ignored');
-  assert.equal(store.payments.length + store.refunds.length, 0);
+  const email = outbox();
+  assert.equal(await handleEvent(event('checkout.session.completed', session({ metadata: {} })), site, email), 'ignored');
+  assert.equal(email.sent.length, 0);
+  assert.equal(accessState(session({ metadata: {} }), now), 'unknown');
 });
-test('only a full refund ends the place, and an unmatched one is retried', async () => {
-  const store = fakeStore(['pi_1']);
-  await handleEvent(event('charge.refunded', { metadata: program, refunded: false, payment_intent: 'pi_1' }), store);
-  assert.equal(store.refunds.length, 0);
-  assert.equal(await handleEvent(event('charge.refunded', { metadata: program, refunded: true, payment_intent: 'pi_1' }), store), 'refunded');
-  await assert.rejects(handleEvent(event('charge.refunded', { metadata: program, refunded: true, payment_intent: 'pi_2' }), store));
+test('a link opens when paid or fully sponsored, and closes on a full refund or after its time', async () => {
+  const check = async (more, at = now) => (await checkLink('cs_test_1', fakeStripe([session(more)]), at)).state;
+  assert.equal(await check(), 'open');
+  assert.equal(await check({ payment_status: 'no_payment_required', payment_intent: null }), 'open');
+  assert.equal(await check({ payment_status: 'unpaid' }), 'pending');
+  assert.equal(await check({ status: 'open', payment_status: 'unpaid', payment_intent: null }), 'pending');
+  assert.equal(await check({ payment_intent: { latest_charge: { refunded: true } } }), 'refunded');
+  assert.equal(await check({ payment_intent: { latest_charge: { refunded: false, amount_refunded: 5000 } } }), 'open');
+  assert.equal(await check({}, new Date('2028-01-31T23:59:59Z')), 'open');
+  assert.equal(await check({}, new Date('2028-02-01T00:00:00Z')), 'ended');
+  await assert.rejects(check({ payment_intent: 'pi_1' }), 'never opens without knowing about refunds');
+});
+test('12 months from 29 February ends on 28 February', () => {
+  assert.equal(TERMS.accessMonths, 12);
+  assert.equal(accessEnds({ created: Date.UTC(2028, 1, 29) / 1000 }).toISOString().slice(0, 10), '2029-02-28');
+});
+test('made-up links are refused without opening anything', async () => {
+  for (const key of ['', 'pi_1', 'cs_1/../x', 'cs_' + 'a'.repeat(300), 42, null, 'cs_test_other'])
+    assert.deepEqual(await checkLink(key, fakeStripe([session()]), now), { state: 'unknown' });
+});
+test('a lost link goes only to the address that paid, newest first, and only if it still works', async () => {
+  const email = outbox(), stripe = fakeStripe([session(), session({ id: 'cs_test_2', created: paidAt + 60 }),
+    session({ id: 'cs_test_3', created: paidAt + 90, payment_intent: { latest_charge: { refunded: true } } })]);
+  await resendLink('nobody@example.com', site, stripe, email, now);
+  assert.equal(email.sent.length, 0);
+  await resendLink('Carer@Example.com', site, stripe, email, now);
+  assert.equal(email.sent.length, 1);
+  assert.equal(email.sent[0].to, 'carer@example.com');
+  assert.match(email.sent[0].text, /#cs_test_2\n/);
+  await resendLink('carer@example.com', site, stripe, email, new Date(+now + 60e3));
+  assert.equal(email.sent[0].once, email.sent[1].once, 'asking twice in an hour sends one email');
 });
 test('the webhook refuses forged and wrong-mode messages, and accepts a signed one', async () => {
   useEnv(env);
   assert.equal((await send(event('checkout.session.completed', session()), 'whsec_wrong')).status, 400);
   assert.equal((await send(event('checkout.session.completed', session(), true))).status, 400);
-  const other = await send(event('customer.created', {}));
-  assert.equal(other.status, 200);
+  assert.equal((await send(event('customer.created', {}))).status, 200);
 });
-test('if the database is down, Stripe is asked to try again', async () => {
+test('if the email service is down, Stripe is asked to try again, and no address or link is logged', async (t) => {
   useEnv(env);
+  const calls = [], logs = [];
+  let status = 500;
+  t.mock.method(globalThis, 'fetch', async (url, options) => { calls.push({ url, options }); return new Response('carer@example.com', { status }); });
+  t.mock.method(console, 'error', (...args) => logs.push(args.join(' ')));
   assert.equal((await send(event('checkout.session.completed', session()))).status, 500);
+  assert.doesNotMatch(logs.join(), /carer@|cs_test/);
+  status = 200;
+  assert.equal((await send(event('checkout.session.completed', session()))).status, 200);
+  assert.equal(calls[1].url, 'https://api.resend.com/emails');
+  assert.equal(calls[1].options.headers['Idempotency-Key'], 'welcome-cs_test_1');
+  assert.deepEqual(JSON.parse(calls[1].options.body).to, ['carer@example.com']);
 });
