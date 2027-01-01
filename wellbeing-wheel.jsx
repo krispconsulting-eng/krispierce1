@@ -1,8 +1,8 @@
 /* The Wheel and the free survey on the Wellbeing in Full page.
 
    Statements and the three responses are the locked "24-question entry Wheel
-   v1.0" (Kris, 25 September 2026): keep them word for word. The free survey
-   uses eight of the 24, one for each area. The full 24 belong to the paid
+   v1.0" (Kris, 25 September 2026): keep them word for word. All 24 are the free
+   survey (Kris, 28 December 2026). The 64-question survey belongs to the paid
    programme and must not be added here.
 
    Answers stay in this browser (localStorage) and are never sent. The privacy
@@ -22,45 +22,142 @@ const CW_DOMAINS = [
   ['Meaning & what matters', 'meaning-matters', '#9B85B9', '#7F6A9C'],
 ];
 
-/* Locked wording, in the same order as CW_DOMAINS. */
+/* Locked wording: three for each area, in the same order as CW_DOMAINS. */
 const CW_STATEMENTS = [
   ['BODY-01', 'I have enough energy for what my days ask of me.'],
+  ['BODY-02', 'I have opportunities to rest or recover when I need to.'],
+  ['BODY-03', 'My own health needs receive attention when I need it.'],
+  ['FEEL-01', 'I can recognise how I am feeling.'],
   ['FEEL-02', 'I have a safe way to express or process difficult feelings.'],
+  ['FEEL-03', 'I can be kind to myself when things are hard.'],
   ['PEOPLE-01', 'I feel understood by someone in my life about what caregiving involves for me.'],
+  ['PEOPLE-02', 'I feel connected to people who matter to me.'],
+  ['PEOPLE-03', 'I have someone or somewhere I can turn to when I am struggling.'],
+  ['PURPOSE-01', 'I have some say in how my daily responsibilities are managed.'],
   ['PURPOSE-02', 'I retain a sense of who I am beyond caregiving.'],
+  ['PURPOSE-03', 'The work I do, including caregiving, feels recognised.'],
   ['MONEY-01', 'I can meet the practical costs of daily life.'],
+  ['MONEY-02', 'I have some say in financial decisions that affect me.'],
+  ['MONEY-03', 'I know where to look for financial or practical support.'],
+  ['HOME-01', 'My surroundings support the practical needs of daily caregiving.'],
   ['HOME-02', 'I have access to a place, however small, where I can pause.'],
+  ['HOME-03', 'I feel safe in my physical surroundings.'],
   ['LEARN-01', 'I have room for interests that feel like mine.'],
+  ['LEARN-02', 'I have opportunities to learn or explore something that interests me.'],
+  ['LEARN-03', 'I have some mental space for curiosity.'],
   ['MEAN-01', 'I have a sense of what matters to me right now.'],
+  ['MEAN-02', 'My values, beliefs or practices help me through difficult times.'],
+  ['MEAN-03', 'I notice moments of meaning or connection in my life.'],
 ];
+const CW_AREA = (i) => CW_STATEMENTS.slice(i * 3, i * 3 + 3);
 const CW_ANSWERS = [[1, 'Not true for me right now'], [2, 'Partly true for me right now'], [3, 'Mostly true for me right now']];
-const CW_REACH = { 1: 70, 2: 110, 3: 150 };
-const CW_PLACE = { 1: 'sits close to the centre', 2: 'reaches part of the way out', 3: 'reaches the edge' };
+/* Each area's value is the average of its three answers, from 1 to 3. It only
+   sets how far the wedge reaches; the number itself is never shown. */
+const cwReach = (value) => 70 + (value - 1) * 40;
+const cwPlace = (value) => (value < 1.5 ? 'sits close to the centre'
+  : value < 2.5 ? 'reaches part of the way out' : 'reaches close to the edge');
+const CW_LEVEL_WITHIN = 0.6;
 const CW_EXAMPLE = [3, 1, 2, 2, 1, 3, 2, 3];
+
+/* The Wheel rolls on its own wedges. Long wedges carry it. Where a wedge is
+   short there is little underneath, so the Wheel dips and rises again. Level
+   wedges roll smoothly. */
+const CW_ROLL = { ms: 7600, landed: 0.12, from: 0.16, to: 0.85, turn: 720 };
+const CW_HUB = 44, CW_GAP = 3.5;
+const cwBetween = (n, low, high) => Math.min(1, Math.max(0, (n - low) / (high - low)));
+const cwEase = (n) => n * n * (3 - 2 * n);
+const cwPolar = (radius, deg) => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return [radius * Math.cos(a), radius * Math.sin(a)];
+};
+const cwXY = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+
+/* One wedge: softly rounded corners, and the same white gap from hub to edge. */
+function cwWedge(i, reach) {
+  const start = i * 45, end = start + 45, r = CW_HUB;
+  const length = Math.max(0.5, reach - r), big = Math.min(11, length * 0.4), small = Math.min(6, length * 0.3);
+  const gap = (radius) => (Math.asin(CW_GAP / radius) * 180) / Math.PI;
+  const arc = (px, radius) => (px / radius) * (180 / Math.PI);
+  const at = (radius, side, along = 0) => cwXY(cwPolar(radius, side ? end - gap(radius) - along : start + gap(radius) + along));
+  return `M${at(reach, 0, arc(big, reach))}A${reach} ${reach} 0 0 1 ${at(reach, 1, arc(big, reach))}`
+    + `Q${at(reach, 1)} ${at(reach - big, 1)}L${at(r + small, 1)}Q${at(r, 1)} ${at(r, 1, arc(small, r))}`
+    + `A${r} ${r} 0 0 0 ${at(r, 0, arc(small, r))}Q${at(r, 0)} ${at(r + small, 0)}L${at(reach - big, 0)}Q${at(reach, 0)} ${at(reach, 0, arc(big, reach))}Z`;
+}
+
+function cwRide(values) {
+  const reach = values.map(cwReach), far = Math.max(...reach);
+  const soften = (list, by) => list.map((_, deg) => {
+    let sum = 0;
+    for (let n = -by; n <= by; n += 1) sum += list[(deg + n + 360) % 360];
+    return sum / (by * 2 + 1);
+  });
+  /* Height of the centre above the ground at each degree of turn: the wedge
+     edges nearest the ground carry the Wheel. */
+  const tips = reach.flatMap((len, i) => [5.5, 14, 22.5, 31, 39.5].map((off) => [len, i * 45 + off]));
+  const height = soften(Array.from({ length: 360 }, (_, turn) => (
+    Math.max(...tips.map(([len, deg]) => -Math.cos(((deg + turn) * Math.PI) / 180) * len)) + 1)), 2);
+  /* When each degree is reached: slower over the high points, quicker as it drops. */
+  const top = Math.max(...height), time = [0];
+  for (let n = 1; n <= CW_ROLL.turn; n += 1) {
+    const ends = Math.min(1, 0.12 + Math.min(n, CW_ROLL.turn - n) / 110);
+    time.push(time[n - 1] + 1 / (ends * Math.sqrt(1 + (top - height[n % 360]) / 14)));
+  }
+  return { reach, far, height, time, ground: far + 1 };
+}
+
+/* Draws one moment, from 0 to 1, onto the Wheel's own shapes. */
+function cwDrawRoll(wheel, { reach, far, height, time, ground }, now) {
+  const { landed, from, to, turn } = CW_ROLL;
+  const want = cwBetween(now, from, to) * time[turn];
+  let n = time.findIndex((t) => t >= want);
+  if (n > 0) n -= (time[n] - want) / (time[n] - time[n - 1]);
+  const low = Math.floor(n) % 360, h = height[low] + (height[(low + 1) % 360] - height[low]) * (n % 1);
+  const down = cwEase(cwBetween(now, landed, from + 0.02)) * (1 - cwEase(cwBetween(now, to, to + 0.07)));
+  const y0 = (ground - h) * down;
+
+  /* First the wedges grow out from the hub, one after another. */
+  if (now < landed + 0.02) {
+    wheel.querySelectorAll('.cw-wedge').forEach((el, i) => {
+      const grown = 1 - (1 - cwBetween(now, i * 0.007, 0.062 + i * 0.007)) ** 3;
+      el.setAttribute('d', cwWedge(i, CW_HUB + 1 + (reach[i] - CW_HUB - 1) * grown));
+    });
+  }
+  wheel.querySelector('.cw-turning').setAttribute('transform', `translate(0 ${y0.toFixed(2)}) rotate(${(n % 360).toFixed(2)})`);
+
+  const on = cwEase(cwBetween(now, landed - 0.03, landed + 0.02)) * (1 - cwEase(cwBetween(now, to + 0.02, to + 0.08)));
+  const line = wheel.querySelector('.cw-ground');
+  line.style.opacity = on;
+  line.setAttribute('transform', `translate(0 ${ground + 1})`);
+  line.style.strokeDashoffset = `${((n * Math.PI) / 180) * far}px`;
+  wheel.querySelectorAll('.cw-track').forEach((el) => { el.style.opacity = 1 - on; });
+  /* The names arrive one after another, clockwise from the top. */
+  wheel.querySelectorAll('.cw-name').forEach((el, i) => {
+    el.style.opacity = cwEase(cwBetween(now, to + 0.05 + i * 0.008, to + 0.09 + i * 0.008));
+  });
+}
 
 /* The Wheel. Without values every wedge is full length; with values (1 to 3
    for each area) the wedges reach out by different amounts. */
-function CarerWheel({ values, label }) {
-  const R = 150, r = 44;
-  const at = (radius, deg) => {
-    const a = (deg * Math.PI) / 180;
-    return (radius * Math.cos(a)).toFixed(1) + ' ' + (radius * Math.sin(a)).toFixed(1);
-  };
-  const wedge = (i, reach) => {
-    const start = i * 45 - 90, out = 114 / reach, inn = 114 / r;
-    return `M${at(reach, start + out)}A${reach} ${reach} 0 0 1 ${at(reach, start + 45 - out)}L${at(r, start + 45 - inn)}A${r} ${r} 0 0 0 ${at(r, start + inn)}Z`;
-  };
+function CarerWheel({ values, label, wheelRef }) {
+  const R = 150, own = !!wheelRef;
   return (
-    <svg className="cw-wheel" viewBox="-300 -215 600 430" role="img" aria-label={label}>
-      {CW_DOMAINS.map(([name, , colour, shade], i) => {
-        const mid = ((i * 45 - 67.5) * Math.PI) / 180;
-        const x = Math.cos(mid) * 166, y = Math.sin(mid) * 166;
-        const split = name.indexOf('&') + 1;
-        const firstLine = Math.sin(mid) < -0.5 ? y - 26 : Math.sin(mid) > 0.5 ? y + 22 : y - 4;
+    <svg className={own ? 'cw-wheel cw-wheel--own' : 'cw-wheel'} viewBox={own ? '-262 -240 524 480' : '-300 -215 600 430'} role="img" aria-label={label} ref={wheelRef}>
+      {values && CW_DOMAINS.map(([name], i) => <path className="cw-track" key={name} fill="#F8F7F2" d={cwWedge(i, R)} />)}
+      {wheelRef && <path className="cw-ground" d="M-200 0H200" />}
+      <g className="cw-turning">
+        {CW_DOMAINS.map(([name, , colour], i) => (
+          <path className="cw-wedge" key={name} fill={colour} d={cwWedge(i, values ? cwReach(values[i]) : R)} />
+        ))}
+      </g>
+      {CW_DOMAINS.map(([name, icon, , shade], i) => {
+        const [x, y] = cwPolar(166, i * 45 + 22.5);
+        const split = name.indexOf('&') + 1, end = y < -80 ? -1 : y > 80 ? 1 : 0;
+        const firstLine = end < 0 ? y - 26 : end > 0 ? y + 22 : y - 4;
+        /* On the person's own Wheel each name has its icon, above or below it. */
+        const iconY = end > 0 || (!end && y > 0) ? firstLine + 30 : firstLine - 52;
         return (
-          <g key={name}>
-            {values && <path fill="#F8F7F2" d={wedge(i, R)} />}
-            <path fill={colour} d={wedge(i, values ? CW_REACH[values[i]] : R)} />
+          <g className="cw-name" key={name}>
+            {own && <image href={`/assets/caregiver/icon-${icon}.svg`} x={x > 0 ? x - 2 : x - 34} y={iconY} width="36" height="36" />}
             <text x={x} y={firstLine} textAnchor={x > 0 ? 'start' : 'end'} fill={shade}>
               {name.slice(0, split)}<tspan x={x} dy="1.15em">{name.slice(split + 1)}</tspan>
             </text>
@@ -71,23 +168,234 @@ function CarerWheel({ values, label }) {
   );
 }
 
-const cwDescribe = (values) => CW_DOMAINS.map(([name], i) => `${name} ${CW_PLACE[values[i]]}`).join('. ') + '.';
+const cwDescribe = (values) => CW_DOMAINS.map(([name], i) => `${name} ${cwPlace(values[i])}`).join('. ') + '.';
 const cwList = (names) => (names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]);
 
-/* What the shape is saying. No area is called good, bad or a priority. */
-function cwShape(values) {
-  const high = Math.max(...values), low = Math.min(...values);
-  if (high === low) {
-    return low === 1
-      ? { title: 'Your wedges are level, and all close to the centre', heavy: true,
-        text: 'That can happen when a lot is being asked of you and little is coming back. It says something about the load you carry. If you only do one thing today, it could be telling someone.' }
-      : { title: 'Your wedges are at about the same level',
-        text: 'Nothing stands well apart from the rest at the moment. You might still see a part you would like to give some attention.' };
-  }
-  const names = (v) => CW_DOMAINS.filter((_, i) => values[i] === v).map(([name]) => name);
-  const far = names(high), near = names(low);
-  return { title: 'Your wedges are uneven at the moment',
-    text: `${cwList(far)} ${far.length > 1 ? 'reach' : 'reaches'} furthest. ${cwList(near)} ${near.length > 1 ? 'sit' : 'sits'} closest to the centre. Caring can take attention from some parts of life before others.` };
+/* The person's own Wheel. It rolls when the result opens, then settles with its
+   labels. It can be stopped at any time, and stays still for anyone who has
+   asked their device for less motion. */
+function TurningWheel({ values, label }) {
+  const wheelRef = React.useRef(null);
+  const stopRef = React.useRef(() => {});
+  const [still] = React.useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [rolling, setRolling] = React.useState(false);
+  const roll = React.useCallback(() => {
+    const wheel = wheelRef.current;
+    if (still || !wheel) return undefined;
+    stopRef.current();
+    const ride = cwRide(values);
+    let frame, began;
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      wheel.querySelectorAll('.cw-wedge').forEach((el, i) => el.setAttribute('d', cwWedge(i, ride.reach[i])));
+      wheel.querySelector('.cw-turning').removeAttribute('transform');
+      wheel.querySelectorAll('[style]').forEach((el) => el.removeAttribute('style'));
+      stopRef.current = () => {};
+      setRolling(false);
+    };
+    const step = (time) => {
+      began = began || time;
+      const now = (time - began) / CW_ROLL.ms;
+      if (now >= 1) { stop(); return; }
+      cwDrawRoll(wheel, ride, now);
+      frame = requestAnimationFrame(step);
+    };
+    stopRef.current = stop;
+    setRolling(true);
+    cwDrawRoll(wheel, ride, 0);
+    frame = requestAnimationFrame(step);
+    return stop;
+  }, [still, values.join()]);
+  React.useLayoutEffect(() => roll(), [roll]);
+  const even = Math.max(...values) - Math.min(...values) < CW_LEVEL_WITHIN;
+  return (
+    <div>
+      <CarerWheel values={values} label={label} wheelRef={wheelRef} />
+      {!still && (
+        <div className="cw-turn">
+          <p>{even
+            ? (Math.max(...values) < 1.7
+              ? 'Your Wheel is small at the moment, because so much is resting on you. With more support, it can grow.'
+              : 'The parts of your life are getting a similar amount of support, so your Wheel turns smoothly.')
+            : 'When some parts of life get less support than others, your wellbeing becomes unbalanced and the ride gets bumpy.'}</p>
+          <button type="button" className="cw-line" onClick={() => (rolling ? stopRef.current() : roll())}>{rolling ? 'Stop' : 'Watch it again'}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* What a small wedge may suggest, in the same order as CW_DOMAINS. Each line
+   follows "Your free Wheel may suggest:" (Kris, 30 December 2026). The free
+   survey gives indications only. What each answer means, the suggestions and the
+   report belong to the paid programme (Kris, 30 December 2026). */
+const CW_SHOWS = [
+  'Rest, energy or your own health are getting less attention than you need.',
+  'You\'re carrying a lot of feeling without much room for it.',
+  'You could do with more people who understand, or someone to turn to.',
+  'Caring is taking up much of the room for your own choices and sense of self.',
+  'Everyday costs, money decisions or finding practical help are weighing on you.',
+  'Your surroundings aren\'t giving you the ease, safety or space to pause that you need.',
+  'There\'s little room left for your own interests and curiosity.',
+  'It\'s harder than usual to feel what matters to you, or what steadies you.',
+];
+
+/* Where the programme picks each part up, in the same order as CW_DOMAINS. Week
+   titles are the ones in the lessons (caregiver-wellbeing, content/weeks). */
+const CW_WEEKS = [
+  [2, 'A body that never clocks off', 'Looking after your body when there\'s no spare time.'],
+  [3, 'The feelings that come with caring', 'Putting names to grief, guilt and loneliness, at your own pace.'],
+  [5, 'Your people and your mind', 'What caring does to friendships, and ways back to each other.'],
+  [4, 'Money, work and the life you had planned', 'What caring does to work, and to who you are outside it.'],
+  [4, 'Money, work and the life you had planned', 'What caring really costs, and finding support without drowning in it.'],
+  [2, 'A body that never clocks off', 'Making home a place that restores you too.'],
+  [5, 'Your people and your mind', 'Keeping a corner of your mind for yourself.'],
+  [3, 'The feelings that come with caring', 'Finding anchors of meaning.'],
+];
+
+/* What the paid programme adds to the free trial. No urgency, guilt or
+   pressure (brand brief). The report pages are a sample with made-up answers. */
+function ProgrammeTeaser({ parts }) {
+  return (
+    <div className="cw-next">
+      <h3 className="cw-h2">Find out more, and find ways to feel more balanced</h3>
+      <p className="cw-body">That was your free trial. Wellbeing in Full, the eight-week programme, looks more closely at what your Wheel is showing,
+        and helps you find ways to feel more balanced and focus on yourself, one thing at a time.</p>
+      {parts.length > 0 && (
+        <div>
+          <h4>Where the programme would take you</h4>
+          <ul className="cw-shows">{parts.map((i) => (
+            <li key={i}><img src={`/assets/caregiver/icon-${CW_DOMAINS[i][1]}.svg`} width="36" height="36" alt="" />
+              <span><strong>Week {CW_WEEKS[i][0]}: {CW_WEEKS[i][1]}</strong><br />{CW_WEEKS[i][2]}</span></li>
+          ))}</ul>
+        </div>
+      )}
+      <div className="cw-peek">
+        <figure>
+          <div>
+            <img src="/assets/caregiver/sample-report-2.webp" width="910" height="1287" loading="lazy" alt="A sample report page: a Wheel, what it shows, and one thing that feels possible for two parts of life." />
+            <img src="/assets/caregiver/sample-report-3.webp" width="910" height="1287" loading="lazy" alt="A sample report page: what the answers say about each of the eight parts of life." />
+          </div>
+          <figcaption className="cw-meta">Pages from a sample report, with made-up answers.</figcaption>
+        </figure>
+        <div>
+          <h4>In the full programme you get</h4>
+          <ul>
+            <li><strong>The full survey.</strong> 64 questions, for a much closer look than the 24 in your trial.</li>
+            <li><strong>Your own Wheel report to keep.</strong> What your answers mean, part by part, and one thing that feels possible for you.</li>
+            <li><strong>Eight weeks of short lessons.</strong> Each one is made for days that are already full.</li>
+            <li><strong>Your Wheel, before and after.</strong> Take the survey again at the end and see what has changed.</li>
+          </ul>
+          <a className="cw-btn" href="#register-interest">I'd like the full programme</a>
+          <p className="cw-meta">The programme is paid and isn't open yet. Leave your details and you'll be the first to hear. There's nothing to pay now.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* The free result: the person's Wheel, a short summary and the way on to the
+   programme. Support and safety numbers always stay in the free result. */
+function Result({ answers, headingRef, change, clear }) {
+  const values = CW_DOMAINS.map((_, i) => CW_AREA(i).reduce((sum, [id]) => sum + answers[id], 0) / 3);
+  const high = Math.max(...values), low = Math.min(...values), even = high - low < CW_LEVEL_WITHIN;
+  const same = (v) => CW_DOMAINS.map((_, i) => i).filter((i) => Math.abs(values[i] - v) < 0.01);
+  const names = (list) => cwList(list.map((i) => CW_DOMAINS[i][0]));
+  const near = same(low), far = same(high), stretched = even && high < 1.7;
+  return (
+    <div>
+      <div className="cw-split">
+        <TurningWheel values={values} label={'Your Wheel. ' + cwDescribe(values)} />
+        <div>
+          <h3 className="cw-h3" tabIndex={-1} ref={headingRef}>{stretched ? 'You\'re carrying a lot, in every part of life'
+            : even ? 'Your wellbeing is fairly balanced right now' : 'Your wellbeing has become unbalanced'}</h3>
+          {stretched && <p className="cw-body">Your free Wheel may suggest that all eight parts of your life are low on support at the same time. That says how much is being asked
+            of you, not how well you're coping. Carer Gateway can talk with you about respite and counselling on <a href="tel:1800422737">1800 422 737</a>.
+            If you need to talk to someone now, Lifeline is there any time on <a href="tel:131114">13 11 14</a>.</p>}
+          {even && !stretched && <p className="cw-body">Your free Wheel may suggest that the eight parts of your life are getting a similar amount of support.
+            {Object.values(answers).includes(1) && ' Some things are still hard at the moment, even so.'}</p>}
+          {!even && <p className="cw-body">{names(near)} {near.length > 1 ? 'have' : 'has'} had the least support lately. {far.length > 3
+            ? 'Other parts of your life are better supported.' : `${names(far)} ${far.length > 1 ? 'are' : 'is'} better supported.`} That
+            happens easily when you're looking after someone else.</p>}
+          {!even && near.length < 4 && (
+            <div>
+            <p className="cw-body"><strong>Your free Wheel may suggest:</strong></p>
+            <ul className="cw-shows">{near.map((i) => (
+              <li key={i}><img src={`/assets/caregiver/icon-${CW_DOMAINS[i][1]}.svg`} width="36" height="36" alt="" />
+                <span><strong>{CW_DOMAINS[i][0]}</strong><br />{CW_SHOWS[i]}</span></li>
+            ))}</ul>
+            </div>
+          )}
+          <p className="cw-body">This is a first look at how your past two weeks have felt, and it can change. It isn't a score or a diagnosis. If you're worried
+            about how you're feeling, your GP can help.</p>
+        </div>
+      </div>
+      {answers['HOME-03'] === 1 && (
+        <div className="cw-result cw-safe">
+          <p>You told us you don't feel safe where you are, and that matters most. If you're in danger, call <a href="tel:000">000</a>. If someone is hurting,
+            threatening or controlling you, you can call 1800RESPECT on <a href="tel:1800737732">1800 737 732</a>, any time.</p>
+        </div>
+      )}
+      {answers['HOME-03'] === 1
+        ? <p className="cw-body" style={{ marginTop: 28 }}>When you're ready, you can <a href="#register-interest">read about the eight-week programme</a>. There's no rush.</p>
+        : <ProgrammeTeaser parts={!even && near.length < 4 ? near : []} />}
+      <div className="cw-actions">
+        <button type="button" className="cw-line" onClick={change}>Change my answers</button>
+        <button type="button" className="cw-line" onClick={clear}>Clear my answers</button>
+      </div>
+    </div>
+  );
+}
+
+/* Prints one sheet and nothing else from the page. Nothing is sent. The copy
+   stays in place until the next click, as some phones open the print window late. */
+async function cwPrint(sheet) {
+  document.getElementById('cw-paper')?.remove();
+  const paper = sheet.cloneNode(true);
+  paper.id = 'cw-paper';
+  paper.hidden = false;
+  document.body.append(paper);
+  await Promise.all([...paper.querySelectorAll('img')].map((img) => img.decode().catch(() => {})));
+  window.print();
+  ['pointerdown', 'keydown'].forEach((type) => addEventListener(type, () => paper.remove(), { once: true }));
+}
+
+/* The 24 statements on one page, to fill in by hand. */
+function PrintQuestions() {
+  const sheetRef = React.useRef(null);
+  return (
+    <div className="cw-toprint">
+      <p className="cw-body">Prefer pen and paper? You can print the 24 statements and fill them in by hand.</p>
+      <button type="button" className="cw-line" onClick={() => cwPrint(sheetRef.current)}>Print the questions</button>
+      <div className="cw-site cw cw-paper" ref={sheetRef} hidden>
+        <header>
+          <img src="/assets/caregiver/wellbeing-in-full-logo.svg" alt="Wellbeing in Full. On our terms." />
+          <p>The free Wheel survey</p>
+        </header>
+        <h3 className="cw-h3">A little space to reflect</h3>
+        <p>Think about how things have felt over the past two weeks. Tick the response that feels closest for each statement. There are no right answers.</p>
+        <table>
+          <thead><tr><th scope="col">Statement</th>{CW_ANSWERS.map(([value, text]) => <th scope="col" key={value}>{text}</th>)}</tr></thead>
+          {CW_DOMAINS.map(([area], i) => (
+            <tbody key={area}>
+              <tr><th colSpan="4" scope="rowgroup">{area}</th></tr>
+              {CW_AREA(i).map(([id, text]) => (
+                <tr key={id}><td>{text}</td>{CW_ANSWERS.map(([value]) => (
+                  <td key={value}><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                    <circle cx="10" cy="10" r="8" fill="none" stroke="#14384A" strokeWidth="1.5" />
+                  </svg></td>
+                ))}</tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+        <footer>
+          <p>Carer Gateway 1800 422 737. Lifeline 13 11 14, any time. In an emergency, call 000.</p>
+          <p>To see your Wheel, answer the same statements at krispierce.com.au/wellbeing-in-full. Wellbeing in Full, Kris Pierce Consulting, info@krispierce.com.au</p>
+        </footer>
+      </div>
+    </div>
+  );
 }
 
 const CW_WHEEL_KEY = 'cw-free-survey-1';
@@ -115,7 +423,8 @@ function FreeSurvey() {
   const movedRef = React.useRef(false);
 
   const started = Object.keys(answers).length > 0;
-  const open = CW_STATEMENTS.map(([id], i) => (answers[id] ? -1 : i)).filter((i) => i >= 0);
+  /* Areas with at least one statement still unanswered. */
+  const open = CW_DOMAINS.map((_, i) => i).filter((i) => CW_AREA(i).some(([id]) => !answers[id]));
 
   const go = (nextView, nextStep = 0) => { movedRef.current = true; setView(nextView); setStep(nextStep); };
   const answer = (id, value) => {
@@ -134,27 +443,28 @@ function FreeSurvey() {
   }, [view, step]);
 
   if (view === 'ask') {
-    const [id, text] = CW_STATEMENTS[step];
     const [name, icon] = CW_DOMAINS[step];
-    const last = step === CW_STATEMENTS.length - 1;
+    const last = step === CW_DOMAINS.length - 1;
     return (
       <div>
-        <p className="cw-meta">Part {step + 1} of {CW_STATEMENTS.length}</p>
+        <p className="cw-meta">Part {step + 1} of {CW_DOMAINS.length}</p>
         <div className="cw-area">
           <img src={`/assets/caregiver/icon-${icon}.svg`} width="48" height="48" alt="" />
           <h3 className="cw-h3" tabIndex={-1} ref={headingRef}>{name}</h3>
         </div>
-        <fieldset className="cw-ask" key={id}>
-          <legend>{text}</legend>
-          <div className="cw-opts">
-            {CW_ANSWERS.map(([value, label]) => (
-              <label key={value} className={answers[id] === value ? 'is-on' : undefined}>
-                <input type="radio" name={id} value={value} checked={answers[id] === value} onChange={() => answer(id, value)} />
-                {label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {CW_AREA(step).map(([id, text]) => (
+          <fieldset className="cw-ask" key={id}>
+            <legend>{text}</legend>
+            <div className="cw-opts">
+              {CW_ANSWERS.map(([value, label]) => (
+                <label key={value} className={answers[id] === value ? 'is-on' : undefined}>
+                  <input type="radio" name={id} value={value} checked={answers[id] === value} onChange={() => answer(id, value)} />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
         <div role="status">
           {last && asked && open.length > 0 && (
             <div>
@@ -175,53 +485,24 @@ function FreeSurvey() {
     );
   }
 
-  if (view === 'result') {
-    const values = CW_STATEMENTS.map(([id]) => answers[id]);
-    const shape = cwShape(values);
-    return (
-      <div>
-        <div className="cw-split">
-          <CarerWheel values={values} label={'Your Wheel. ' + cwDescribe(values)} />
-          <div>
-            <h3 className="cw-h3" tabIndex={-1} ref={headingRef}>{shape.title}</h3>
-            <p className="cw-body">{shape.text}</p>
-            <p className="cw-body">This is how the past two weeks have felt. It isn't a score, and it can look different
-              next month. Some of what holds a wedge back is out of your hands.</p>
-            <p><a className="cw-tap" href="#support">{shape.heavy ? 'See who you can call' : 'Support, if any of this feels heavy'}</a></p>
-          </div>
-        </div>
-        <ul className="cw-domains">
-          {CW_DOMAINS.map(([name, icon], i) => (
-            <li key={name}>
-              <img src={`/assets/caregiver/icon-${icon}.svg`} width="48" height="48" alt="" />
-              <span>{name}<span className="cw-place">{CW_PLACE[values[i]].replace(/^./, (c) => c.toUpperCase())}.</span></span>
-            </li>
-          ))}
-        </ul>
-        <p className="cw-body">Where you look first is your choice. It doesn't have to be the shortest wedge.</p>
-        <div className="cw-actions">
-          <a className="cw-btn" href="#register-interest">Register your interest</a>
-          <button type="button" className="cw-line" onClick={() => go('ask')}>Change my answers</button>
-          <button type="button" className="cw-line" onClick={clear}>Clear my answers</button>
-        </div>
-      </div>
-    );
-  }
+  if (view === 'result') return <Result answers={answers} headingRef={headingRef} change={() => go('ask')} clear={clear} />;
 
   return (
     <div>
       <h3 className="cw-h3" tabIndex={-1} ref={headingRef}>A little space to reflect</h3>
       <p className="cw-body">Think about how things have felt over the past two weeks. Choose the response that feels
         closest for each statement. There are no right answers. You can pause and come back.</p>
-      <p className="cw-body">Eight statements, one for each part of the Wheel. Your answers stay on this device and are
+      <p className="cw-body">Your free trial is 24 statements, three for each part of the Wheel. At the end you'll see your own
+        Wheel and what it may be telling you. There's no sign-up and nothing to pay. Your answers stay on this device and are
         not sent to anyone. If you share this device, clear them when you finish. <a href="/privacy#wheel-survey">How
         this works</a>.</p>
       <div className="cw-actions">
         <button type="button" className="cw-btn" onClick={() => (started && !open.length ? go('result') : go('ask', open[0] || 0))}>
-          {!started ? 'Start' : open.length ? 'Carry on' : 'See my Wheel'}
+          {!started ? 'Start my free trial' : open.length ? 'Carry on' : 'See my Wheel'}
         </button>
         {started && <button type="button" className="cw-line" onClick={clear}>Clear my answers</button>}
       </div>
+      <PrintQuestions />
     </div>
   );
 }

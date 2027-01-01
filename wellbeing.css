@@ -90,6 +90,9 @@
 .cw .cw-card > .cw-meta:last-child { margin-bottom: 0; }
 
 /* The free survey */
+.cw-ground { fill: none; stroke: var(--cw-ocean); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 150 12 90 12; opacity: 0; }
+.cw-turn { text-align: center; margin-top: 8px; }
+.cw .cw-turn p { max-width: 44ch; margin: 0 auto 12px; font-size: 16px; }
 .cw-line { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px;
   border: 1px solid var(--cw-ocean); border-radius: 10px; background: var(--cw-white); color: var(--cw-ocean);
   font-family: var(--cw-text); font-size: 16px; font-weight: 600; line-height: 1.2; cursor: pointer; }
@@ -103,7 +106,46 @@
   border: 1px solid var(--cw-ocean); border-radius: 10px; font-size: 16px; line-height: 1.3; cursor: pointer; }
 .cw-opts label.is-on { background: var(--cw-sea); font-weight: 600; }
 .cw-opts input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--cw-rose); }
+.cw-safe { margin-top: 32px; }
 .cw-open { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.cw-shows { list-style: none; margin: 0 0 20px; padding: 0; }
+.cw-shows li { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.cw-shows img { flex: none; }
+.cw-next { margin-top: 32px; padding: 28px; border-radius: 18px; background: #FCEBE8; }
+.cw h4 { font-family: var(--cw-text); color: var(--cw-ocean); letter-spacing: 0; font-size: 18px; font-weight: 600; margin: 24px 0 12px; }
+.cw-peek { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: center; margin-top: 8px; }
+.cw-peek figure { margin: 0; }
+.cw-peek figure div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cw-peek img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.cw-peek figcaption { margin-top: 12px; }
+.cw-peek ul { margin: 0 0 24px; padding-left: 20px; }
+.cw-peek li { margin-bottom: 10px; }
+.cw .cw-peek .cw-btn + .cw-meta { margin: 16px 0 0; }
+.cw-toprint { margin-top: 40px; }
+
+/* The printed sheet: A4, ink on white, only what the person asked to print. */
+@media screen { body > #cw-paper.cw { display: none; } }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body:has(> #cw-paper) { background: #FFFFFF; }
+  body:has(> #cw-paper) > :not(#cw-paper) { display: none; }
+}
+.cw.cw-paper { display: block; max-width: none; padding: 0; background: #FFFFFF; font-size: 10.5pt; line-height: 1.4; }
+.cw.cw-paper[hidden] { display: none; }
+.cw-paper header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px; }
+.cw-paper header img { width: 250px; height: auto; }
+.cw.cw-paper p { margin: 0 0 8px; font-size: inherit; }
+.cw.cw-paper header p { margin: 0; }
+.cw-paper .cw-h3 { font-size: 16pt; margin-bottom: 8px; break-after: avoid; }
+.cw-paper table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+.cw-paper tbody { break-inside: avoid; }
+.cw-paper th { text-align: left; font-weight: 600; line-height: 1.25; padding: 5px 6px 1px; vertical-align: bottom; }
+.cw-paper td { padding: 2.5px 6px; line-height: 1.25; border-bottom: 1px solid var(--cw-sea); }
+.cw-paper thead th:not(:first-child), .cw-paper td:not(:first-child) { width: 23mm; text-align: center; }
+.cw-paper td svg { display: block; margin: 0 auto; }
+.cw-paper footer { margin-top: 10px; font-size: 8.5pt; }
+.cw.cw-paper footer p { margin: 0 0 2px; }
 
 /* Form. The scroll margin keeps a field with an error clear of the header. */
 .cw-field { margin: 16px 0 8px; }
@@ -142,4 +184,8 @@
   .cw-opts { grid-template-columns: minmax(0, 1fr); }
   .cw-h2 { font-size: 25px; }
   .cw-wheel { font-size: 24px; }
+  .cw-wheel--own { font-size: 21px; overflow: visible; }
+  .cw-name image { display: none; }
+  .cw-next { padding: 20px 16px; }
+  .cw-peek { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
