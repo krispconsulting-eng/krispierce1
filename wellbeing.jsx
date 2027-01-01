@@ -332,7 +332,7 @@ function EightRooms() {
         const [name, icon, , shade] = CW_DOMAINS.find((d) => d[1] === key);
         return (
           <li key={key}>
-            <img src={`/assets/caregiver/home/room-${key}.svg`} width="720" height="498" alt="" loading="lazy" />
+            <img src={`/assets/caregiver/home/room-${key}.svg`} width="720" height="492" alt="" loading="lazy" />
             <p style={{ color: shade }}><img src={`/assets/caregiver/icon-${icon}.svg`} width="28" height="28" alt="" />{name}</p>
           </li>
         );
@@ -400,7 +400,7 @@ function WellbeingPage() {
         <section className="cw-hero" aria-labelledby="cw-title">
           <div className="cw-hero__words">
             <h1 id="cw-title" className="cw-title">
-              <img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms." />
+              <img src="/assets/caregiver/wellbeing-in-full-logo-rose.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms." />
             </h1>
             <p className="cw-lead"><strong>An eight-week, self-paced wellbeing programme for carers and caregivers.</strong></p>
             <div className="cw-actions">
@@ -413,7 +413,7 @@ function WellbeingPage() {
             <div className="cw-sheet">
               <CarerWheel label="The Wheel: eight equal parts of life, each in its own colour." />
             </div>
-            <img className="cw-hero__things" src="/assets/caregiver/home/on-the-bench.svg" width="620" height="330" alt="" />
+            <img className="cw-hero__things" src="/assets/caregiver/home/on-the-bench.svg" width="570" height="410" alt="" />
           </div>
           <div className="cw-hero__more">
             <p className="cw-body">Caring can take up a great deal of time and attention. Alongside the needs of the
@@ -439,7 +439,7 @@ function WellbeingPage() {
               to the parts that get missed. Some of what holds a wedge back is out of your hands, and the Wheel isn't a
               judgement of how you're doing.</p>
           </div>
-          <img className="cw-kitchen__things" src="/assets/caregiver/home/unopened-post.svg" width="530" height="240" alt="" loading="lazy" />
+          <img className="cw-kitchen__things" src="/assets/caregiver/home/unopened-post.svg" width="570" height="230" alt="" loading="lazy" />
           <div className="cw-sheet cw-sheet--standing">
             <CarerWheel values={CW_EXAMPLE} label="An example Wheel with uneven wedges." />
             <p className="cw-meta">An example. Body &amp; energy reaches close to the edge, while Money &amp; practical needs and
