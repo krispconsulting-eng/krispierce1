@@ -9,7 +9,7 @@ function setupPageReveal() {
     '.spectrum__head', '.spectrum__rail-wrap', '.spectrum__panel', '.spectrum__foot', '.exp-card'];
   const staggerSels = ['.work-card', '.quote-card', '.wid-item', '.exp-card'];
   const els = [];
-  sels.forEach((s) => document.querySelectorAll(s).forEach((e) => els.push(e)));
+  sels.forEach((s) => document.querySelectorAll(s).forEach((e) => { if (belowTheFold(e)) els.push(e); }));
   if (!els.length) return;
   const EASE = 'cubic-bezier(0.22,1,0.36,1)';
   els.forEach((e) => {
@@ -44,4 +44,4 @@ function PageApp() {
   return Page ? <Page slug={document.body.dataset.slug} /> : null;
 }
 
-ReactDOM.createRoot(document.getElementById('app')).render(<PageApp />);
+mountPage(<PageApp />);

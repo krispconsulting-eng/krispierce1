@@ -38,7 +38,7 @@ function setupReveal() {
     '.voices', '.teaser__head', '.teaser__grid .ins-card',
     '.v3-cta', '.contact__intro', '.contact__card', '.v3-foot'];
   const els = [];
-  sels.forEach((s) => document.querySelectorAll(s).forEach((e) => els.push(e)));
+  sels.forEach((s) => document.querySelectorAll(s).forEach((e) => { if (belowTheFold(e)) els.push(e); }));
   if (!els.length) return;
   const EASE = 'cubic-bezier(0.22,1,0.36,1)';
   const staggerSels = ['.teaser__grid .ins-card', '.v3-focus-card'];
@@ -69,4 +69,4 @@ function setupReveal() {
   }), 3200);
 }
 
-ReactDOM.createRoot(document.getElementById('app')).render(<App />);
+mountPage(<App />);
