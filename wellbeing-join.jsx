@@ -71,16 +71,15 @@ function JoinPage() {
   return (
     <div className="site cw-site">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Nav active="wellbeing" variant="light" quiet />
       <main id="main-content" className="cw">
         <section className="cw-panel cw-panel--white cw-intro">
           <div className="cw-title">
-            <a href="/wellbeing-in-full"><img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms." /></a>
+            <a href="/wellbeing"><img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms." /></a>
           </div>
           <div aria-live="polite">
             {view === 'loading' && <p className="cw-body">One moment.</p>}
             {view === 'closed' && say('The programme isn’t open yet',
-              <a className="cw-btn" href="/wellbeing-in-full#register-interest">Register your interest</a>)}
+              <a className="cw-btn" href="/wellbeing#register-interest">Register your interest</a>)}
             {view === 'confirmed' && say('You’re in',
               'Your payment went through and your place in the eight-week programme is confirmed.')}
             {view === 'pending' && say('Your bank is still confirming',
@@ -114,7 +113,7 @@ function JoinPage() {
           <div role="status" aria-live="polite">{message && view === 'open' && <div className="cw-result"><p>{message}</p></div>}</div>
         </section>
       </main>
-      <Footer />
+      <CwFooter />
     </div>
   );
 }

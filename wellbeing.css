@@ -25,22 +25,21 @@
 }
 /* The site-wide grain overlay is transparency; the brief allows none. */
 .cw-site::after { display: none; }
-.cw-site .v3-nav--quiet { background: var(--cw-paper); }
-/* One left edge: the site header and footer line up with the panels. */
-.cw-site .v3-nav__inner, .cw-site .v3-foot__inner { max-width: 1168px; padding-left: 24px; padding-right: 24px; }
+/* One left edge: the footer lines up with the panels. */
+.cw-site .v3-foot__inner { max-width: 1168px; padding-left: 24px; padding-right: 24px; }
 
 @media (prefers-reduced-motion: no-preference) {
   html:has(body[data-page="wellbeing"]) { scroll-behavior: smooth; }
 }
 
 .cw { background: var(--cw-paper); color: var(--cw-ocean); font-family: var(--cw-text);
-  font-size: 17px; line-height: 1.55; max-width: 1168px; margin: 0 auto; padding: 112px 24px 64px;
+  font-size: 17px; line-height: 1.55; max-width: 1168px; margin: 0 auto; padding: 40px 24px 64px;
   display: grid; gap: 24px; }
 .cw *, .cw *::before, .cw *::after { box-sizing: border-box; }
 .cw p { margin: 0 0 16px; }
 
 /* Soft panels on one paper ground */
-.cw-panel { border-radius: 18px; padding: 48px; scroll-margin-top: 112px; min-width: 0; }
+.cw-panel { border-radius: 18px; padding: 48px; scroll-margin-top: 24px; min-width: 0; }
 .cw-panel > :last-child, .cw-panel section > :last-child { margin-bottom: 0; }
 .cw-panel--white { background: var(--cw-white); }
 .cw-panel--sea { background: var(--cw-sea); }
@@ -73,7 +72,7 @@
 .cw-sheet--standing { grid-column: 2; grid-row: 1 / span 2; border-radius: 10px 10px 0 0; padding: 28px 24px 20px; }
 .cw-sheet--standing .cw-meta { margin: 20px 8px 8px; }
 
-.cw-programme { padding: 56px 0 24px; scroll-margin-top: 96px; }
+.cw-programme { padding: 56px 0 24px; scroll-margin-top: 24px; }
 .cw .cw-h2--big { font-size: 44px; line-height: 1.15; margin-bottom: 24px; }
 .cw-columns { columns: 2; column-gap: 56px; margin-bottom: 40px; }
 .cw-columns p { break-inside: avoid; }
@@ -270,7 +269,7 @@
 .cw-field input, .cw-field select { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--cw-ocean);
   border-radius: 10px; background: var(--cw-white); color: var(--cw-ocean); font-family: var(--cw-text);
   font-size: 16px; }
-.cw-field input, .cw-field select, .cw-choice input, .cw-consent input { scroll-margin: 152px 0 120px; }
+.cw-field input, .cw-field select, .cw-choice input, .cw-consent input { scroll-margin: 64px 0 120px; }
 /* Every dropdown carries the same arrow as "Who do you care for?" */
 .cw-field select { appearance: none; padding-right: 40px; background-repeat: no-repeat; background-position: right 14px center;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2314384A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E"); }
@@ -285,7 +284,7 @@
 .cw-drop__btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
   min-height: 48px; padding: 10px 14px 10px 12px; border: 1px solid var(--cw-ocean); border-radius: 10px;
   background: var(--cw-white); color: var(--cw-ocean); font-family: var(--cw-text); font-size: 16px; line-height: 1.4;
-  text-align: left; cursor: pointer; scroll-margin: 152px 0 120px; }
+  text-align: left; cursor: pointer; scroll-margin: 64px 0 120px; }
 .cw-drop__btn--error { border-width: 2px; }
 .cw-drop__btn svg { flex: none; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
 @media (prefers-reduced-motion: reduce) { .cw-drop__btn svg { transition: none; } }
@@ -310,8 +309,8 @@
   .cw-domains { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
-  .cw { padding: 96px 16px 40px; gap: 16px; }
-  .cw-site .v3-nav__inner, .cw-site .v3-foot__inner { padding-left: 16px; padding-right: 16px; }
+  .cw { padding: 24px 16px 40px; gap: 16px; }
+  .cw-site .v3-foot__inner { padding-left: 16px; padding-right: 16px; }
   .cw-panel { padding: 28px 20px; }
   .cw-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .cw-card { padding: 24px 16px; }
@@ -330,3 +329,9 @@
   .cw-next { padding: 20px 16px; }
   .cw-peek { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
+
+/* The programme's copy of the privacy statement: its logo leads back. */
+.cw-back { max-width: 1168px; margin: 0 auto; padding: 32px 24px 0; }
+.cw-back a { display: inline-block; }
+.cw-back img { display: block; width: 260px; height: auto; }
+.cw-back ~ main .v3-page-header { padding-top: 56px; }

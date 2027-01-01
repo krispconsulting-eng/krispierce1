@@ -20,7 +20,7 @@ export const queenslandDate = (now = new Date()) =>
 export const releasedBlogs = (day) =>
   blogs.filter((b) => b.releaseDate <= day).sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
 
-const file = (b) => `wellbeing-in-full/${b.slug}.html`;
+const file = (b) => `wellbeing/${b.slug}.html`;
 
 export default function blogRelease() {
   let released, root, outDir;
@@ -35,7 +35,7 @@ export default function blogRelease() {
       writeFileSync(join(root, 'src/released-blogs.js'),
         `/* Written by scripts/blog-release.mjs. Do not edit. */\nwindow.CW_BLOGS = ${JSON.stringify(released)};\n`);
       const input = Object.fromEntries(released.map((b) => [`wellbeing-blog-${b.slug}`, file(b)]));
-      if (released.length) input['wellbeing-blogs'] = 'wellbeing-in-full/blog.html';
+      if (released.length) input['wellbeing-blogs'] = 'wellbeing/blog.html';
       return { build: { rollupOptions: { input } } };
     },
     configResolved(c) { outDir = join(c.root, c.build.outDir); },
@@ -43,7 +43,7 @@ export default function blogRelease() {
       const map = join(outDir, 'sitemap.xml');
       const entry = (path, date) => `  <url>\n    <loc>${SITE}/${path}</loc>\n`
         + `    <lastmod>${date}</lastmod>\n    <priority>0.6</priority>\n  </url>\n`;
-      const entries = released.length === 0 ? '' : entry('wellbeing-in-full/blog', released[0].releaseDate)
+      const entries = released.length === 0 ? '' : entry('wellbeing/blog', released[0].releaseDate)
         + released.map((b) => entry(file(b).replace('.html', ''), b.releaseDate)).join('');
       writeFileSync(map, readFileSync(map, 'utf8').replace('</urlset>', `${entries}</urlset>`));
       for (const b of blogs) if (b.image && !released.includes(b)) rmSync(join(outDir, b.image.src), { force: true });

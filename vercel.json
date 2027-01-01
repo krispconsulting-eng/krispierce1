@@ -4,8 +4,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/wellbeing", "destination": "/wellbeing-in-full", "permanent": false },
-    { "source": "/carer-wellbeing", "destination": "/wellbeing-in-full", "permanent": true },
+    { "source": "/wellbeing-in-full/:path*", "destination": "/wellbeing/:path*", "permanent": false },
+    { "source": "/carer-wellbeing", "destination": "/wellbeing", "permanent": true },
     { "source": "/methods", "destination": "/engagement#offerings", "permanent": true },
     { "source": "/expertise", "destination": "/engagement#offerings", "permanent": true },
     { "source": "/engagement/expertise", "destination": "/engagement#offerings", "permanent": true },

@@ -6,29 +6,16 @@
 function CwBlogTop() {
   return (
     <header className="cw-blog-top">
-      <a href="/wellbeing-in-full"><img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="1214" height="238"
+      <a href="/wellbeing"><img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="1214" height="238"
         alt="Wellbeing in Full. On our terms. Back to the programme" /></a>
     </header>
-  );
-}
-
-/* CwFooter is the programme page's own footer, from pull request 108. Until that is
-   in, this says the same without the privacy link, whose page arrives with it. */
-function CwBlogFooter() {
-  if (window.CwFooter) return <window.CwFooter />;
-  return (
-    <footer className="v3-foot">
-      <div className="v3-foot__inner">
-        <div className="v3-foot__info">Kris Pierce Consulting · Sunshine Coast, Queensland · © {new Date().getFullYear()}</div>
-      </div>
-    </footer>
   );
 }
 
 function CwBlogLinks({ blogs }) {
   return (
     <ul className="cw-reads">
-      {blogs.map((b) => <li key={b.slug}><a href={`/wellbeing-in-full/${b.slug}`}>{b.title}</a></li>)}
+      {blogs.map((b) => <li key={b.slug}><a href={`/wellbeing/${b.slug}`}>{b.title}</a></li>)}
     </ul>
   );
 }
@@ -56,14 +43,14 @@ function WellbeingBlogsPage() {
                 src={b.image.src} width={b.image.width} height={b.image.height} alt={b.image.alt}
                 loading={i < 2 ? 'eager' : 'lazy'} />
               <div className="cw-blog__text">
-                <h2 className="cw-blog__title"><a href={`/wellbeing-in-full/${b.slug}`}>{b.title}</a></h2>
+                <h2 className="cw-blog__title"><a href={`/wellbeing/${b.slug}`}>{b.title}</a></h2>
                 <p>{cwFirstSentence(b)}</p>
               </div>
             </li>
           ))}
         </ul>
       </main>
-      <CwBlogFooter />
+      <CwFooter />
     </div>
   );
 }
@@ -83,7 +70,7 @@ function WellbeingBlogPage({ slug }) {
       <CwBlogTop />
       <main id="main-content" className="cw">
         <article className="cw-panel cw-panel--white cw-article">
-          <p><a className="cw-tap" href="/wellbeing-in-full/blog">All blogs</a></p>
+          <p><a className="cw-tap" href="/wellbeing/blog">All blogs</a></p>
           <h1 className="cw-article__title">{blog.title}</h1>
           {blog.image && (
             <img className="cw-article__img" src={blog.image.src} width={blog.image.width}
@@ -101,18 +88,18 @@ function WellbeingBlogPage({ slug }) {
           <section className="cw-panel cw-panel--sea" aria-labelledby="cw-about">
             <h2 id="cw-about" className="cw-h2">About Wellbeing in Full</h2>
             <p className="cw-body">{blog.about}</p>
-            <p><a className="cw-btn" href="/wellbeing-in-full#register-interest">Register your interest</a></p>
+            <p><a className="cw-btn" href="/wellbeing#register-interest">Register your interest</a></p>
           </section>
           {others.length > 0 && (
             <section className="cw-panel cw-panel--white" aria-labelledby="cw-more">
               <h2 id="cw-more" className="cw-h2">More to read</h2>
               <CwBlogLinks blogs={others.slice(0, 3)} />
-              {others.length > 3 && <p><a className="cw-tap" href="/wellbeing-in-full/blog">See all the blogs</a></p>}
+              {others.length > 3 && <p><a className="cw-tap" href="/wellbeing/blog">See all the blogs</a></p>}
             </section>
           )}
         </div>
       </main>
-      <CwBlogFooter />
+      <CwFooter />
     </div>
   );
 }

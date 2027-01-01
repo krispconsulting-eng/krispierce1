@@ -391,7 +391,7 @@ function PrintQuestions() {
         </table>
         <footer>
           <p>Carer Gateway 1800 422 737. Lifeline 13 11 14, any time. In an emergency, call 000.</p>
-          <p>To see your Wheel, answer the same statements at krispierce.com.au/wellbeing-in-full. Wellbeing in Full, Kris Pierce Consulting, info@krispierce.com.au</p>
+          <p>To see your Wheel, answer the same statements at krispierce.com.au/wellbeing. Wellbeing in Full, Kris Pierce Consulting, info@krispierce.com.au</p>
         </footer>
       </div>
     </div>
@@ -494,7 +494,7 @@ function FreeSurvey() {
         closest for each statement. There are no right answers. You can pause and come back.</p>
       <p className="cw-body">Your free trial is 24 statements, three for each part of the Wheel. At the end you'll see your own
         Wheel and what it may be telling you. There's no sign-up and nothing to pay. Your answers stay on this device and are
-        not sent to anyone. If you share this device, clear them when you finish. <a href="/privacy#wheel-survey">How
+        not sent to anyone. If you share this device, clear them when you finish. <a href="/wellbeing-privacy#wheel-survey">How
         this works</a>.</p>
       <div className="cw-actions">
         <button type="button" className="cw-btn" onClick={() => (started && !open.length ? go('result') : go('ask', open[0] || 0))}>
