@@ -45,6 +45,73 @@
 .cw-pair { gap: 24px; }
 .cw-card { background: var(--cw-white); border-radius: 18px; padding: 32px; }
 
+/* The home. A bench line runs the full width of the window and the objects
+   stand on it. One Dusty rose thing in every picture is the carer's own. */
+.cw-site { overflow-x: clip; }
+.cw-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); column-gap: 56px; }
+.cw-hero__words { align-self: center; padding: 24px 0 56px; }
+.cw-hero__wall { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 128px; align-items: end; padding-bottom: 168px; }
+.cw-sheet { background: var(--cw-white); border-radius: 10px; padding: 20px 8px; }
+.cw-sheet .cw-wheel { font-size: 21px; font-weight: 600; }
+.cw-hero__things { position: absolute; right: 0; bottom: 0; width: 560px; max-width: 100%; height: auto; }
+.cw-hero__more { position: relative; grid-column: 1 / -1; columns: 2; column-gap: 56px; padding: 56px 0 48px; }
+.cw-hero__more::before { content: ""; position: absolute; top: 0; left: 50%; width: 100vw; height: 12px; margin-left: -50vw;
+  background: var(--cw-ocean); }
+.cw-hero__more p { break-inside: avoid; }
+
+.cw-kitchen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; align-items: end;
+  position: relative; overflow: hidden; padding-bottom: 60px; }
+.cw-kitchen::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: var(--cw-white);
+  border-top: 12px solid var(--cw-ocean); }
+.cw-kitchen > * { margin-bottom: 0; }
+.cw-kitchen__words { align-self: start; }
+.cw-kitchen__things { display: block; grid-row: 2; width: 430px; max-width: 100%; height: auto; margin-top: 24px; }
+.cw-sheet--standing { grid-column: 2; grid-row: 1 / span 2; border-radius: 10px 10px 0 0; padding: 28px 24px 20px; }
+.cw-sheet--standing .cw-meta { margin: 20px 8px 8px; }
+
+.cw-programme { padding: 56px 0 24px; scroll-margin-top: 96px; }
+.cw .cw-h2--big { font-size: 44px; line-height: 1.15; margin-bottom: 24px; }
+.cw-columns { columns: 2; column-gap: 56px; margin-bottom: 40px; }
+.cw-columns p { break-inside: avoid; }
+.cw-rooms { list-style: none; margin: 0; padding: 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  background: var(--cw-ocean); border-radius: 18px; }
+.cw-rooms li { background: var(--cw-white); overflow: hidden; }
+.cw-rooms li > img { display: block; width: 100%; height: auto; }
+.cw .cw-rooms p { display: flex; align-items: center; gap: 10px; min-height: 60px; margin: 0; padding: 8px 14px;
+  font-size: 16px; font-weight: 600; line-height: 1.2; }
+.cw-rooms p img { flex: none; }
+
+.cw-register { position: relative; overflow: hidden; }
+.cw-register__words { display: flex; flex-direction: column; align-self: stretch; }
+.cw .cw-register__words > p { font-size: 20px; line-height: 1.5; }
+.cw-register__door { display: block; width: calc(100% + 48px); max-width: none; height: auto; margin: auto 0 -48px -48px; border-top-right-radius: 10px;
+  padding-top: 110px; background: #F9D3BC; }
+#speaking.cw-panel { background: none; padding: 56px 0; }
+
+@media (max-width: 900px) {
+  .cw-hero, .cw-kitchen { grid-template-columns: minmax(0, 1fr); }
+  .cw-hero__words { padding: 8px 0 32px; }
+  .cw-hero__wall { grid-template-columns: minmax(0, 1fr); padding-bottom: 42%; }
+  .cw-kitchen__things { grid-row: auto; }
+  .cw-sheet--standing { grid-column: 1; grid-row: auto; }
+  .cw-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cw-register__door { display: none; }
+}
+@media (max-width: 720px) {
+  .cw .cw-h2--big { font-size: 28px; }
+  .cw-hero__more, .cw-columns { columns: 1; }
+  .cw-hero__more { padding: 40px 0 16px; }
+  .cw-hero__wall { padding-bottom: 50%; }
+  .cw-sheet { padding: 12px 0; }
+  .cw-sheet .cw-wheel { font-size: 24px; }
+  .cw-kitchen { padding-bottom: 44px; }
+  .cw-kitchen::after { height: 44px; }
+  .cw-sheet--standing { padding: 16px 12px 8px; }
+  .cw-programme, #speaking.cw-panel { padding: 32px 0 16px; }
+  .cw-rooms { padding: 8px; gap: 8px; }
+  .cw .cw-rooms p { padding: 8px 10px; font-size: 15px; gap: 8px; }
+}
+
 /* The logo is the page heading: the name on one line at every width, with the
    byline under it. The gap is wider than the logo's clear space. */
 .cw-title { margin: 0 0 28px; }
@@ -71,6 +138,7 @@
   font-family: var(--cw-text); font-size: 16px; font-weight: 600; line-height: 1.2; text-decoration: none;
   cursor: pointer; }
 .cw-btn:hover { background: var(--cw-ocean); }
+.cw-btn:active, .cw-line:active { transform: translateY(1px); }
 .cw-btn:disabled { cursor: progress; }
 .cw a:focus-visible, .cw button:focus-visible, .cw input:focus-visible, .cw [tabindex="-1"]:focus-visible {
   outline: 2px solid var(--cw-ocean); outline-offset: 2px; }
@@ -154,6 +222,10 @@
   border-radius: 10px; background: var(--cw-white); color: var(--cw-ocean); font-family: var(--cw-text);
   font-size: 16px; }
 .cw-field input, .cw-field select, .cw-choice input, .cw-consent input { scroll-margin: 152px 0 120px; }
+/* Every dropdown carries the same arrow as "Who do you care for?" */
+.cw-field select { appearance: none; padding-right: 40px; background-repeat: no-repeat; background-position: right 14px center;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2314384A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E"); }
+.cw .cw-choices .cw-meta { margin: 0 0 8px; }
 .cw-field input[aria-invalid="true"], .cw-field select[aria-invalid="true"] { border-width: 2px; }
 .cw-optional { font-weight: 400; }
 .cw-choices { border: 0; margin: 20px 0 8px; padding: 0; min-width: 0; }
