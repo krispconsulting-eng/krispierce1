@@ -437,6 +437,11 @@ function WellbeingPage() {
           <div className="cw-card"><RegistrationForm /></div>
         </section>
 
+        <section id="blog" className="cw-panel cw-panel--white" aria-labelledby="cw-blog">
+          <h2 id="cw-blog" className="cw-h2">From the blog</h2>
+          <CwBlogLinks blogs={window.CW_BLOGS} />
+        </section>
+
         <section id="speaking" className="cw-panel cw-panel--white cw-split cw-split--top" aria-labelledby="cw-speaking">
           <div>
             <h2 id="cw-speaking" className="cw-h2">For workplaces and organisations</h2>

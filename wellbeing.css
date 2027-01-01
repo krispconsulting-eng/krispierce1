@@ -89,6 +89,22 @@
 .cw-card .cw-wheel { font-size: 22px; }
 .cw .cw-card > .cw-meta:last-child { margin-bottom: 0; }
 
+/* Blogs */
+.cw-article > * { max-width: 640px; margin-left: auto; margin-right: auto; }
+.cw .cw-article p, .cw-article li { font-size: 18px; line-height: 1.65; }
+.cw .cw-article p { margin: 0 auto 20px; }
+.cw-article__title { font-family: var(--cw-head); font-weight: 400; font-size: 44px; line-height: 1.15; letter-spacing: 0;
+  color: var(--cw-ocean); margin: 0 auto 28px; text-wrap: balance; }
+.cw-article .cw-h2 { font-size: 26px; margin: 40px auto 12px; }
+.cw-article__img { display: block; width: 100%; height: auto; border-radius: 12px; margin: 0 auto 32px; }
+.cw-article ol { margin: 0 auto 20px; padding-left: 28px; }
+.cw-article li { margin-bottom: 12px; padding-left: 6px; }
+.cw .cw-article .cw-article__note { font-size: 15px; line-height: 1.55; margin-top: 40px; margin-bottom: 0; }
+.cw-reads { list-style: none; margin: 0 0 16px; padding: 0; }
+.cw-reads a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 0;
+  font-family: var(--cw-head); font-size: 20px; line-height: 1.3; }
+#blog .cw-reads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 48px; margin-bottom: 0; }
+
 /* The free survey */
 .cw-ground { fill: none; stroke: var(--cw-ocean); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 150 12 90 12; opacity: 0; }
 .cw-turn { text-align: center; margin-top: 8px; }
@@ -195,6 +211,9 @@
   .cw-card { padding: 24px 16px; }
   .cw-opts { grid-template-columns: minmax(0, 1fr); }
   .cw-h2 { font-size: 25px; }
+  .cw-article__title { font-size: 32px; margin-bottom: 20px; }
+  .cw-article .cw-h2 { font-size: 23px; margin-top: 32px; }
+  #blog .cw-reads { grid-template-columns: minmax(0, 1fr); }
   .cw-wheel { font-size: 24px; }
   .cw-wheel--own { font-size: 21px; overflow: visible; }
   .cw-name image { display: none; }
