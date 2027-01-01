@@ -7,9 +7,10 @@
   "rewrites": [{ "source": "/wellbeing-programme/(.+)", "destination": "/api/programme-files?file=$1" }],
   "redirects": [
     { "source": "/wellbeing", "destination": "/wellbeing-in-full", "permanent": false },
-    { "source": "/carer-wellbeing", "destination": "/wellbeing-in-full", "permanent": false },
-    { "source": "/methods", "destination": "/engagement/expertise", "permanent": true },
-    { "source": "/expertise", "destination": "/engagement/expertise", "permanent": true },
+    { "source": "/carer-wellbeing", "destination": "/wellbeing-in-full", "permanent": true },
+    { "source": "/methods", "destination": "/engagement#offerings", "permanent": true },
+    { "source": "/expertise", "destination": "/engagement#offerings", "permanent": true },
+    { "source": "/engagement/expertise", "destination": "/engagement#offerings", "permanent": true },
     { "source": "/insights", "destination": "/engagement/insights", "permanent": true },
     { "source": "/consulting", "destination": "/work-with-me", "permanent": false },
     { "source": "/advisory", "destination": "/work-with-me", "permanent": false }
