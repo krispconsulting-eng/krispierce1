@@ -11,13 +11,14 @@ import { POST as link } from '../api/programme-link.js';
 import { GET as reminders } from '../api/programme-reminders.js';
 import { GET as files } from '../api/programme-files.js';
 import { POST as surveys } from '../api/programme-surveys.js';
+import { POST as feedback } from '../api/programme-feedback.js';
 import { GET as removalOpen, POST as remove } from '../api/survey-removal.js';
 import { linkCookie, linkKeyFrom } from '../server/payments.js';
-import { isCode, removeSurveys, saveSurvey, surveysOpen } from '../server/surveys.js';
+import { isCode, readFeedback, saveFeedback, removeSurveys, saveSurvey, surveysOpen } from '../server/surveys.js';
 
 const env = { STRIPE_SECRET_KEY: 'rk_test_made_up', STRIPE_WEBHOOK_SECRET: 'whsec_made_up', STRIPE_PRICE_AUD: 'price_aud',
   STRIPE_PRICE_USD: 'price_usd', RESEND_API_KEY: 're_made_up', EMAIL_FROM: 'Test <test@example.com>', CRON_SECRET: 'made_up_cron', BLOB_STORE_ID: 'store_made_up' };
-const useEnv = (values) => { Object.keys(env).concat('CW_LIVE_PAYMENTS', 'SURVEY_DATABASE_URL', 'CW_SURVEYS').forEach((k) => delete process.env[k]); Object.assign(process.env, values); };
+const useEnv = (values) => { Object.keys(env).concat('CW_LIVE_PAYMENTS', 'SURVEY_DATABASE_URL', 'CW_SURVEYS', 'CW_FEEDBACK').forEach((k) => delete process.env[k]); Object.assign(process.env, values); };
 const site = 'https://x.test';
 const program = { program: 'wellbeing-in-full' };
 const paidAt = Date.UTC(2027, 1, 1) / 1000, now = new Date('2027-03-01T00:00:00Z');
@@ -193,4 +194,21 @@ test('only the code, survey and group choice reach the database, never the link'
   assert.deepEqual(calls, [['C', 'end', 'v', '{"A":1}', false], ['C']]);
   assert.equal(isCode('ABCDE-FGHJK-MNPQR-STUVW-XYZ23-4'), true);
   assert.equal(isCode('ABCDE'), false);
+});
+
+test('feedback has its own switch, needs a working link and at least one answer', async () => {
+  const words = { code: 'ABCDE-FGHJK-MNPQR-STUVW-XYZ23-5', version: '2027-01', helped: 'The Rest card' };
+  const send = (body) => post(feedback, '/api/programme-feedback', body);
+  useEnv({ ...env, SURVEY_DATABASE_URL: 'postgres://nowhere.invalid/x', CW_SURVEYS: 'approved' });
+  assert.deepEqual(await (await send(words)).json(), { state: 'closed' });
+  useEnv({ ...env, SURVEY_DATABASE_URL: 'postgres://nowhere.invalid/x', CW_FEEDBACK: 'approved' });
+  assert.equal((await send(words)).status, 401);
+  for (const bad of [{ ...words, code: 'short' }, { ...words, version: 'x' }, { ...words, helped: ' ' }, { ...words, more: 'a'.repeat(2001) }, { ...words, more: 5 }, { ...words, more: 'a\0' }, 'not json'])
+    assert.equal((await send(bad)).status, 400);
+});
+test('only the words, feedback code and quote choice reach the database', async () => {
+  const calls = [], run = async (sql, values) => { calls.push(values); return true; };
+  const code = 'ABCDE-FGHJK-MNPQR-STUVW-XYZ23-5';
+  await saveFeedback(readFeedback({ code, version: '2027-01', helped: ' A ', change: '', quote: 'yes', email: 'x@example.com', surveyCode: 'B' }), run);
+  assert.deepEqual(calls, [[code, '2027-01', 'A', null, null, false]]);
 });

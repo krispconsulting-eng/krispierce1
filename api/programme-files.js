@@ -6,7 +6,7 @@
    programme/ in that store: index.html, its scripts and downloads/*.pdf. */
 import { get } from '@vercel/blob';
 import { checkLink, linkKeyFrom, logError, paymentsOpen, stripeClient } from '../server/payments.js';
-import { surveysOpen } from '../server/surveys.js';
+import { feedbackOpen, surveysOpen } from '../server/surveys.js';
 
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', pdf: 'application/pdf' };
 const PRIVATE = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
@@ -27,9 +27,11 @@ export async function GET(request) {
     if ((await checkLink(linkKeyFrom(request), stripeClient(env))).state !== 'open') return back(401);
     const file = await get(`programme/${name}`, { access: 'private' });
     if (file?.statusCode !== 200) return new Response('Not found', { status: 404, headers: PRIVATE });
-    /* The survey page sends answers only if it is given this address. */
-    const body = name === 'index.html' && surveysOpen(env)
-      ? (await new Response(file.stream).text()).replace('<head>', '<head><script>window.WIF_SURVEY_URL="/api/programme-surveys"</script>')
+    /* The page sends a survey or feedback only if it is given the address for it. */
+    const addresses = (surveysOpen(env) ? 'window.WIF_SURVEY_URL="/api/programme-surveys";' : '')
+      + (feedbackOpen(env) ? 'window.WIF_FEEDBACK_URL="/api/programme-feedback";' : '');
+    const body = name === 'index.html' && addresses
+      ? (await new Response(file.stream).text()).replace('<head>', `<head><script>${addresses}</script>`)
       : file.stream;
     return new Response(body, { headers: { ...PRIVATE, 'Content-Type': TYPES[name.split('.').pop()] } });
   } catch (error) {

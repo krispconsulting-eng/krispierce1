@@ -1,7 +1,7 @@
-/* /api/survey-removal: someone deletes their own survey answers with the code
-   in their file. No payment or link is needed, so it works after access ends.
+/* /api/survey-removal: someone deletes their own survey answers or feedback
+   with the matching code in their file. No payment or link is needed, so it works after access ends.
      GET           is there anywhere to delete from yet?
-     POST {code}   delete; returns how many surveys went */
+     POST {code}   delete; returns how many surveys or feedback went */
 import { reply } from '../server/payments.js';
 import { isCode, logSurveyError, removeSurveys, surveyDatabase } from '../server/surveys.js';
 
