@@ -8,6 +8,11 @@
    Everything is scoped under .cw / .cw-site so the rest of krispierce.com.au
    keeps its own brand. No gradients, shadows, borders on cards, or blobs. */
 
+/* Arial shaped to Hanken Grotesk's measurements, so nothing moves when the
+   real font arrives on a slow connection. */
+@font-face { font-family: 'Hanken fallback'; src: local('Arial'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 101.1%; ascent-override: 98.9%; descent-override: 29.7%; line-gap-override: 0%; }
+
 .cw-site {
   --cw-ocean: #14384A;
   --cw-rose: #A3485F;
@@ -15,7 +20,7 @@
   --cw-paper: #F8F7F2;
   --cw-white: #FFFFFF;
   --cw-head: 'Newsreader', Georgia, serif;
-  --cw-text: 'Hanken Grotesk', system-ui, sans-serif;
+  --cw-text: 'Hanken Grotesk', 'Hanken fallback', system-ui, sans-serif;
   background: var(--cw-paper);
 }
 /* The site-wide grain overlay is transparency; the brief allows none. */
@@ -134,8 +139,19 @@
   padding: 12px 26px; border-radius: 10px; border: 0; background: var(--cw-rose); color: var(--cw-white);
   font-family: var(--cw-text); font-size: 16px; font-weight: 600; line-height: 1.2; text-decoration: none;
   cursor: pointer; }
-.cw-btn:hover { background: var(--cw-ocean); }
-.cw-btn:active, .cw-line:active { transform: translateY(1px); }
+/* A press is felt straight away. Hover waits for a real pointer, so a tapped
+   button on a phone doesn't stay changed. Nothing else on the page moves. */
+.cw-btn, .cw-line, .cw-drop__btn { touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.cw-btn:active, .cw-line:active { transform: scale(0.97); }
+.cw-drop__btn:active { transform: scale(0.99); }
+@media (hover: hover) and (pointer: fine) {
+  .cw-btn:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .cw-line:hover { background: var(--cw-sea); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cw-btn:active, .cw-line:active, .cw-drop__btn:active { transform: none; }
+}
 .cw-btn:disabled { cursor: progress; }
 .cw a:focus-visible, .cw button:focus-visible, .cw input:focus-visible, .cw [tabindex="-1"]:focus-visible {
   outline: 2px solid var(--cw-ocean); outline-offset: 2px; }
@@ -161,7 +177,6 @@
 .cw-line { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px;
   border: 1px solid var(--cw-ocean); border-radius: 10px; background: var(--cw-white); color: var(--cw-ocean);
   font-family: var(--cw-text); font-size: 16px; font-weight: 600; line-height: 1.2; cursor: pointer; }
-.cw-line:hover { background: var(--cw-sea); }
 .cw-area { display: flex; align-items: center; gap: 16px; margin: 8px 0 24px; }
 .cw-area .cw-h3 { margin: 0; }
 .cw-ask { border: 0; margin: 0 0 24px; padding: 0; min-width: 0; }
@@ -235,7 +250,8 @@
   background: var(--cw-white); color: var(--cw-ocean); font-family: var(--cw-text); font-size: 16px; line-height: 1.4;
   text-align: left; cursor: pointer; scroll-margin: 152px 0 120px; }
 .cw-drop__btn--error { border-width: 2px; }
-.cw-drop__btn svg { flex: none; }
+.cw-drop__btn svg { flex: none; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) { .cw-drop__btn svg { transition: none; } }
 .cw-drop__btn[aria-expanded="true"] svg { transform: rotate(180deg); }
 .cw-drop__list { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; right: 0; padding: 8px 12px;
   border: 1px solid var(--cw-ocean); border-radius: 10px; background: var(--cw-white);
