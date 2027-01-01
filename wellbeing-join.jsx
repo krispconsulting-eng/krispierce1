@@ -228,6 +228,52 @@ function CwFindLink({ wrong }) {
       </div>
       <CwContact />
     </form>
+    <div className="site cw-site">
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <main id="main-content" className="cw">
+        <section className="cw-panel cw-panel--white cw-intro">
+          <div className="cw-title">
+            <a href="/wellbeing"><img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms." /></a>
+          </div>
+          <div aria-live="polite">
+            {view === 'loading' && <p className="cw-body">One moment.</p>}
+            {view === 'closed' && say('The programme isn’t open yet',
+              <a className="cw-btn" href="/wellbeing#register-interest">Register your interest</a>)}
+            {view === 'confirmed' && say('You’re in',
+              'Your payment went through and your place in the eight-week programme is confirmed.')}
+            {view === 'pending' && say('Your bank is still confirming',
+              'This usually takes a minute or two. You don’t need to pay again. You can close this page and your place will still be saved once the payment goes through.')}
+            {view === 'unknown' && say('We can’t check your payment right now',
+              'Please don’t pay again. If the money has left your account, email us and we’ll sort it out.')}
+          </div>
+          {view === 'open' && (
+            <form onSubmit={pay} noValidate>
+              <h1 className="cw-h2">Join the eight-week programme</h1>
+              <p className="cw-lead">All eight parts of your life, one small piece at a time.</p>
+              <p className="cw-body">You start with the full survey and your own Wheel, then take one short lesson a
+                week. At the end you do the survey again and see the two Wheels side by side.</p>
+              <fieldset className="cw-choices">
+                <legend>Where do you live?</legend>
+                {[['aud', 'Australia'], ['usd', 'Another country']].map(([value, label]) => (
+                  <label key={value} className="cw-choice">
+                    <input type="radio" name="currency" value={value} checked={currency === value}
+                      onChange={() => { setCurrency(value); setMessage(''); }} />
+                    {label}: {cwMoney(value, prices[value])}
+                  </label>
+                ))}
+              </fieldset>
+              <p className="cw-body">One payment, with nothing to cancel later. If you have a code, enter it on the next page.</p>
+              <button type="submit" className="cw-btn" disabled={sending}>{sending ? 'Opening the payment page' : 'Continue to payment'}</button>
+              <p className="cw-meta">You’ll pay on Stripe’s secure page. We never see your card details, and Stripe
+                never sees your survey answers.</p>
+              {contact}
+            </form>
+          )}
+          <div role="status" aria-live="polite">{message && view === 'open' && <div className="cw-result"><p>{message}</p></div>}</div>
+        </section>
+      </main>
+      <CwFooter />
+    </div>
   );
 }
 

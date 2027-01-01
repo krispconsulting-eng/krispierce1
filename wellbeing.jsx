@@ -303,7 +303,7 @@ function RegistrationForm() {
       </div>
       {error('consent')}
 
-      <p><a className="cw-tap" href="/privacy#caregiver-wellbeing">How your details are stored and used</a></p>
+      <p><a className="cw-tap" href="/wellbeing-privacy#caregiver-wellbeing">How your details are stored and used</a></p>
 
       <button type="submit" className="cw-btn" disabled={sending}>
         {sending ? CW_MSG.sending : 'Register your interest'}
@@ -321,6 +321,26 @@ function RegistrationForm() {
   );
 }
 
+/* Eight rooms of one home, in programme order. Each holds one Dusty rose thing,
+   which is the carer's own. Drawn by design-upgrade/source/scenes.js. */
+const CW_ROOMS = ['body-energy', 'feelings-emotions', 'money-practical', 'people-connection',
+  'purpose-everyday', 'home-surroundings', 'learning-interests', 'meaning-matters'];
+function EightRooms() {
+  return (
+    <ul className="cw-rooms">
+      {CW_ROOMS.map((key) => {
+        const [name, icon, , shade] = CW_DOMAINS.find((d) => d[1] === key);
+        return (
+          <li key={key}>
+            <img src={`/assets/caregiver/home/room-${key}.svg`} width="720" height="492" alt="" loading="lazy" />
+            <p style={{ color: shade }}><img src={`/assets/caregiver/icon-${icon}.svg`} width="28" height="28" alt="" />{name}</p>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function WellbeingPage() {
   React.useEffect(() => {
     const onClick = (e) => {
@@ -332,14 +352,14 @@ function WellbeingPage() {
       const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
       history.replaceState(null, '', '#register-interest');
-      /* Focus the heading, not a field, so the purpose is read first and a
+      /* Focus the opening line, not a field, so the purpose is read first and a
          phone keyboard doesn't cover it. */
-      const heading = document.getElementById('cw-register');
+      const heading = document.getElementById('cw-register-lead');
       if (heading) setTimeout(() => heading.focus({ preventScroll: true }), reduce ? 0 : 450);
     };
     document.addEventListener('click', onClick);
 
-    /* A shared link such as /wellbeing-in-full#register-interest: the browser
+    /* A shared link such as /wellbeing#register-interest: the browser
        looks for the section before React has drawn it, so go there once it
        exists, and stay lined up while fonts and images settle. Stops as soon as
        the person scrolls, taps or types. */
@@ -374,15 +394,27 @@ function WellbeingPage() {
   return (
     <div className="site cw-site">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Nav active="wellbeing" variant="light" quiet />
       <main id="main-content" className="cw">
 
-        <section className="cw-panel cw-panel--white cw-split cw-intro" aria-labelledby="cw-title">
-          <div>
+        <section className="cw-hero" aria-labelledby="cw-title">
+          <div className="cw-hero__words">
             <h1 id="cw-title" className="cw-title">
-              <img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms." />
+              <img src="/assets/caregiver/wellbeing-in-full-logo-rose.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms." />
             </h1>
             <p className="cw-lead"><strong>An eight-week, self-paced wellbeing programme for carers and caregivers.</strong></p>
+            <div className="cw-actions">
+              <a className="cw-btn" href="#register-interest">Register your interest</a>
+              {CW_TRIAL_OPEN && <a className="cw-tap" href="#wheel">Start your free trial</a>}
+              <a className="cw-tap" href="#support">Need support now?</a>
+            </div>
+          </div>
+          <div className="cw-hero__wall">
+            <div className="cw-sheet">
+              <CarerWheel label="The Wheel: eight equal parts of life, each in its own colour." />
+            </div>
+            <img className="cw-hero__things" src="/assets/caregiver/home/on-the-bench.svg" width="570" height="410" alt="" />
+          </div>
+          <div className="cw-hero__more">
             <p className="cw-body">Caring can take up a great deal of time and attention. Alongside the needs of the
               person you care for, you have your own health, relationships, interests and priorities.</p>
             <p className="cw-body"><strong>Wellbeing in Full</strong> gives you space to consider eight areas of your
@@ -392,17 +424,11 @@ function WellbeingPage() {
               wellbeing. There is no score to achieve and no expectation that you change everything.</p>
             <p className="cw-body">Created by Kris Pierce, a carer with a background in health and wellbeing, the
               programme is being designed to work around the realities of caring.</p>
-            <div className="cw-actions">
-              <a className="cw-btn" href="#register-interest">Register your interest</a>
-              {CW_TRIAL_OPEN && <a className="cw-tap" href="#wheel">Start your free trial</a>}
-              <a className="cw-tap" href="#support">Need support now?</a>
-            </div>
           </div>
-          <CarerWheel label="The Wheel: eight equal parts of life, each in its own colour." />
         </section>
 
-        <section id="how-it-works" className="cw-panel cw-panel--sea cw-split" aria-labelledby="cw-how">
-          <div>
+        <section id="how-it-works" className="cw-panel cw-panel--sea cw-kitchen" aria-labelledby="cw-how">
+          <div className="cw-kitchen__words">
             <h2 id="cw-how" className="cw-h2">What the Wheel shows you</h2>
             <p className="cw-body">Each wedge is one part of your life. The further it reaches, the more that part is
               working for you at the moment.</p>
@@ -412,7 +438,8 @@ function WellbeingPage() {
               to the parts that get missed. Some of what holds a wedge back is out of your hands, and the Wheel isn't a
               judgement of how you're doing.</p>
           </div>
-          <div className="cw-card">
+          <img className="cw-kitchen__things" src="/assets/caregiver/home/unopened-post.svg" width="570" height="230" alt="" loading="lazy" />
+          <div className="cw-sheet cw-sheet--standing">
             <CarerWheel values={CW_EXAMPLE} label="An example Wheel with uneven wedges." />
             <p className="cw-meta">An example. Body &amp; energy reaches close to the edge, while Money &amp; practical needs and
               Feelings &amp; emotions sit close to the centre.</p>
@@ -426,9 +453,9 @@ function WellbeingPage() {
           </section>
         )}
 
-        <section id="register-interest" className="cw-panel cw-panel--sea cw-split cw-split--top" aria-labelledby="cw-register">
-          <div>
-            <h2 id="cw-register" className="cw-h2" tabIndex={-1}>The eight-week programme</h2>
+        <section id="programme" className="cw-programme" aria-labelledby="cw-register">
+          <h2 id="cw-register" className="cw-h2 cw-h2--big">The eight-week programme</h2>
+          <div className="cw-columns">
             <p className="cw-body">Wellbeing in Full recognises that wellbeing includes more than physical health. It
               brings together eight areas of life and invites carers to choose what, if anything, they would like to
               focus on.</p>
@@ -438,8 +465,15 @@ function WellbeingPage() {
             <p className="cw-body">It's for anyone providing unpaid care, whether you care for a child, young person,
               adult or ageing parent. It will include a fuller survey and your own Wheel. If a week falls apart, you
               pick up where you left off.</p>
-            <p className="cw-body">It isn't open yet. Register your interest and be the first to hear when it is. We'll
+          </div>
+          <EightRooms />
+        </section>
+
+        <section id="register-interest" className="cw-panel cw-panel--sea cw-split cw-split--top cw-register" aria-labelledby="cw-register-lead">
+          <div className="cw-register__words">
+            <p id="cw-register-lead" className="cw-body" tabIndex={-1}>It isn't open yet. Register your interest and be the first to hear when it is. We'll
               email you about Wellbeing in Full and nothing else.</p>
+            <img className="cw-register__door" src="/assets/caregiver/home/front-door.svg" width="680" height="472" alt="" loading="lazy" />
           </div>
           <div className="cw-card"><RegistrationForm /></div>
         </section>
@@ -478,9 +512,21 @@ function WellbeingPage() {
           </section>
         </div>
       </main>
-      <Footer />
+      <CwFooter />
     </div>
   );
 }
 
-Object.assign(window, { WellbeingPage });
+/* Carers stay with the programme: its pages have no menu and no link to the
+   rest of the consulting site (Kris, 2 January 2027). */
+function CwFooter() {
+  return (
+    <footer className="v3-foot">
+      <div className="v3-foot__inner">
+        <div className="v3-foot__info">Kris Pierce Consulting · Sunshine Coast, Queensland · © {new Date().getFullYear()} · <a href="/wellbeing-privacy">Privacy</a></div>
+      </div>
+    </footer>
+  );
+}
+
+Object.assign(window, { WellbeingPage, CwFooter });

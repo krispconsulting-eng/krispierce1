@@ -36,6 +36,7 @@ function setupPageReveal() {
 }
 
 const PAGES = { about: AboutPage, expertise: ExpertisePage, contact: ContactPage, portfolio: PortfolioPage, work: WorkWithMePage, privacy: PrivacyPage, wellbeing: WellbeingPage, 'wellbeing-join': JoinPage, 'wellbeing-programme': ProgrammePage, 'wellbeing-survey-removal': SurveyRemovalPage, service: ServicePage, program: ProgramPage };
+const PAGES = { about: AboutPage, expertise: ExpertisePage, contact: ContactPage, portfolio: PortfolioPage, work: WorkWithMePage, privacy: PrivacyPage, 'wellbeing-privacy': ProgrammePrivacyPage, wellbeing: WellbeingPage, 'wellbeing-join': JoinPage, service: ServicePage, program: ProgramPage };
 
 function PageApp() {
   usePageEffect(() => { setupPageReveal(); }, []);
