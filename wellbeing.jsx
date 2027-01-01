@@ -52,7 +52,7 @@ const CW_COUNTRIES = (() => {
   return codes.map((c) => names.of(c)).sort((a, b) => a.localeCompare(b, 'en-AU'));
 })();
 
-const CW_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const CW_EMAIL_RE = /^(?!\.)(?!.*\.\.)[^\s@]+(?<!\.)@(?:[^\s@.,]+\.)+[^\s@.,]{2,}$/;
 const CW_LIVE = /(^|\.)krispierce\.com\.au$/i.test(window.location.hostname);
 const CW_TIMEOUT_MS = 20000;
 
@@ -435,6 +435,11 @@ function WellbeingPage() {
               email you about Wellbeing in Full and nothing else.</p>
           </div>
           <div className="cw-card"><RegistrationForm /></div>
+        </section>
+
+        <section id="blog" className="cw-panel cw-panel--white" aria-labelledby="cw-blog">
+          <h2 id="cw-blog" className="cw-h2">From the blog</h2>
+          <CwBlogLinks />
         </section>
 
         <section id="speaking" className="cw-panel cw-panel--white cw-split cw-split--top" aria-labelledby="cw-speaking">
