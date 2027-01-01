@@ -18,7 +18,7 @@ function PrivacyPage({ programme }) {
     <div className="site">
       <a className="skip-link" href="#main-content">Skip to content</a>
       {programme
-        ? <header className="cw-back"><a href="/wellbeing-in-full"><img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms. Back to the programme" /></a></header>
+        ? <header className="cw-back"><a href="/wellbeing"><img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms. Back to the programme" /></a></header>
         : <Nav active="privacy" variant="light" />}
       <main id="main-content">
         <section className="v3-page-header">

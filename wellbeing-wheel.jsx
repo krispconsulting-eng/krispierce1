@@ -391,7 +391,7 @@ function PrintQuestions() {
         </table>
         <footer>
           <p>Carer Gateway 1800 422 737. Lifeline 13 11 14, any time. In an emergency, call 000.</p>
-          <p>To see your Wheel, answer the same statements at krispierce.com.au/wellbeing-in-full. Wellbeing in Full, Kris Pierce Consulting, info@krispierce.com.au</p>
+          <p>To see your Wheel, answer the same statements at krispierce.com.au/wellbeing. Wellbeing in Full, Kris Pierce Consulting, info@krispierce.com.au</p>
         </footer>
       </div>
     </div>
