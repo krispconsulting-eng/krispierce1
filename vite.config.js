@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import blogRelease from './scripts/blog-release.mjs';
 import searchReady from './scripts/search-ready.mjs';
 
 /* Multi-page static build. Each HTML file is an entry; its single module
@@ -8,7 +9,7 @@ import searchReady from './scripts/search-ready.mjs';
    Bundled output goes to dist/_assets so it never collides with the
    string-referenced images served from public/assets. */
 export default defineConfig({
-  plugins: [react(), searchReady()],
+  plugins: [react(), blogRelease(), searchReady()],
   build: {
     assetsDir: '_assets',
     rollupOptions: {

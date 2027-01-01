@@ -169,6 +169,43 @@
 .cw-card .cw-wheel { font-size: 22px; }
 .cw .cw-card > .cw-meta:last-child { margin-bottom: 0; }
 
+/* Blogs */
+.cw-article > * { max-width: 640px; margin-left: auto; margin-right: auto; }
+.cw .cw-article p, .cw-article li { font-size: 18px; line-height: 1.65; }
+.cw .cw-article p { margin: 0 auto 20px; }
+.cw-article__title { font-family: var(--cw-head); font-weight: 400; font-size: 44px; line-height: 1.15; letter-spacing: 0;
+  color: var(--cw-ocean); margin: 0 auto 28px; text-wrap: balance; }
+.cw-article .cw-h2 { font-size: 26px; margin: 40px auto 12px; }
+.cw-article__img { display: block; width: 100%; height: auto; border-radius: 10px; margin: 0 auto 32px; }
+.cw-article ol { margin: 0 auto 20px; padding-left: 28px; }
+.cw-article li { margin-bottom: 12px; padding-left: 6px; }
+.cw .cw-article .cw-article__note { font-size: 15px; line-height: 1.55; margin-top: 40px; margin-bottom: 0; }
+.cw-reads { list-style: none; margin: 0 0 16px; padding: 0; }
+.cw-reads a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 0;
+  font-family: var(--cw-head); font-size: 20px; line-height: 1.3; }
+/* The blog page. The whole card opens the blog: the title link covers it. */
+.cw-blog-top { max-width: 1168px; margin: 0 auto; padding: 32px 24px 0; }
+.cw-blog-top a { display: inline-block; }
+.cw-blog-top img { display: block; width: 260px; height: auto; }
+.cw-blog-top + .cw { padding-top: 40px; }
+.cw-blogs__head { padding: 0 0 8px; }
+.cw-blogs__head .cw-article__title { margin: 0; }
+.cw-blogs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.cw-blog { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 18px;
+  background: var(--cw-white); }
+.cw-blog__img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.cw-blog__img--sea { object-fit: contain; background: var(--cw-sea); }
+.cw-blog__img--ocean { object-fit: contain; background: var(--cw-ocean); }
+.cw-blog__text { padding: 28px 32px 32px; }
+.cw .cw-blog__text p { margin: 0; font-size: 18px; }
+.cw-blog__title { font-family: var(--cw-head); font-weight: 500; font-size: 28px; line-height: 1.2; letter-spacing: 0;
+  margin: 0 0 12px; text-wrap: balance; }
+.cw .cw-blog__title a { text-decoration-thickness: 1px; }
+.cw-blog__title a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+.cw .cw-blog:hover .cw-blog__title a { color: var(--cw-ocean); }
+.cw .cw-blog__title a:focus-visible { outline: none; }
+.cw-blog__title a:focus-visible::after { outline: 3px solid var(--cw-ocean); outline-offset: -3px; }
+
 /* The free survey */
 .cw-ground { fill: none; stroke: var(--cw-ocean); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 150 12 90 12; opacity: 0; }
 .cw-turn { text-align: center; margin-top: 8px; }
@@ -279,6 +316,13 @@
   .cw-card { padding: 24px 16px; }
   .cw-opts { grid-template-columns: minmax(0, 1fr); }
   .cw-h2 { font-size: 25px; }
+  .cw-article__title { font-size: 32px; margin-bottom: 20px; }
+  .cw-article .cw-h2 { font-size: 23px; margin-top: 32px; }
+  .cw-blog-top { padding: 24px 16px 0; }
+  .cw-blog-top + .cw { padding-top: 24px; }
+  .cw-blogs { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .cw-blog__text { padding: 20px 20px 24px; }
+  .cw-blog__title { font-size: 24px; }
   .cw-wheel { font-size: 24px; }
   .cw-wheel--own { font-size: 21px; overflow: visible; }
   .cw-name image { display: none; }

@@ -37,6 +37,8 @@ function setupPageReveal() {
 
 const PAGES = { about: AboutPage, expertise: ExpertisePage, contact: ContactPage, portfolio: PortfolioPage, work: WorkWithMePage, privacy: PrivacyPage, 'wellbeing-privacy': ProgrammePrivacyPage, wellbeing: WellbeingPage, 'wellbeing-join': JoinPage, service: ServicePage, program: ProgramPage };
 
+Object.assign(PAGES, { 'wellbeing-blogs': WellbeingBlogsPage, 'wellbeing-blog': WellbeingBlogPage });
+
 function PageApp() {
   usePageEffect(() => { setupPageReveal(); }, []);
   const key = document.body.dataset.page;
