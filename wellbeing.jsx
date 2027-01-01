@@ -306,8 +306,9 @@ function WellbeingPage() {
               person you care for, you have your own health, relationships, interests and priorities.</p>
             <p className="cw-body"><strong>Wellbeing in Full</strong> gives you space to consider eight areas of your
               life, from your energy and emotions to your connections, practical needs and what matters to you.</p>
-            <p className="cw-body">You can consider <strong>one small thing</strong> that feels possible in your
-              circumstances. There is no score to achieve and no expectation that you change everything.</p>
+            <p className="cw-body">You can consider <strong>one thing</strong> that feels possible in your
+              circumstances, and we build on that across the weeks. At the end you have a toolkit for your own
+              wellbeing. There is no score to achieve and no expectation that you change everything.</p>
             <p className="cw-body">Created by Kris Pierce, a carer with a background in health and wellbeing, the
               programme is being designed to work around the realities of caring.</p>
             <div className="cw-actions">
@@ -348,8 +349,8 @@ function WellbeingPage() {
             <p className="cw-body">Wellbeing in Full recognises that wellbeing includes more than physical health. It
               brings together eight areas of life and invites carers to choose what, if anything, they would like to
               focus on.</p>
-            <p className="cw-body">One Small Thing is a gentle invitation to consider an action that fits your own
-              circumstances. There is no requirement to change everything or work through the programme in a
+            <p className="cw-body">There is one lesson a week, each with a wellness activity, and these build up over
+              the programme. There is no requirement to change everything or work through the programme in a
               particular way.</p>
             <p className="cw-body">It's for anyone providing unpaid care, whether you care for a child, young person,
               adult or ageing parent. It will include a fuller survey and your own Wheel. If a week falls apart, you
