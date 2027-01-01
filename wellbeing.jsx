@@ -440,7 +440,7 @@ function WellbeingPage() {
         {window.CW_BLOGS.length > 0 && (
           <section id="blog" className="cw-panel cw-panel--white" aria-labelledby="cw-blog">
             <h2 id="cw-blog" className="cw-h2">From the blog</h2>
-            <CwBlogLinks blogs={window.CW_BLOGS} />
+            <p><a className="cw-btn" href="/wellbeing-in-full/blog">Read the blog</a></p>
           </section>
         )}
 
