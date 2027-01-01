@@ -359,7 +359,7 @@ function WellbeingPage() {
     };
     document.addEventListener('click', onClick);
 
-    /* A shared link such as /wellbeing-in-full#register-interest: the browser
+    /* A shared link such as /wellbeing#register-interest: the browser
        looks for the section before React has drawn it, so go there once it
        exists, and stay lined up while fonts and images settle. Stops as soon as
        the person scrolls, taps or types. */
