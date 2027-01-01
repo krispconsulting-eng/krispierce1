@@ -507,4 +507,9 @@ function FreeSurvey() {
   );
 }
 
-Object.assign(window, { CW_DOMAINS, CW_EXAMPLE, CarerWheel, FreeSurvey });
+/* The free trial is held back until Kris gives the go-ahead (1 January 2027).
+   Change this to true to show its link and section on the programme page, and its
+   note on the privacy page, again. */
+const CW_TRIAL_OPEN = false;
+
+Object.assign(window, { CW_DOMAINS, CW_EXAMPLE, CW_TRIAL_OPEN, CarerWheel, FreeSurvey });
