@@ -108,7 +108,7 @@ function JoinPage() {
           )}
           <p className="cw-body">This is one payment, with nothing to cancel later. If you have a code, enter it on the next page.</p>
           <p className="cw-body">If you change your mind within {offer.terms.refundDays} days of paying, email us for a full
-            refund. Your rights under consumer law still apply after that.</p>
+            refund. After that, we refund where the law says we must, or if we agree to.</p>
           <button type="submit" className="cw-btn" disabled={sending}>{sending ? 'Opening the payment page' : 'Continue to payment'}</button>
           <p className="cw-meta">You’ll pay on Stripe’s secure page. We never see your card details, and Stripe
             never sees your survey answers.</p>
@@ -168,7 +168,8 @@ function ProgrammePage() {
           <CwSay title="Your place is confirmed">
             <p className="cw-body">This page is your private link. It works until {new Intl.DateTimeFormat('en-AU', { dateStyle: 'long', timeZone: 'Australia/Brisbane' }).format(new Date(link.until))}.
               We’ve emailed it to you too.</p>
-            <p className="cw-body">Anyone with the link can open your programme, so please don’t share it.</p>
+            <p className="cw-body">Anyone with the link can open your programme, so please don’t share it.
+              We’ll email a reminder before it closes.</p>
             <p><button type="button" className="cw-btn" onClick={copy}>Copy my link</button></p>
             {copied && <div className="cw-result"><p>{copied}</p></div>}
             {/* The eight weeks go here once Kris approves them. */}

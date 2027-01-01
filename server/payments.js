@@ -17,18 +17,20 @@
      STRIPE_PRICE_USD           Stripe price ID for everywhere else
      RESEND_API_KEY             sending only, for the email with the private link
      EMAIL_FROM                 the sender, such as Name <info@example.com>
+     CRON_SECRET                a long random value Vercel sends with the daily reminder run
      CW_LIVE_PAYMENTS           "approved" only once Kris approves real payments
      STRIPE_AUTOMATIC_TAX       "on" only once GST and tax registrations are set up
    The price is changed in Stripe, by pointing STRIPE_PRICE_* at a new price. */
 import Stripe from 'stripe';
 
-/* DRAFT, not approved by Kris. Change them here and the pages, the email and
-   the access check all follow. Refunds themselves are made in Stripe. */
-export const TERMS = { adultsOnly: true, refundDays: 14, accessMonths: 12 };
+/* DRAFT, easy to change: the pages, the emails and the access check all follow.
+   accessMonths is Kris's "lets say 3 months", counted from the day of payment
+   until Kris says otherwise. Refunds themselves are made in Stripe. */
+export const TERMS = { adultsOnly: true, refundDays: 14, accessMonths: 3, remindDays: 14 };
 
 const PROGRAM = 'wellbeing-in-full';
 const REQUIRED = ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'STRIPE_PRICE_AUD', 'STRIPE_PRICE_USD',
-  'RESEND_API_KEY', 'EMAIL_FROM'];
+  'RESEND_API_KEY', 'EMAIL_FROM', 'CRON_SECRET'];
 
 export const isLiveKey = (key = '') => /^[sr]k_live_/.test(key);
 export const isLinkKey = (key) => typeof key === 'string' && /^cs_[A-Za-z0-9_]{1,250}$/.test(key);
@@ -69,7 +71,7 @@ export function accessEnds(session) {
   const start = new Date(session.created * 1000);
   const end = new Date(start);
   end.setUTCMonth(end.getUTCMonth() + TERMS.accessMonths);
-  /* 29 February plus a year: end on the last day of February. */
+  /* 30 November plus three months: end on the last day of February. */
   if (end.getUTCDate() !== start.getUTCDate()) end.setUTCDate(0);
   return end;
 }
@@ -107,9 +109,11 @@ export async function checkLink(key, stripe, now) {
 /* The ID sits after the #, so browsers don't send it to any server. */
 export const privateLink = (session, origin) => `${origin}/wellbeing-programme#${session.id}`;
 
-/* DRAFT wording, not approved by Kris. */
+const endDate = (session) => new Intl.DateTimeFormat('en-AU', { dateStyle: 'long', timeZone: 'Australia/Brisbane' }).format(accessEnds(session));
+
+/* DRAFT wording for both emails, not approved by Kris. */
 export function linkEmail(session, origin) {
-  const until = new Intl.DateTimeFormat('en-AU', { dateStyle: 'long', timeZone: 'Australia/Brisbane' }).format(accessEnds(session));
+  const until = endDate(session);
   return {
     subject: 'Your private link to Wellbeing in Full',
     text: [
@@ -121,6 +125,34 @@ export function linkEmail(session, origin) {
       'Kris Pierce\nKris Pierce Consulting',
     ].join('\n\n'),
   };
+}
+
+export const reminderEmail = (session, origin) => ({
+  subject: `Your Wellbeing in Full link closes on ${endDate(session)}`,
+  text: [
+    `Your private link to Wellbeing in Full closes on ${endDate(session)}.`,
+    `Before then, save your file and download anything you want to keep:\n${privateLink(session, origin)}`,
+    'Anything you’ve already saved stays yours. There’s nothing to pay and nothing to cancel.',
+    'Questions? Email info@krispierce.com.au.',
+    'Kris Pierce\nKris Pierce Consulting',
+  ].join('\n\n'),
+});
+
+/* Runs once a day. Nothing records who has been reminded: each payment falls
+   due on one date only, and a repeat on that date sends nothing twice. */
+export async function sendReminders(origin, stripe, sendEmail, now = new Date()) {
+  const day = (date) => date.toISOString().slice(0, 10);
+  const due = (s) => { const d = accessEnds(s); d.setUTCDate(d.getUTCDate() - TERMS.remindDays); return day(d); };
+  const oldest = new Date(now);
+  oldest.setUTCMonth(oldest.getUTCMonth() - TERMS.accessMonths - 1);
+  const result = { sent: 0, failed: 0 };
+  for await (const s of stripe.checkout.sessions.list({ status: 'complete', created: { gte: Math.floor(oldest / 1000) },
+    limit: 100, expand: [`data.${WITH_REFUNDS}`] })) {
+    if (due(s) !== day(now) || accessState(s, now) !== 'open') continue;
+    try { await sendEmail({ to: s.customer_details.email, once: `ending-${s.id}`, ...reminderEmail(s, origin) }); result.sent++; }
+    catch { result.failed++; }
+  }
+  return result;
 }
 
 /* The same key twice within a day sends one email, so a repeated message from

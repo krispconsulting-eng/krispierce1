@@ -4,13 +4,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Stripe from 'stripe';
-import { TERMS, accessEnds, accessState, checkLink, checkoutOptions, handleEvent, paymentsOpen, resendLink } from '../server/payments.js';
+import { TERMS, accessEnds, accessState, checkLink, checkoutOptions, handleEvent, paymentsOpen, resendLink, sendReminders } from '../server/payments.js';
 import { GET, POST as checkout } from '../api/checkout.js';
 import { POST as webhook } from '../api/stripe-webhook.js';
 import { POST as link } from '../api/programme-link.js';
+import { GET as reminders } from '../api/programme-reminders.js';
 
 const env = { STRIPE_SECRET_KEY: 'rk_test_made_up', STRIPE_WEBHOOK_SECRET: 'whsec_made_up', STRIPE_PRICE_AUD: 'price_aud',
-  STRIPE_PRICE_USD: 'price_usd', RESEND_API_KEY: 're_made_up', EMAIL_FROM: 'Test <test@example.com>' };
+  STRIPE_PRICE_USD: 'price_usd', RESEND_API_KEY: 're_made_up', EMAIL_FROM: 'Test <test@example.com>', CRON_SECRET: 'made_up_cron' };
 const useEnv = (values) => { Object.keys(env).concat('CW_LIVE_PAYMENTS').forEach((k) => delete process.env[k]); Object.assign(process.env, values); };
 const site = 'https://x.test';
 const program = { program: 'wellbeing-in-full' };
@@ -32,7 +33,10 @@ const fakeStripe = (sessions) => ({ checkout: { sessions: {
     if (!found) throw Object.assign(new Error('No such checkout.session'), { code: 'resource_missing' });
     return found;
   },
-  async list({ customer_details: { email } }) { return { data: sessions.filter((s) => s.customer_details.email === email) }; },
+  list({ customer_details: who, created }) {
+    const data = sessions.filter((s) => (!who || s.customer_details.email === who.email) && (!created || s.created >= created.gte));
+    return Object.assign(Promise.resolve({ data }), { async* [Symbol.asyncIterator]() { yield* data; } });
+  },
 } } });
 
 test('everything is closed until every setting exists', async () => {
@@ -67,7 +71,7 @@ test('a card payment emails the private link, and nothing else personal', async 
   assert.equal(m.to, 'carer@example.com');
   assert.equal(m.once, 'welcome-cs_test_1');
   assert.match(m.text, /https:\/\/x\.test\/wellbeing-programme#cs_test_1\n/);
-  assert.match(m.text, /1 February 2028/);
+  assert.match(m.text, /1 May 2027/);
   assert.doesNotMatch(m.subject + m.text, /—|!/);
 });
 test('PayTo waits until the bank confirms, and a failed payment sends nothing', async () => {
@@ -92,13 +96,25 @@ test('a link opens when paid or fully sponsored, and closes on a full refund or 
   assert.equal(await check({ status: 'open', payment_status: 'unpaid', payment_intent: null }), 'pending');
   assert.equal(await check({ payment_intent: { latest_charge: { refunded: true } } }), 'refunded');
   assert.equal(await check({ payment_intent: { latest_charge: { refunded: false, amount_refunded: 5000 } } }), 'open');
-  assert.equal(await check({}, new Date('2028-01-31T23:59:59Z')), 'open');
-  assert.equal(await check({}, new Date('2028-02-01T00:00:00Z')), 'ended');
+  assert.equal(await check({}, new Date('2027-04-30T23:59:59Z')), 'open');
+  assert.equal(await check({}, new Date('2027-05-01T00:00:00Z')), 'ended');
   await assert.rejects(check({ payment_intent: 'pi_1' }), 'never opens without knowing about refunds');
 });
-test('12 months from 29 February ends on 28 February', () => {
-  assert.equal(TERMS.accessMonths, 12);
-  assert.equal(accessEnds({ created: Date.UTC(2028, 1, 29) / 1000 }).toISOString().slice(0, 10), '2029-02-28');
+test('three months from 30 November ends on the last day of February', () => {
+  assert.equal(TERMS.accessMonths, 3);
+  assert.equal(accessEnds({ created: Date.UTC(2027, 10, 30) / 1000 }).toISOString().slice(0, 10), '2028-02-29');
+});
+test('one reminder goes out 14 days before the link closes, and not after a refund or to other buyers', async () => {
+  const email = outbox(), stripe = fakeStripe([session(), session({ id: 'cs_test_2', payment_intent: { latest_charge: { refunded: true } } }),
+    session({ id: 'cs_test_3', metadata: {} }), session({ id: 'cs_test_4', created: paidAt + 86400 })]);
+  await sendReminders(site, stripe, email, new Date('2027-04-16T22:00:00Z'));
+  assert.equal(email.sent.length, 0);
+  assert.deepEqual(await sendReminders(site, stripe, email, new Date('2027-04-17T22:00:00Z')), { sent: 1, failed: 0 });
+  assert.equal(email.sent[0].once, 'ending-cs_test_1');
+  assert.match(email.sent[0].subject, /1 May 2027/);
+  assert.doesNotMatch(email.sent[0].subject + email.sent[0].text, /—|!/);
+  useEnv(env);
+  assert.equal((await reminders(new Request(`${site}/api/programme-reminders`))).status, 401);
 });
 test('made-up links are refused without opening anything', async () => {
   for (const key of ['', 'pi_1', 'cs_1/../x', 'cs_' + 'a'.repeat(300), 42, null, 'cs_test_other'])
