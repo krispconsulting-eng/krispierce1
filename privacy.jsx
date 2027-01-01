@@ -5,7 +5,9 @@
    Voice: AU/British spelling, first person, no em dashes.
    Reuses the .page-block chrome from the About page; no new visual language. */
 
-function PrivacyPage() {
+/* programme: the copy Wellbeing in Full links to. Same words, but it leads back
+   to the programme and nowhere else on the site. */
+function PrivacyPage({ programme }) {
   /* The page renders after load, so the browser can't find a linked section
      by itself. Used by the Wellbeing in Full form's privacy link. */
   React.useEffect(() => {
@@ -15,7 +17,9 @@ function PrivacyPage() {
   return (
     <div className="site">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Nav active="privacy" variant="light" />
+      {programme
+        ? <header className="cw-back"><a href="/wellbeing-in-full"><img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms. Back to the programme" /></a></header>
+        : <Nav active="privacy" variant="light" />}
       <main id="main-content">
         <section className="v3-page-header">
           <div className="v3-page-header__inner">
@@ -149,9 +153,11 @@ function PrivacyPage() {
           </div>
         </section>
       </main>
-      <Footer />
+      {programme ? <CwFooter /> : <Footer />}
     </div>
   );
 }
 
-Object.assign(window, { PrivacyPage });
+const ProgrammePrivacyPage = () => <PrivacyPage programme />;
+
+Object.assign(window, { PrivacyPage, ProgrammePrivacyPage });
