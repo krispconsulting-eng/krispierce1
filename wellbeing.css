@@ -103,7 +103,25 @@
 .cw-reads { list-style: none; margin: 0 0 16px; padding: 0; }
 .cw-reads a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 0;
   font-family: var(--cw-head); font-size: 20px; line-height: 1.3; }
-#blog .cw-reads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 48px; margin-bottom: 0; }
+/* The blog page. The whole card opens the blog: the title link covers it. */
+.cw-blogs__head { padding: 16px 0 8px; }
+.cw .cw-blogs__head p { margin: 0 0 8px; }
+.cw-blogs__head .cw-article__title { margin: 0; }
+.cw-blogs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.cw-blog { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 18px;
+  background: var(--cw-white); }
+.cw-blog__img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.cw-blog__img--sea { object-fit: contain; background: var(--cw-sea); }
+.cw-blog__img--ocean { object-fit: contain; background: var(--cw-ocean); }
+.cw-blog__text { padding: 28px 32px 32px; }
+.cw .cw-blog__text p { margin: 0; font-size: 18px; }
+.cw-blog__title { font-family: var(--cw-head); font-weight: 500; font-size: 28px; line-height: 1.2; letter-spacing: 0;
+  margin: 0 0 12px; text-wrap: balance; }
+.cw .cw-blog__title a { text-decoration-thickness: 1px; }
+.cw-blog__title a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+.cw .cw-blog:hover .cw-blog__title a { color: var(--cw-ocean); }
+.cw .cw-blog__title a:focus-visible { outline: none; }
+.cw-blog__title a:focus-visible::after { outline: 3px solid var(--cw-ocean); outline-offset: -3px; }
 
 /* The free survey */
 .cw-ground { fill: none; stroke: var(--cw-ocean); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 150 12 90 12; opacity: 0; }
@@ -213,7 +231,9 @@
   .cw-h2 { font-size: 25px; }
   .cw-article__title { font-size: 32px; margin-bottom: 20px; }
   .cw-article .cw-h2 { font-size: 23px; margin-top: 32px; }
-  #blog .cw-reads { grid-template-columns: minmax(0, 1fr); }
+  .cw-blogs { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .cw-blog__text { padding: 20px 20px 24px; }
+  .cw-blog__title { font-size: 24px; }
   .cw-wheel { font-size: 24px; }
   .cw-wheel--own { font-size: 21px; overflow: visible; }
   .cw-name image { display: none; }

@@ -1,9 +1,46 @@
-/* Wellbeing in Full: one public blog page. The text is in wellbeing-blogs.js. */
+/* Wellbeing in Full: the blog page (every blog as a card) and one public blog.
+   The text is in wellbeing-blogs.js. */
 function CwBlogLinks({ blogs }) {
   return (
     <ul className="cw-reads">
       {blogs.map((b) => <li key={b.slug}><a href={`/wellbeing-in-full/${b.slug}`}>{b.title}</a></li>)}
     </ul>
+  );
+}
+
+/* The opening sentence of a blog, taken from its text so the two always match. */
+function cwFirstSentence(blog) {
+  const opening = blog.body[0];
+  const match = opening.match(/^.*?[.?!](?=\s|$)/);
+  return match ? match[0] : opening;
+}
+
+function WellbeingBlogsPage() {
+  return (
+    <div className="site cw-site">
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <Nav active="wellbeing" variant="light" quiet />
+      <main id="main-content" className="cw">
+        <header className="cw-blogs__head">
+          <p><a className="cw-tap" href="/wellbeing-in-full">Wellbeing in Full</a></p>
+          <h1 className="cw-article__title">From the blog</h1>
+        </header>
+        <ul className="cw-blogs">
+          {window.CW_BLOGS.map((b, i) => (
+            <li key={b.slug} className="cw-blog">
+              <img className={'cw-blog__img' + (b.image.ground ? ' cw-blog__img--' + b.image.ground : '')}
+                src={b.image.src} width={b.image.width} height={b.image.height} alt={b.image.alt}
+                loading={i < 2 ? 'eager' : 'lazy'} />
+              <div className="cw-blog__text">
+                <h2 className="cw-blog__title"><a href={`/wellbeing-in-full/${b.slug}`}>{b.title}</a></h2>
+                <p>{cwFirstSentence(b)}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </main>
+      <Footer />
+    </div>
   );
 }
 
@@ -25,7 +62,7 @@ function WellbeingBlogPage({ slug }) {
       <Nav active="wellbeing" variant="light" quiet />
       <main id="main-content" className="cw">
         <article className="cw-panel cw-panel--white cw-article">
-          <p><a className="cw-tap" href="/wellbeing-in-full">Wellbeing in Full</a></p>
+          <p><a className="cw-tap" href="/wellbeing-in-full/blog">All blogs</a></p>
           <h1 className="cw-article__title">{blog.title}</h1>
           {blog.image && (
             <img className="cw-article__img" src={blog.image.src} width={blog.image.width}
@@ -48,7 +85,7 @@ function WellbeingBlogPage({ slug }) {
           <section className="cw-panel cw-panel--white" aria-labelledby="cw-more">
             <h2 id="cw-more" className="cw-h2">More to read</h2>
             <CwBlogLinks blogs={next} />
-            <p><a className="cw-tap" href="/wellbeing-in-full#blog">See all eight</a></p>
+            <p><a className="cw-tap" href="/wellbeing-in-full/blog">See all eight</a></p>
           </section>
         </div>
       </main>
@@ -57,4 +94,4 @@ function WellbeingBlogPage({ slug }) {
   );
 }
 
-Object.assign(window, { CwBlogLinks, WellbeingBlogPage });
+Object.assign(window, { WellbeingBlogsPage, WellbeingBlogPage });

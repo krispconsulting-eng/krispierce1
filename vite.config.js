@@ -24,6 +24,7 @@ export default defineConfig({
         privacy: 'privacy.html',
         'wellbeing-join': 'wellbeing-join.html',
         'wellbeing-in-full': 'wellbeing-in-full.html',
+        'wellbeing-blogs': 'wellbeing-in-full/blog.html',
         'wellbeing-blog-1': 'wellbeing-in-full/the-work-that-does-not-appear-on-a-list.html',
         'wellbeing-blog-2': 'wellbeing-in-full/a-pause-that-fits-the-day-you-actually-have.html',
         'wellbeing-blog-3': 'wellbeing-in-full/you-do-not-have-to-make-your-feelings-tidy.html',

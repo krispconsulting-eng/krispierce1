@@ -1,6 +1,7 @@
 /* Wellbeing in Full: the eight public blogs, in order. This is the text awaiting
    Kris's approval. In `body`, a string is a paragraph, { h } a heading and
-   { steps } a numbered list. `about` is the closing paragraph on the programme. */
+   { steps } a numbered list. `about` is the closing paragraph on the programme.
+   `image.ground` marks a graphic with words in it: the blog page shows it whole on that colour. */
 window.CW_BLOGS = [
   {
     "slug": "the-work-that-does-not-appear-on-a-list",
@@ -51,6 +52,7 @@ window.CW_BLOGS = [
     "description": "When your home is also where the caring happens, a pause can be hard to find. A short read on making room for one.",
     "image": {
       "src": "/assets/caregiver/blog-home-floor-plan.webp",
+      "ground": "ocean",
       "width": 952,
       "height": 680,
       "alt": "A floor plan of a home where each room has a second job. The kitchen is a pharmacy, the dining table is an office, the hallway is an equipment store, the bedroom is for the night shift and the laundry is open late. One spot by the window is marked “Yours”."
@@ -92,6 +94,12 @@ window.CW_BLOGS = [
     "slug": "you-do-not-have-to-make-your-feelings-tidy",
     "title": "You do not have to make your feelings tidy",
     "description": "You can love someone and still want a quieter day. A short read for carers on feelings that don’t fit in one word.",
+    "image": {
+      "src": "/assets/caregiver/blog-shoreline-rocks.webp",
+      "width": 1065,
+      "height": 717,
+      "alt": "Waves moving around sandstone rocks and smooth stones on a shoreline."
+    },
     "body": [
       "Someone asks how you are. You say “fine”, because the real answer would take too long, or because you’re not sure what it is.",
       "You might feel affection and frustration in the same minute. You might be relieved that something is over, and sad about what it took. Or you might have no clear word for it at all.",
@@ -135,6 +143,12 @@ window.CW_BLOGS = [
     "slug": "when-practical-pressures-take-up-personal-space",
     "title": "When practical pressures take up personal space",
     "description": "A letter on the table can take up a lot of room. A short read on finding the one question to ask first.",
+    "image": {
+      "src": "/assets/caregiver/blog-eucalyptus-branch.webp",
+      "width": 658,
+      "height": 501,
+      "alt": "A eucalyptus branch with long green leaves in soft light."
+    },
     "body": [
       "The letter has been on the table since Tuesday. You know roughly what it says. You also know that opening it means a phone call, a form, or a decision you’d rather not make tonight.",
       "A piece of paper can take up a lot of room.",
@@ -179,6 +193,7 @@ window.CW_BLOGS = [
     "description": "How to stay in touch with friends when you don’t have the energy to explain everything. A short read for carers.",
     "image": {
       "src": "/assets/caregiver/blog-two-messages.webp",
+      "ground": "sea",
       "width": 1080,
       "height": 620,
       "alt": "Two text messages. The first says, “Thinking of you. No need to reply.” The answer says, “That helped.”"
@@ -220,6 +235,12 @@ window.CW_BLOGS = [
     "slug": "returning-does-not-need-a-restart",
     "title": "Returning does not need a restart",
     "description": "When something you did for yourself has slipped, you don’t need a fresh start. A short read on what to keep, change or leave.",
+    "image": {
+      "src": "/assets/caregiver/blog-beach-dune-path.webp",
+      "width": 916,
+      "height": 586,
+      "alt": "A sandy path through grassy dunes, leading down to the beach."
+    },
     "body": [
       "There’s a walk you used to take, or a book you were halfway through. Maybe there was ten minutes in the morning that was yours. Then something changed, and it stopped.",
       "It’s easy to read that as giving up. Often it’s just what happened that month.",
@@ -261,6 +282,12 @@ window.CW_BLOGS = [
     "slug": "you-can-ask-a-clear-question-without-having-every-answer",
     "title": "You can ask a clear question without having every answer",
     "description": "Plain sentences for appointments and meetings, when the conversation has moved on without you. A short read for carers.",
+    "image": {
+      "src": "/assets/caregiver/blog-coastal-lookout.webp",
+      "width": 658,
+      "height": 494,
+      "alt": "A person in a straw hat, seen from behind, looking across the water to the hills."
+    },
     "body": [
       "You’ve waited weeks for the appointment. You have a list, a few dates and something you noticed on Sunday night. Ten minutes in, the conversation has moved somewhere else, and you’re nodding at a word you don’t know.",
       "You can stop it there.",
@@ -304,6 +331,12 @@ window.CW_BLOGS = [
     "slug": "what-you-keep-is-up-to-you",
     "title": "What you keep is up to you",
     "description": "You don’t have to use all the advice you’re given. A short read on keeping the part that helps.",
+    "image": {
+      "src": "/assets/caregiver/blog-eucalyptus-leaves.webp",
+      "width": 1071,
+      "height": 710,
+      "alt": "Round eucalyptus leaves close up, with sunlight showing their veins."
+    },
     "body": [
       "People give carers a lot of advice. Some of it is kind. Some of it is useful. Much of it was written for a person with a free afternoon.",
       "You don’t have to take all of it, or any of it, to have done enough.",
