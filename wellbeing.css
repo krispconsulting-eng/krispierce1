@@ -160,6 +160,18 @@
 .cw-choices legend { font-size: 16px; font-weight: 600; padding: 0; margin-bottom: 4px; }
 .cw-choice { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16px; cursor: pointer; }
 .cw-choice input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--cw-rose); }
+.cw-drop { position: relative; margin-top: 8px; }
+.cw-drop__btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  min-height: 48px; padding: 10px 14px 10px 12px; border: 1px solid var(--cw-ocean); border-radius: 10px;
+  background: var(--cw-white); color: var(--cw-ocean); font-family: var(--cw-text); font-size: 16px; line-height: 1.4;
+  text-align: left; cursor: pointer; scroll-margin: 152px 0 120px; }
+.cw-drop__btn--error { border-width: 2px; }
+.cw-drop__btn svg { flex: none; }
+.cw-drop__btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.cw-drop__list { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; right: 0; padding: 8px 12px;
+  border: 1px solid var(--cw-ocean); border-radius: 10px; background: var(--cw-white);
+  box-shadow: 0 8px 24px rgba(29,28,33,0.14); }
+.cw-drop__list[hidden] { display: none; }
 .cw-consent { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 0; }
 .cw-consent input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--cw-rose); }
 .cw-consent label { font-size: 16px; line-height: 1.5; cursor: pointer; min-height: 44px; }

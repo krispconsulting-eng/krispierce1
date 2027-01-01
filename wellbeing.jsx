@@ -79,6 +79,59 @@ function submitRegistration({ name, email, age, caringFor, country, state, attem
   return Promise.race([send, timeout]).finally(() => clearTimeout(timer));
 }
 
+/* Looks like the other dropdowns, but opens to tick boxes, because many people
+   care for more than one person. Closes on Escape, or on a click or tab away. */
+function CaringForField({ chosen, onToggle, hasError, children }) {
+  const [open, setOpen] = React.useState(false);
+  const boxRef = React.useRef(null);
+  const buttonRef = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => { if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('focusin', away);
+    return () => {
+      document.removeEventListener('pointerdown', away);
+      document.removeEventListener('focusin', away);
+    };
+  }, [open]);
+
+  const onKeyDown = (e) => {
+    if (e.key !== 'Escape' || !open) return;
+    setOpen(false);
+    buttonRef.current.focus();
+  };
+
+  return (
+    <fieldset className="cw-choices">
+      <legend id="cw-caring-label">Who do you care for?</legend>
+      <p className="cw-meta" id="cw-caring-hint">Choose all that apply. We don't need their name or any health details.</p>
+      <div className="cw-drop" ref={boxRef} onKeyDown={onKeyDown}>
+        <button type="button" ref={buttonRef} data-field="caringFor"
+          className={'cw-drop__btn' + (hasError ? ' cw-drop__btn--error' : '')}
+          aria-expanded={open ? 'true' : 'false'} aria-controls="cw-caring-list"
+          aria-labelledby="cw-caring-label cw-caring-value"
+          aria-describedby={'cw-caring-hint' + (hasError ? ' cw-caringFor-error' : '')}
+          onClick={() => setOpen((o) => !o)}>
+          <span id="cw-caring-value">{chosen.length ? chosen.join('; ') : 'Choose who you care for'}</span>
+          <svg width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" strokeWidth="2"
+            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.5 1.5 7 7l5.5-5.5" /></svg>
+        </button>
+        <div id="cw-caring-list" className="cw-drop__list" hidden={!open}>
+          {CW_CARING_FOR.map((o) => (
+            <label key={o} className="cw-choice">
+              <input type="checkbox" name="caring-for" value={o} checked={chosen.includes(o)} onChange={onToggle(o)} />
+              <span>{o}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+      {children}
+    </fieldset>
+  );
+}
+
 function RegistrationForm() {
   const [form, setForm] = React.useState({
     name: '', email: '', age: '', caringFor: [], country: '', state: '', consent: false, check: '',
@@ -195,18 +248,9 @@ function RegistrationForm() {
         {error('age')}
       </div>
 
-      <fieldset className="cw-choices" {...(errors.caringFor ? { 'aria-describedby': 'cw-caringFor-error' } : {})}>
-        <legend>Who do you care for?</legend>
-        <p className="cw-meta">Choose all that apply. We don't need their name or any health details.</p>
-        {CW_CARING_FOR.map((o, i) => (
-          <label key={o} className="cw-choice">
-            <input type="checkbox" name="caring-for" value={o} data-field={i === 0 ? 'caringFor' : undefined}
-              checked={form.caringFor.includes(o)} onChange={toggleCaring(o)} />
-            <span>{o}</span>
-          </label>
-        ))}
+      <CaringForField chosen={form.caringFor} onToggle={toggleCaring} hasError={!!errors.caringFor}>
         {error('caringFor')}
-      </fieldset>
+      </CaringForField>
 
       <div className="cw-field">
         <label htmlFor="cw-country">Country</label>
