@@ -313,7 +313,7 @@ function WellbeingPage() {
               programme is being designed to work around the realities of caring.</p>
             <div className="cw-actions">
               <a className="cw-btn" href="#register-interest">Register your interest</a>
-              <a className="cw-tap" href="#wheel">Start your free trial</a>
+              {CW_TRIAL_OPEN && <a className="cw-tap" href="#wheel">Start your free trial</a>}
               <a className="cw-tap" href="#support">Need support now?</a>
             </div>
           </div>
@@ -338,10 +338,12 @@ function WellbeingPage() {
           </div>
         </section>
 
-        <section id="wheel" className="cw-panel cw-panel--white" aria-labelledby="cw-wheel">
-          <h2 id="cw-wheel" className="cw-h2">Your free trial</h2>
-          <FreeSurvey />
-        </section>
+        {CW_TRIAL_OPEN && (
+          <section id="wheel" className="cw-panel cw-panel--white" aria-labelledby="cw-wheel">
+            <h2 id="cw-wheel" className="cw-h2">Your free trial</h2>
+            <FreeSurvey />
+          </section>
+        )}
 
         <section id="register-interest" className="cw-panel cw-panel--sea cw-split cw-split--top" aria-labelledby="cw-register">
           <div>
