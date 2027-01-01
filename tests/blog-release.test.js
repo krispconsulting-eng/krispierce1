@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import blogs from '../wellbeing-blogs.js';
 import { queenslandDate, releasedBlogs } from '../scripts/blog-release.mjs';
 
@@ -23,5 +23,17 @@ test('each page carries its own release date', () => {
   for (const b of blogs) {
     const html = readFileSync(`wellbeing-in-full/${b.slug}.html`, 'utf8');
     assert.ok(html.includes(`"datePublished": "${b.releaseDate}"`), b.slug);
+  }
+});
+
+/* Checks the built site, like search-ready.test.js. */
+test('blog pages lead only to Wellbeing in Full', () => {
+  const dir = 'dist/wellbeing-in-full';
+  const pages = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.html')) : [];
+  for (const page of pages) {
+    const body = readFileSync(`${dir}/${page}`, 'utf8').split('<body')[1];
+    for (const [, href] of body.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)) {
+      assert.match(href, /^(#|tel:|\/wellbeing-in-full(?=[/#]|$)|\/wellbeing-privacy$)/, `${page} links to ${href}`);
+    }
   }
 });
