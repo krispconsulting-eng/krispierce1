@@ -23,6 +23,7 @@ export default defineConfig({
         resources: 'resources.html',
         contact: 'contact.html',
         privacy: 'privacy.html',
+        'wellbeing-privacy': 'wellbeing-privacy.html',
         'wellbeing-join': 'wellbeing-join.html',
         'wellbeing-in-full': 'wellbeing-in-full.html',
         'consulting-policy-hta-engagement': 'consulting/policy-hta-engagement.html',

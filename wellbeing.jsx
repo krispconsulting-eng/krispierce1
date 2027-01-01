@@ -303,7 +303,7 @@ function RegistrationForm() {
       </div>
       {error('consent')}
 
-      <p><a className="cw-tap" href="/privacy#caregiver-wellbeing">How your details are stored and used</a></p>
+      <p><a className="cw-tap" href="/wellbeing-privacy#caregiver-wellbeing">How your details are stored and used</a></p>
 
       <button type="submit" className="cw-btn" disabled={sending}>
         {sending ? CW_MSG.sending : 'Register your interest'}
@@ -394,7 +394,6 @@ function WellbeingPage() {
   return (
     <div className="site cw-site">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Nav active="wellbeing" variant="light" quiet />
       <main id="main-content" className="cw">
 
         <section className="cw-hero" aria-labelledby="cw-title">
@@ -513,9 +512,21 @@ function WellbeingPage() {
           </section>
         </div>
       </main>
-      <Footer />
+      <CwFooter />
     </div>
   );
 }
 
-Object.assign(window, { WellbeingPage });
+/* Carers stay with the programme: its pages have no menu and no link to the
+   rest of the consulting site (Kris, 2 January 2027). */
+function CwFooter() {
+  return (
+    <footer className="v3-foot">
+      <div className="v3-foot__inner">
+        <div className="v3-foot__info">Kris Pierce Consulting · Sunshine Coast, Queensland · © {new Date().getFullYear()} · <a href="/wellbeing-privacy">Privacy</a></div>
+      </div>
+    </footer>
+  );
+}
+
+Object.assign(window, { WellbeingPage, CwFooter });

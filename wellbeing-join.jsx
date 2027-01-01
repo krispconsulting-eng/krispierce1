@@ -71,7 +71,6 @@ function JoinPage() {
   return (
     <div className="site cw-site">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Nav active="wellbeing" variant="light" quiet />
       <main id="main-content" className="cw">
         <section className="cw-panel cw-panel--white cw-intro">
           <div className="cw-title">
@@ -114,7 +113,7 @@ function JoinPage() {
           <div role="status" aria-live="polite">{message && view === 'open' && <div className="cw-result"><p>{message}</p></div>}</div>
         </section>
       </main>
-      <Footer />
+      <CwFooter />
     </div>
   );
 }
