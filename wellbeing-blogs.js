@@ -1,9 +1,16 @@
-/* Wellbeing in Full: the eight public blogs, in order. This is the text awaiting
-   Kris's approval. In `body`, a string is a paragraph, { h } a heading and
-   { steps } a numbered list. `about` is the closing paragraph on the programme. */
-window.CW_BLOGS = [
+/* Wellbeing in Full: the eight public blogs, in programme order. This is the text
+   awaiting Kris's approval.
+
+   releaseDate is the Queensland day a blog first appears. Until the site is built
+   on or after that day, scripts/blog-release.mjs leaves the blog out of it.
+   Changing a date means changing it in the blog's HTML file too.
+
+   In body, a string is a paragraph, { h } a heading and { steps } a numbered list.
+   about is the closing paragraph on the programme. */
+export default [
   {
     "slug": "the-work-that-does-not-appear-on-a-list",
+    "releaseDate": "2027-01-07",
     "title": "The work that does not appear on a list",
     "description": "Some of the work of caring never makes the list. A short read on naming it, without having to prove your day was full.",
     "image": {
@@ -47,6 +54,7 @@ window.CW_BLOGS = [
   },
   {
     "slug": "a-pause-that-fits-the-day-you-actually-have",
+    "releaseDate": "2027-01-22",
     "title": "A pause that fits the day you actually have",
     "description": "When your home is also where the caring happens, a pause can be hard to find. A short read on making room for one.",
     "image": {
@@ -90,6 +98,7 @@ window.CW_BLOGS = [
   },
   {
     "slug": "you-do-not-have-to-make-your-feelings-tidy",
+    "releaseDate": "2027-02-04",
     "title": "You do not have to make your feelings tidy",
     "description": "You can love someone and still want a quieter day. A short read for carers on feelings that don’t fit in one word.",
     "body": [
@@ -133,6 +142,7 @@ window.CW_BLOGS = [
   },
   {
     "slug": "when-practical-pressures-take-up-personal-space",
+    "releaseDate": "2027-02-11",
     "title": "When practical pressures take up personal space",
     "description": "A letter on the table can take up a lot of room. A short read on finding the one question to ask first.",
     "body": [
@@ -175,6 +185,7 @@ window.CW_BLOGS = [
   },
   {
     "slug": "connection-without-a-full-update",
+    "releaseDate": "2027-01-14",
     "title": "Connection without a full update",
     "description": "How to stay in touch with friends when you don’t have the energy to explain everything. A short read for carers.",
     "image": {
@@ -218,6 +229,7 @@ window.CW_BLOGS = [
   },
   {
     "slug": "returning-does-not-need-a-restart",
+    "releaseDate": "2027-02-18",
     "title": "Returning does not need a restart",
     "description": "When something you did for yourself has slipped, you don’t need a fresh start. A short read on what to keep, change or leave.",
     "body": [
@@ -259,6 +271,7 @@ window.CW_BLOGS = [
   },
   {
     "slug": "you-can-ask-a-clear-question-without-having-every-answer",
+    "releaseDate": "2027-02-25",
     "title": "You can ask a clear question without having every answer",
     "description": "Plain sentences for appointments and meetings, when the conversation has moved on without you. A short read for carers.",
     "body": [
@@ -302,6 +315,7 @@ window.CW_BLOGS = [
   },
   {
     "slug": "what-you-keep-is-up-to-you",
+    "releaseDate": "2027-03-04",
     "title": "What you keep is up to you",
     "description": "You don’t have to use all the advice you’re given. A short read on keeping the part that helps.",
     "body": [

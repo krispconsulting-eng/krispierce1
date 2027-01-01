@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# Written by scripts/blog-release.mjs on every build
+src/released-blogs.js
 .DS_Store
 *.local
 

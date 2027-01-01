@@ -1,4 +1,5 @@
-/* Wellbeing in Full: one public blog page. The text is in wellbeing-blogs.js. */
+/* Wellbeing in Full: one public blog page. The text is in wellbeing-blogs.js.
+   window.CW_BLOGS holds only the released ones, newest first. */
 function CwBlogLinks({ blogs }) {
   return (
     <ul className="cw-reads">
@@ -14,11 +15,8 @@ function CwBlogBlock({ block }) {
 }
 
 function WellbeingBlogPage({ slug }) {
-  const all = window.CW_BLOGS;
-  const at = all.findIndex((b) => b.slug === slug);
-  const blog = all[at];
-  /* The next three, going back to the first after the last. */
-  const next = [1, 2, 3].map((n) => all[(at + n) % all.length]);
+  const blog = window.CW_BLOGS.find((b) => b.slug === slug);
+  const others = window.CW_BLOGS.filter((b) => b !== blog);
   return (
     <div className="site cw-site">
       <a className="skip-link" href="#main-content">Skip to content</a>
@@ -39,17 +37,19 @@ function WellbeingBlogPage({ slug }) {
           </p>
         </article>
 
-        <div className="cw-pair">
+        <div className={others.length ? 'cw-pair' : undefined}>
           <section className="cw-panel cw-panel--sea" aria-labelledby="cw-about">
             <h2 id="cw-about" className="cw-h2">About Wellbeing in Full</h2>
             <p className="cw-body">{blog.about}</p>
             <p><a className="cw-btn" href="/wellbeing-in-full#register-interest">Register your interest</a></p>
           </section>
-          <section className="cw-panel cw-panel--white" aria-labelledby="cw-more">
-            <h2 id="cw-more" className="cw-h2">More to read</h2>
-            <CwBlogLinks blogs={next} />
-            <p><a className="cw-tap" href="/wellbeing-in-full#blog">See all eight</a></p>
-          </section>
+          {others.length > 0 && (
+            <section className="cw-panel cw-panel--white" aria-labelledby="cw-more">
+              <h2 id="cw-more" className="cw-h2">More to read</h2>
+              <CwBlogLinks blogs={others.slice(0, 3)} />
+              {others.length > 3 && <p><a className="cw-tap" href="/wellbeing-in-full#blog">See all the blogs</a></p>}
+            </section>
+          )}
         </div>
       </main>
       <Footer />

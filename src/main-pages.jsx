@@ -20,7 +20,7 @@ import '../pages.jsx';
 import '../work-with-me.jsx';
 import '../privacy.jsx';
 import '../wellbeing-wheel.jsx';
-import '../wellbeing-blogs.js';
+import './released-blogs.js';
 import '../wellbeing-blog.jsx';
 import '../wellbeing.jsx';
 import '../wellbeing-join.jsx';
