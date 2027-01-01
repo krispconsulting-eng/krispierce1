@@ -23,7 +23,7 @@ function PrivacyPage() {
             <h1 className="v3-page-header__title v3-header-reveal">Privacy <b>statement</b></h1>
             <p className="v3-page-header__lead v3-header-reveal">The short version: I collect what you type into the
               forms on this site, I use it to respond to you and to send what you asked for, and I never sell it.
-              The longer version follows. Last updated: December 2026.</p>
+              The longer version follows. Last updated: January 2027.</p>
           </div>
         </section>
 
@@ -64,6 +64,19 @@ function PrivacyPage() {
               your IP address, browser, the time, and the page you came from, to deliver messages and block spam. Its
               handling of your details is covered by
               its <a href="https://web3forms.com/privacy" target="_blank" rel="noopener">privacy policy</a>.</p>
+          </div>
+        </section>
+
+        <hr className="page-divider" />
+
+        <section className="page-block">
+          <div className="page-block__label">Visitor numbers</div>
+          <div className="page-block__body">
+            <p className="page-prose">I use <strong>Vercel Web Analytics</strong> to see how many people visit each
+              page, which website or search engine they came from, their approximate location (such as a city), and the type of device and
+              browser. It doesn't use third-party cookies, and it gives me totals, not a record of who you are. It doesn't
+              receive anything you type into a form. Vercel explains
+              it <a href="https://vercel.com/docs/analytics/privacy-policy" target="_blank" rel="noopener">here</a>.</p>
           </div>
         </section>
 

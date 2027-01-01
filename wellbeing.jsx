@@ -41,7 +41,9 @@ const CW_CARING_FOR = ['My child, of any age', 'My partner', 'My parent', 'My gr
   'Another family member', 'A friend or neighbour', 'Someone else', CW_NOT_SAID];
 const CW_AU_STATES = ['Australian Capital Territory', 'New South Wales', 'Northern Territory', 'Queensland',
   'South Australia', 'Tasmania', 'Victoria', 'Western Australia'];
-const CW_COUNTRIES = (() => {
+/* Worked out in the browser, not at build time: the two can spell a country
+   differently. */
+const cwCountries = () => {
   const codes = ('AF AL DZ AD AO AG AR AM AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI KH CM CA CV CF TD '
     + 'CL CN CO KM CG CD CK CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN '
     + 'GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI XK KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW '
@@ -50,7 +52,7 @@ const CW_COUNTRIES = (() => {
     + 'TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW').split(' ');
   const names = new Intl.DisplayNames(['en-AU'], { type: 'region' });
   return codes.map((c) => names.of(c)).sort((a, b) => a.localeCompare(b, 'en-AU'));
-})();
+};
 
 const CW_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CW_LIVE = /(^|\.)krispierce\.com\.au$/i.test(window.location.hostname);
@@ -141,6 +143,11 @@ function RegistrationForm() {
   const formRef = React.useRef(null);
   const resultRef = React.useRef(null);
   const attemptRef = React.useRef(null);
+  /* These depend on the visitor's browser, so they come after the first draw,
+     which has to match the HTML made at build time. */
+  const [countries, setCountries] = React.useState([]);
+  const [preview, setPreview] = React.useState(false);
+  React.useEffect(() => { setCountries(cwCountries()); setPreview(!CW_LIVE); }, []);
 
   const sending = status === 'sending';
   const set = (key) => (e) => {
@@ -215,14 +222,14 @@ function RegistrationForm() {
       <div className="cw-form" role="status" tabIndex={-1} ref={resultRef}>
         <p className="cw-form__done">Thank you. You're on the list.</p>
         <p className="cw-body">There's nothing you need to do now; we'll be in touch when there's news.</p>
-        {!CW_LIVE && <p className="cw-meta">Preview only: nothing was sent.</p>}
+        {preview && <p className="cw-meta">Preview only: nothing was sent.</p>}
       </div>
     );
   }
 
   return (
     <form className="cw-form" ref={formRef} noValidate onSubmit={onSubmit} aria-busy={sending ? 'true' : 'false'}>
-      {!CW_LIVE && <p className="cw-meta">Preview only: this form doesn't send anything.</p>}
+      {preview && <p className="cw-meta">Preview only: this form doesn't send anything.</p>}
 
       <div className="cw-field">
         <label htmlFor="cw-name">Your name</label>
@@ -258,7 +265,7 @@ function RegistrationForm() {
           value={form.country} onChange={setCountry} {...invalid('country')}>
           <option value="">Choose your country</option>
           <option>Australia</option>
-          {CW_COUNTRIES.map((o) => <option key={o}>{o}</option>)}
+          {countries.map((o) => <option key={o}>{o}</option>)}
         </select>
         {error('country')}
       </div>

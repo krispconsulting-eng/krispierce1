@@ -112,7 +112,7 @@ function setupInsReveal() {
   const sels = ['.ins-feature', '.ins-card', '.ins-guide', '.ins-sub__panel'];
   const staggerSels = ['.ins-card', '.ins-guide'];
   const els = [];
-  sels.forEach((s) => document.querySelectorAll(s).forEach((e) => els.push(e)));
+  sels.forEach((s) => document.querySelectorAll(s).forEach((e) => { if (belowTheFold(e)) els.push(e); }));
   if (!els.length) return;
   const EASE = 'cubic-bezier(0.22,1,0.36,1)';
   els.forEach((e) => {
@@ -217,4 +217,4 @@ function InsightsApp() {
   );
 }
 
-ReactDOM.createRoot(document.getElementById('app')).render(<InsightsApp />);
+mountPage(<InsightsApp />);

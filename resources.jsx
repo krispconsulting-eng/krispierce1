@@ -100,7 +100,7 @@ function setupResReveal() {
   const sels = ['.v3-page-header__inner', '.ins-guide', '.v3-cta'];
   const staggerSels = ['.ins-guide'];
   const els = [];
-  sels.forEach((s) => document.querySelectorAll(s).forEach((e) => els.push(e)));
+  sels.forEach((s) => document.querySelectorAll(s).forEach((e) => { if (belowTheFold(e)) els.push(e); }));
   if (!els.length) return;
   const EASE = 'cubic-bezier(0.22,1,0.36,1)';
   els.forEach((e) => {
@@ -176,4 +176,4 @@ function ResourcesApp() {
   );
 }
 
-ReactDOM.createRoot(document.getElementById('app')).render(<ResourcesApp />);
+mountPage(<ResourcesApp />);
