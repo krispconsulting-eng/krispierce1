@@ -69,6 +69,9 @@ const cwPolar = (radius, deg) => {
 };
 const cwXY = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 
+/* One wedge: one flat colour, softly rounded corners and the same white space from
+   hub to edge. The deeper shade is for the names and icons only, so the length of
+   a wedge is the only thing to read (Kris, 2 January 2027). */
 /* One wedge: one flat colour with no shading (Kris, 2 January 2027), softly
    rounded corners, and the same white space from hub to edge. */
 function cwWedge(i, reach) {
@@ -134,6 +137,12 @@ function cwDrawRoll(wheel, { at, path, roll, ground }, ms) {
 function CarerWheel({ values, label, wheelRef }) {
   return (
     <svg className={values ? 'cw-wheel' : 'cw-wheel cw-wheel--opens'} viewBox="-300 -262 600 524" role="img" aria-label={label} ref={wheelRef}>
+      {wheelRef && <path className="cw-ground" d="M-300 151H300V262H-300Z" />}
+      {values && CW_DOMAINS.map(([name], i) => <path className="cw-track" key={name} d={cwWedge(i, CW_FULL)} />)}
+      <g className="cw-turning">
+        {CW_DOMAINS.map(([name, , colour], i) => (
+          <path className="cw-wedge" key={name} style={{ '--i': i }} fill={colour} d={cwWedge(i, values ? cwReach(values[i]) : CW_FULL)} />
+        ))}
       <g className="cw-turning">
         {CW_DOMAINS.map(([name, , colour], i) => {
           const shape = cwWedge(i, values ? cwReach(values[i]) : CW_FULL);
