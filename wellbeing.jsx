@@ -187,9 +187,9 @@ function RegistrationForm() {
     if (!email) next.email = 'emailMissing';
     else if (!CW_EMAIL_RE.test(email)) next.email = 'emailInvalid';
     if (!form.age) next.age = 'ageMissing';
-    if (!form.caringFor.length) next.caringFor = 'caringForMissing';
     if (!form.country) next.country = 'countryMissing';
     if (inAustralia && !form.state) next.state = 'stateMissing';
+    if (!form.caringFor.length) next.caringFor = 'caringForMissing';
     if (!form.consent) next.consent = 'consentMissing';
     setErrors(next);
     /* Keys were added in page order, so the first is the highest on the page. */
@@ -231,6 +231,7 @@ function RegistrationForm() {
     <form className="cw-form" ref={formRef} noValidate onSubmit={onSubmit} aria-busy={sending ? 'true' : 'false'}>
       {preview && <p className="cw-meta">Preview only: this form doesn't send anything.</p>}
 
+      <div className="cw-fields">
       <div className="cw-field">
         <label htmlFor="cw-name">Your name</label>
         <input id="cw-name" data-field="name" type="text" name="name" autoComplete="name" maxLength={120} required
@@ -255,10 +256,6 @@ function RegistrationForm() {
         {error('age')}
       </div>
 
-      <CaringForField chosen={form.caringFor} onToggle={toggleCaring} hasError={!!errors.caringFor}>
-        {error('caringFor')}
-      </CaringForField>
-
       <div className="cw-field">
         <label htmlFor="cw-country">Country</label>
         <select id="cw-country" data-field="country" name="country-name" autoComplete="country-name" required
@@ -271,7 +268,7 @@ function RegistrationForm() {
       </div>
 
       {inAustralia && (
-        <div className="cw-field">
+        <div className="cw-field cw-field--wide">
           <label htmlFor="cw-state">State or territory</label>
           <select id="cw-state" data-field="state" name="state" autoComplete="address-level1" required
             value={form.state} onChange={set('state')} {...invalid('state')}>
@@ -282,12 +279,17 @@ function RegistrationForm() {
         </div>
       )}
       {form.country && !inAustralia && (
-        <div className="cw-field">
+        <div className="cw-field cw-field--wide">
           <label htmlFor="cw-state">State, province or region <span className="cw-optional">(optional)</span></label>
           <input id="cw-state" type="text" name="state" autoComplete="address-level1" maxLength={80}
             value={form.state} onChange={set('state')} />
         </div>
       )}
+
+      <CaringForField chosen={form.caringFor} onToggle={toggleCaring} hasError={!!errors.caringFor}>
+        {error('caringFor')}
+      </CaringForField>
+      </div>
 
       <p className="cw-meta">Your age, who you care for and where you live help us see who Wellbeing in Full reaches
         and make it more useful.</p>
@@ -399,7 +401,7 @@ function WellbeingPage() {
         <section className="cw-hero" aria-labelledby="cw-title">
           <div className="cw-hero__words">
             <h1 id="cw-title" className="cw-title">
-              <img src="/assets/caregiver/wellbeing-in-full-logo-rose.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms." />
+              <img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms." />
             </h1>
             <p className="cw-lead"><strong>An eight-week, self-paced wellbeing programme for carers and caregivers.</strong></p>
             <div className="cw-actions">
@@ -427,8 +429,8 @@ function WellbeingPage() {
           </div>
         </section>
 
-        <section id="how-it-works" className="cw-panel cw-panel--sea cw-kitchen" aria-labelledby="cw-how">
-          <div className="cw-kitchen__words">
+        <section id="how-it-works" className="cw-kitchen" aria-labelledby="cw-how">
+          <div className="cw-panel cw-panel--sea cw-kitchen__wall">
             <h2 id="cw-how" className="cw-h2">What the Wheel shows you</h2>
             <p className="cw-body">Each wedge is one part of your life. The further it reaches, the more that part is
               working for you at the moment.</p>
@@ -437,8 +439,8 @@ function WellbeingPage() {
             <p className="cw-body">The aim is to bring the wedges closer to the same level, by giving a little attention
               to the parts that get missed. Some of what holds a wedge back is out of your hands, and the Wheel isn't a
               judgement of how you're doing.</p>
+            <img className="cw-kitchen__things" src="/assets/caregiver/home/unopened-post.svg" width="570" height="230" alt="" loading="lazy" />
           </div>
-          <img className="cw-kitchen__things" src="/assets/caregiver/home/unopened-post.svg" width="570" height="230" alt="" loading="lazy" />
           <div className="cw-sheet cw-sheet--standing">
             <RollingWheel values={CW_EXAMPLE} label="An example Wheel with uneven wedges.">
             <p className="cw-meta">An example. Body &amp; energy reaches close to the edge, while Money &amp; practical needs and
@@ -455,7 +457,7 @@ function WellbeingPage() {
         )}
 
         <section id="programme" className="cw-programme" aria-labelledby="cw-register">
-          <h2 id="cw-register" className="cw-h2 cw-h2--big">The eight-week programme</h2>
+          <h2 id="cw-register" className="cw-h2 cw-h2--big">The <span className="cw-keep">eight-week</span> programme</h2>
           <div className="cw-columns">
             <p className="cw-body">Wellbeing in Full recognises that wellbeing includes more than physical health. It
               brings together eight areas of life and invites carers to choose what, if anything, they would like to
@@ -476,7 +478,7 @@ function WellbeingPage() {
               email you about Wellbeing in Full and nothing else.</p>
             <img className="cw-register__door" src="/assets/caregiver/home/front-door.svg" width="680" height="472" alt="" loading="lazy" />
           </div>
-          <div className="cw-card"><RegistrationForm /></div>
+          <div className="cw-register__form"><RegistrationForm /></div>
         </section>
 
         <section id="speaking" className="cw-panel cw-panel--white cw-split cw-split--top" aria-labelledby="cw-speaking">
@@ -493,21 +495,21 @@ function WellbeingPage() {
         </section>
 
         <div className="cw-pair">
-          <section id="support" className="cw-panel cw-panel--white" aria-labelledby="cw-support">
-            <h2 id="cw-support" className="cw-h2">Need support now?</h2>
+          <section id="support" aria-labelledby="cw-support">
+            <h2 id="cw-support" className="cw-h2 cw-h2--icon"><img src="/assets/caregiver/icon-phone.svg" width="40" height="40" alt="" />Need support now?</h2>
             <p className="cw-body">In Australia, call:</p>
             <ul className="cw-numbers">
-              <li><a className="cw-tap" href="tel:000">000</a> Triple Zero, in an emergency</li>
-              <li><a className="cw-tap" href="tel:131114">13 11 14</a> Lifeline</li>
-              <li><a className="cw-tap" href="tel:1800422737">1800 422 737</a> Carer Gateway, Monday to Friday,
+              <li><a className="cw-line" href="tel:000">Call 000</a> Triple Zero, in an emergency</li>
+              <li><a className="cw-line" href="tel:131114">Call 13 11 14</a> Lifeline</li>
+              <li><a className="cw-line" href="tel:1800422737">Call 1800 422 737</a> Carer Gateway, Monday to Friday,
                 8am to 5pm</li>
             </ul>
             <p className="cw-body">If you're outside Australia, contact your local emergency or support service.</p>
           </section>
-          <section id="contact" className="cw-panel cw-panel--white" aria-labelledby="cw-contact">
-            <h2 id="cw-contact" className="cw-h2">Contact</h2>
+          <section id="contact" aria-labelledby="cw-contact">
+            <h2 id="cw-contact" className="cw-h2 cw-h2--icon"><img src="/assets/caregiver/icon-envelope.svg" width="40" height="40" alt="" />Contact</h2>
             <p className="cw-body">Wellbeing in Full is operated by Kris Pierce Consulting.</p>
-            <p><a className="cw-tap" href="mailto:info@krispierce.com.au">info@krispierce.com.au</a></p>
+            <p><a className="cw-line" href="mailto:info@krispierce.com.au">Email info@krispierce.com.au</a></p>
             <p className="cw-body">This page provides general wellbeing information, not a diagnosis. If you are
               worried about your health or wellbeing, talk to your GP.</p>
           </section>

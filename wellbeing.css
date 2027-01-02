@@ -46,30 +46,34 @@
 .cw-split, .cw-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cw-split { gap: 56px; align-items: center; }
 .cw-split--top { align-items: start; }
-.cw-pair { gap: 24px; }
+.cw-pair { gap: 56px; }
 .cw-card { background: var(--cw-white); border-radius: 18px; padding: 32px; }
 
 /* The home. No outlines and no dark: a change of colour is the edge of the
    bench. One Dusty rose thing in every picture is the carer's own. */
 .cw-site { overflow-x: clip; }
+/* No white cards: the Wheel's names need white behind them, so the white is
+   the wall itself, edge to edge, and nothing sits in a box. */
+.cw-hero, .cw-hero__more, .cw-kitchen { position: relative; isolation: isolate; }
+.cw-hero::before, .cw-hero__more::before, .cw-kitchen::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; z-index: -1;
+  width: 100vw; margin-left: -50vw; background: var(--cw-white); }
 .cw-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); column-gap: 56px; }
+.cw-hero::before { top: -40px; }
 .cw-hero__words { align-self: center; padding: 24px 0 56px; }
 .cw-hero__wall { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 128px; align-items: end; padding-bottom: 168px; }
-.cw-sheet { background: var(--cw-white); border-radius: 10px; padding: 20px 8px; }
+.cw-sheet { padding: 20px 8px; }
 .cw-sheet .cw-wheel { font-size: 21px; font-weight: 600; }
 .cw-hero__things { position: absolute; right: 0; bottom: 0; width: 520px; max-width: 100%; height: auto; }
-.cw-hero__more { position: relative; grid-column: 1 / -1; columns: 2; column-gap: 56px; padding: 56px 0; margin-bottom: 40px; isolation: isolate; }
-.cw-hero__more::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; z-index: -1; width: 100vw; margin-left: -50vw;
-  background: var(--cw-white); }
+.cw-hero__more { grid-column: 1 / -1; columns: 2; column-gap: 56px; padding: 56px 0 32px; }
+.cw-hero__more::before { background: var(--cw-paper); }
 .cw-hero__more p { break-inside: avoid; }
 
-.cw-kitchen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; align-items: end;
-  position: relative; overflow: hidden; padding-bottom: 60px; }
-.cw-kitchen::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: var(--cw-white); }
-.cw-kitchen > * { margin-bottom: 0; }
-.cw-kitchen__words { align-self: start; }
-.cw-kitchen__things { display: block; grid-row: 2; width: 430px; max-width: 100%; height: auto; margin-top: 24px; }
-.cw-sheet--standing { grid-column: 2; grid-row: 1 / span 2; border-radius: 10px 10px 0 0; padding: 28px 24px 20px; }
+.cw-kitchen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; align-items: center;
+  padding: 64px 0; scroll-margin-top: 0; }
+.cw-kitchen__wall { display: flex; flex-direction: column; align-self: stretch; }
+.cw-kitchen > .cw-kitchen__wall { padding-bottom: 0; }
+.cw-kitchen__things { display: block; width: 430px; max-width: 100%; height: auto; margin-top: auto; padding-top: 32px; }
+.cw-sheet--standing { padding: 0; }
 .cw-sheet--standing .cw-meta { margin: 20px 8px 8px; }
 
 .cw-programme { padding: 56px 0 24px; scroll-margin-top: 24px; }
@@ -82,34 +86,55 @@
   font-size: 16px; font-weight: 600; line-height: 1.2; }
 .cw-rooms p img { flex: none; }
 
-.cw-register { position: relative; overflow: hidden; }
-.cw-register__words { display: flex; flex-direction: column; align-self: stretch; }
-.cw .cw-register__words > p { font-size: 20px; line-height: 1.5; }
-.cw-register__door { display: block; width: calc(100% + 48px); max-width: none; height: auto; margin: auto 0 -48px -48px; border-top-right-radius: 10px;
-  padding-top: 110px; background: #F9D3BC; }
-#speaking.cw-panel { background: none; padding: 56px 0; }
+/* Kept close: the words are on the wall above the door, and the form is in two
+   columns, so neither side has empty space. */
+.cw-register.cw-split { gap: 0; }
+.cw-register { overflow: hidden; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); padding: 0; }
+.cw-register__words { display: flex; flex-direction: column; align-self: stretch; padding: 40px 40px 0 48px; background: #F9D3BC; }
+.cw .cw-register__words > p { font-size: 20px; line-height: 1.5; margin-bottom: 24px; }
+.cw-register__door { display: block; width: calc(100% + 88px); max-width: none; height: auto; margin: auto -40px 0 -48px; }
+.cw-register__form { padding: 40px 48px; }
+.cw-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; margin-bottom: 12px; }
+.cw-fields > .cw-field, .cw-fields > .cw-choices { margin: 0; }
+.cw-fields > .cw-choices, .cw-field--wide { grid-column: 1 / -1; }
+.cw-register__form .cw-form > .cw-meta { margin: 0 0 12px; }
+.cw-register__form .cw-consent label { min-height: 0; }
+.cw-register__form .cw-consent + p { margin: 4px 0 8px; }
+/* The form sits on the sea mist itself; only the fields are white. */
+#speaking.cw-panel { background: none; padding: 56px 0 24px; }
+.cw-pair { padding-bottom: 24px; }
+.cw-pair > section { scroll-margin-top: 24px; min-width: 0; }
 
+@media (max-width: 1080px) {
+  .cw-register { grid-template-columns: minmax(0, 1fr); }
+  .cw-register__words { background: none; padding: 40px 48px 0; }
+  .cw .cw-register__words > p { margin: 0; }
+  .cw-register__form { padding-top: 24px; }
+  .cw-register__door { display: none; }
+}
 @media (max-width: 900px) {
   .cw-hero, .cw-kitchen { grid-template-columns: minmax(0, 1fr); }
   .cw-hero__words { padding: 8px 0 32px; }
   .cw-hero__wall { grid-template-columns: minmax(0, 1fr); padding-bottom: 380px; }
-  .cw-kitchen__things { grid-row: auto; }
-  .cw-sheet--standing { grid-column: 1; grid-row: auto; }
+  .cw-kitchen { row-gap: 32px; }
   .cw-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cw-register__door { display: none; }
 }
 @media (max-width: 720px) {
-  .cw .cw-h2--big { font-size: 28px; }
+  .cw .cw-h2--big { font-size: 34px; }
   .cw-hero__more, .cw-columns { columns: 1; }
-  .cw-hero__more { padding: 40px 0 16px; }
+  .cw-hero::before { top: -24px; }
+  .cw-hero__more { padding: 40px 0 8px; }
   .cw-hero__wall { padding-bottom: 74%; }
   .cw-sheet { padding: 12px 0; }
   .cw-sheet .cw-wheel { font-size: 23px; }
-  .cw-kitchen { padding-bottom: 44px; }
-  .cw-kitchen::after { height: 44px; }
-  .cw-sheet--standing { padding: 16px 0 24px; }
+  .cw-kitchen { padding: 32px 0 40px; }
+  .cw-sheet--standing { padding: 0; }
   .cw-sheet--standing > p { padding: 0 12px; }
   .cw-sheet--standing > .cw-line { margin-left: 12px; }
+  .cw-fields { grid-template-columns: minmax(0, 1fr); }
+  .cw-register.cw-panel { padding: 0; }
+  .cw-register__words { padding: 28px 20px 0; }
+  .cw-register__form { padding: 20px 20px 28px; }
   .cw-programme, #speaking.cw-panel { padding: 32px 0 16px; }
   .cw-rooms { gap: 20px 14px; }
   .cw .cw-rooms p { font-size: 15px; gap: 8px; }
@@ -121,8 +146,13 @@
 .cw-title img { display: block; width: 520px; max-width: 100%; height: auto; }
 .cw-wheel { display: block; width: 100%; height: auto; font: 500 17px/1 var(--cw-text); }
 
-.cw-h2 { font-family: var(--cw-head); font-weight: 400; font-size: 30px; line-height: 1.25;
-  margin: 0 0 16px; color: var(--cw-ocean); letter-spacing: 0; text-wrap: balance; }
+.cw-h2 { font-family: var(--cw-head); font-weight: 400; font-size: 36px; line-height: 1.15;
+  margin: 0 0 20px; color: var(--cw-rose); letter-spacing: 0; text-wrap: balance; }
+/* Headings are Dusty rose, like the ring in the logo, so they stand apart from
+   the Deep ocean text (Kris, 2 January 2027). */
+.cw-h2--icon { display: flex; align-items: center; gap: 14px; }
+.cw-h2--icon img { flex: none; }
+.cw-keep { white-space: nowrap; }
 .cw-lead { font-size: 20px; line-height: 1.5; }
 .cw-body { max-width: 64ch; }
 .cw .cw-meta { font-size: 15px; margin: 16px 0; }
@@ -131,7 +161,7 @@
 .cw a:not(.cw-btn) { color: var(--cw-rose); text-decoration: underline; text-underline-offset: 3px; }
 .cw a:not(.cw-btn):hover { color: var(--cw-ocean); }
 /* Dusty rose is just under 4.5:1 on sea mist, so links there use Deep ocean. */
-.cw .cw-panel--sea > a, .cw .cw-result a:not(.cw-btn) { color: var(--cw-ocean); }
+.cw .cw-register__form a:not(.cw-btn), .cw .cw-panel--sea > a, .cw .cw-result a:not(.cw-btn) { color: var(--cw-ocean); }
 .cw-tap { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Buttons and focus */
@@ -162,25 +192,24 @@
   grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; }
 .cw-domains li { display: flex; flex-direction: column; gap: 10px; font-weight: 500; }
 .cw-numbers { list-style: none; padding: 0; margin: 0 0 16px; }
-.cw-numbers li { display: grid; grid-template-columns: 124px 1fr; align-items: center; min-height: 48px; }
-.cw-numbers a { font-weight: 600; }
+.cw-numbers li { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 16px; align-items: center; margin-bottom: 12px; }
+.cw a.cw-line:not(.cw-btn) { color: var(--cw-ocean); text-decoration: none; }
+.cw-numbers .cw-line { padding-left: 12px; padding-right: 12px; }
 
-.cw-h3 { font-family: var(--cw-head); font-weight: 500; font-size: 22px; line-height: 1.3; margin: 0 0 12px;
-  color: var(--cw-ocean); letter-spacing: 0; }
+.cw-h3 { font-family: var(--cw-head); font-weight: 500; font-size: 26px; line-height: 1.25; margin: 0 0 12px;
+  color: var(--cw-rose); letter-spacing: 0; }
 .cw-place { display: block; font-size: 15px; font-weight: 400; }
 .cw-card .cw-wheel { font-size: 22px; }
 .cw .cw-card > .cw-meta:last-child { margin-bottom: 0; }
 
 /* The free survey */
-/* The Wheel's ground while it rolls, and the full length of each wedge. */
-.cw-ground, .cw-track { fill: var(--cw-paper); }
-.cw-ground { opacity: 0; }
 /* The full Wheel opens once, from its centre, a wedge at a time. */
 @media (prefers-reduced-motion: no-preference) {
   .cw-wheel--opens .cw-wedge { animation: cw-open 600ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--i) * 45ms) backwards; }
   .cw-wheel--opens .cw-name { animation: cw-name 300ms cubic-bezier(0.23, 1, 0.32, 1) calc(260ms + var(--i) * 45ms) backwards; }
 }
-@keyframes cw-open { from { opacity: 0; transform: rotate(-40deg) scale(0.6); } }
+/* Solid all the way: see-through wedges would darken where they cross. */
+@keyframes cw-open { from { transform: scale(0); } }
 @keyframes cw-name { from { opacity: 0; } }
 .cw-turn { text-align: center; margin-top: 8px; }
 .cw .cw-turn p { max-width: 44ch; margin: 0 auto 12px; font-size: 16px; }
@@ -286,10 +315,11 @@
   .cw { padding: 24px 16px 40px; gap: 16px; }
   .cw-site .v3-foot__inner { padding-left: 16px; padding-right: 16px; }
   .cw-panel { padding: 28px 20px; }
-  .cw-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .cw-pair { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .cw-card { padding: 24px 16px; }
   .cw-opts { grid-template-columns: minmax(0, 1fr); }
-  .cw-h2 { font-size: 25px; }
+  .cw-h2 { font-size: 28px; }
+  .cw-numbers li { grid-template-columns: 164px minmax(0, 1fr); gap: 14px; }
   .cw-wheel { font-size: 24px; }
   .cw-next { padding: 20px 16px; }
   .cw-peek { grid-template-columns: minmax(0, 1fr); gap: 16px; }
