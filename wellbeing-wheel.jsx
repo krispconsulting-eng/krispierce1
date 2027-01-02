@@ -117,11 +117,9 @@ function cwDrawRoll(wheel, { at, path, roll, ground }, ms) {
   const part = t > t0 ? (left - t0) / (t - t0) : 0;
   const turn = -(deg0 + (deg - deg0) * part), x = -(far0 + (far - far0) * part);
   const low = Math.floor(turn), h = at(low) + (at(low + 1) - at(low)) * (turn - low);
-  /* At rest it lifts to the middle, and the full length of each wedge shows behind it. */
+  /* At rest it lifts to the middle. */
   const lift = cwEase(cwBetween(ms, roll + 60, roll + CW_ROLL.rest));
   wheel.querySelector('.cw-turning').setAttribute('transform', `translate(${x.toFixed(2)} ${((ground - h) * (1 - lift)).toFixed(2)}) rotate(${turn.toFixed(2)})`);
-  wheel.querySelector('.cw-ground').style.opacity = 1 - lift;
-  wheel.querySelectorAll('.cw-track').forEach((el) => { el.style.opacity = lift; });
   wheel.querySelectorAll('.cw-name').forEach((el, i) => {
     const from = roll + CW_ROLL.rest * 0.6 + i * CW_ROLL.step;
     el.style.opacity = cwEase(cwBetween(ms, from, from + CW_ROLL.names));
@@ -130,12 +128,12 @@ function cwDrawRoll(wheel, { at, path, roll, ground }, ms) {
 
 /* The Wheel. Without values every wedge is full length, and it opens once as the
    page loads; with values (1 to 3 for each area) the wedges reach out by
-   different amounts. Each name has its icon. */
+   different amounts. Each name has its icon. Eight flat shapes and nothing else:
+   no fold, no ground, no pale shapes behind, and one-colour icons
+   (Kris, 2 January 2027). */
 function CarerWheel({ values, label, wheelRef }) {
   return (
     <svg className={values ? 'cw-wheel' : 'cw-wheel cw-wheel--opens'} viewBox="-300 -262 600 524" role="img" aria-label={label} ref={wheelRef}>
-      {wheelRef && <path className="cw-ground" d="M-300 151H300V262H-300Z" />}
-      {values && CW_DOMAINS.map(([name], i) => <path className="cw-track" key={name} d={cwWedge(i, CW_FULL)} />)}
       <g className="cw-turning">
         {CW_DOMAINS.map(([name, , colour], i) => {
           const shape = cwWedge(i, values ? cwReach(values[i]) : CW_FULL);
@@ -148,7 +146,7 @@ function CarerWheel({ values, label, wheelRef }) {
         const first = y < -80 ? y - 22 : y > 80 ? y + 20 : y < 0 ? y + 8 : y + 2;
         return (
           <g className="cw-name" key={name} style={{ '--i': i }}>
-            <image href={`/assets/caregiver/icon-${icon}.svg`} x={right ? x - 3 : x - 45} y={y < 0 ? first - 71 : first + 34} width="48" height="48" />
+            <image href={`/assets/caregiver/wheel-${icon}.svg`} x={right ? x - 3 : x - 45} y={y < 0 ? first - 71 : first + 34} width="48" height="48" />
             <text x={x} y={first} textAnchor={right ? 'start' : 'end'} fill={shade}>
               {name.slice(0, split)}<tspan x={x} dy="1.15em">{name.slice(split + 1)}</tspan>
             </text>
@@ -178,7 +176,7 @@ function useRoll(values) {
       cancelAnimationFrame(frame);
       wheel.classList.remove('is-rolling');
       wheel.querySelector('.cw-turning').removeAttribute('transform');
-      wheel.querySelectorAll('.cw-ground, .cw-track, .cw-name').forEach((el) => el.style.removeProperty('opacity'));
+      wheel.querySelectorAll('.cw-name').forEach((el) => el.style.removeProperty('opacity'));
       stopRef.current = () => {};
       setRolling(false);
     };

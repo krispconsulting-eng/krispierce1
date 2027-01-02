@@ -203,15 +203,13 @@
 .cw .cw-card > .cw-meta:last-child { margin-bottom: 0; }
 
 /* The free survey */
-/* The Wheel's ground while it rolls, and the full length of each wedge. */
-.cw-ground, .cw-track { fill: var(--cw-paper); }
-.cw-ground { opacity: 0; }
 /* The full Wheel opens once, from its centre, a wedge at a time. */
 @media (prefers-reduced-motion: no-preference) {
   .cw-wheel--opens .cw-wedge { animation: cw-open 600ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--i) * 45ms) backwards; }
   .cw-wheel--opens .cw-name { animation: cw-name 300ms cubic-bezier(0.23, 1, 0.32, 1) calc(260ms + var(--i) * 45ms) backwards; }
 }
-@keyframes cw-open { from { opacity: 0; transform: rotate(-40deg) scale(0.6); } }
+/* Solid all the way: see-through wedges would darken where they cross. */
+@keyframes cw-open { from { transform: scale(0); } }
 @keyframes cw-name { from { opacity: 0; } }
 .cw-turn { text-align: center; margin-top: 8px; }
 .cw .cw-turn p { max-width: 44ch; margin: 0 auto 12px; font-size: 16px; }
