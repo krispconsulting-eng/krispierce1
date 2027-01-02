@@ -46,30 +46,34 @@
 .cw-split, .cw-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cw-split { gap: 56px; align-items: center; }
 .cw-split--top { align-items: start; }
-.cw-pair { gap: 24px; }
+.cw-pair { gap: 56px; }
 .cw-card { background: var(--cw-white); border-radius: 18px; padding: 32px; }
 
 /* The home. No outlines and no dark: a change of colour is the edge of the
    bench. One Dusty rose thing in every picture is the carer's own. */
 .cw-site { overflow-x: clip; }
+/* No white cards: the Wheel's names need white behind them, so the white is
+   the wall itself, edge to edge, and nothing sits in a box. */
+.cw-hero, .cw-hero__more, .cw-kitchen { position: relative; isolation: isolate; }
+.cw-hero::before, .cw-hero__more::before, .cw-kitchen::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; z-index: -1;
+  width: 100vw; margin-left: -50vw; background: var(--cw-white); }
 .cw-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); column-gap: 56px; }
+.cw-hero::before { top: -40px; }
 .cw-hero__words { align-self: center; padding: 24px 0 56px; }
 .cw-hero__wall { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 128px; align-items: end; padding-bottom: 168px; }
-.cw-sheet { background: var(--cw-white); border-radius: 10px; padding: 20px 8px; }
+.cw-sheet { padding: 20px 8px; }
 .cw-sheet .cw-wheel { font-size: 21px; font-weight: 600; }
 .cw-hero__things { position: absolute; right: 0; bottom: 0; width: 520px; max-width: 100%; height: auto; }
-.cw-hero__more { position: relative; grid-column: 1 / -1; columns: 2; column-gap: 56px; padding: 56px 0; margin-bottom: 40px; isolation: isolate; }
-.cw-hero__more::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; z-index: -1; width: 100vw; margin-left: -50vw;
-  background: var(--cw-white); }
+.cw-hero__more { grid-column: 1 / -1; columns: 2; column-gap: 56px; padding: 56px 0 32px; }
+.cw-hero__more::before { background: var(--cw-paper); }
 .cw-hero__more p { break-inside: avoid; }
 
-.cw-kitchen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; align-items: end;
-  position: relative; overflow: hidden; padding-bottom: 60px; }
-.cw-kitchen::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: var(--cw-white); }
-.cw-kitchen > * { margin-bottom: 0; }
-.cw-kitchen__words { align-self: start; }
-.cw-kitchen__things { display: block; grid-row: 2; width: 430px; max-width: 100%; height: auto; margin-top: 24px; }
-.cw-sheet--standing { grid-column: 2; grid-row: 1 / span 2; border-radius: 10px 10px 0 0; padding: 28px 24px 20px; }
+.cw-kitchen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; align-items: center;
+  padding: 64px 0; scroll-margin-top: 0; }
+.cw-kitchen__wall { display: flex; flex-direction: column; align-self: stretch; }
+.cw-kitchen > .cw-kitchen__wall { padding-bottom: 0; }
+.cw-kitchen__things { display: block; width: 430px; max-width: 100%; height: auto; margin-top: auto; padding-top: 32px; }
+.cw-sheet--standing { padding: 0; }
 .cw-sheet--standing .cw-meta { margin: 20px 8px 8px; }
 
 .cw-programme { padding: 56px 0 24px; scroll-margin-top: 24px; }
@@ -87,27 +91,30 @@
 .cw .cw-register__words > p { font-size: 20px; line-height: 1.5; }
 .cw-register__door { display: block; width: calc(100% + 48px); max-width: none; height: auto; margin: auto 0 -48px -48px; border-top-right-radius: 10px;
   padding-top: 110px; background: #F9D3BC; }
-#speaking.cw-panel { background: none; padding: 56px 0; }
+/* The form sits on the sea mist itself; only the fields are white. */
+.cw-register__form .cw-field:first-child { margin-top: 0; }
+#speaking.cw-panel { background: none; padding: 56px 0 24px; }
+.cw-pair { padding-bottom: 24px; }
+.cw-pair > section { scroll-margin-top: 24px; min-width: 0; }
 
 @media (max-width: 900px) {
   .cw-hero, .cw-kitchen { grid-template-columns: minmax(0, 1fr); }
   .cw-hero__words { padding: 8px 0 32px; }
   .cw-hero__wall { grid-template-columns: minmax(0, 1fr); padding-bottom: 380px; }
-  .cw-kitchen__things { grid-row: auto; }
-  .cw-sheet--standing { grid-column: 1; grid-row: auto; }
+  .cw-kitchen { row-gap: 32px; }
   .cw-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cw-register__door { display: none; }
 }
 @media (max-width: 720px) {
   .cw .cw-h2--big { font-size: 28px; }
   .cw-hero__more, .cw-columns { columns: 1; }
-  .cw-hero__more { padding: 40px 0 16px; }
+  .cw-hero::before { top: -24px; }
+  .cw-hero__more { padding: 40px 0 8px; }
   .cw-hero__wall { padding-bottom: 74%; }
   .cw-sheet { padding: 12px 0; }
   .cw-sheet .cw-wheel { font-size: 23px; }
-  .cw-kitchen { padding-bottom: 44px; }
-  .cw-kitchen::after { height: 44px; }
-  .cw-sheet--standing { padding: 16px 0 24px; }
+  .cw-kitchen { padding: 32px 0 40px; }
+  .cw-sheet--standing { padding: 0; }
   .cw-sheet--standing > p { padding: 0 12px; }
   .cw-sheet--standing > .cw-line { margin-left: 12px; }
   .cw-programme, #speaking.cw-panel { padding: 32px 0 16px; }
@@ -131,7 +138,7 @@
 .cw a:not(.cw-btn) { color: var(--cw-rose); text-decoration: underline; text-underline-offset: 3px; }
 .cw a:not(.cw-btn):hover { color: var(--cw-ocean); }
 /* Dusty rose is just under 4.5:1 on sea mist, so links there use Deep ocean. */
-.cw .cw-panel--sea > a, .cw .cw-result a:not(.cw-btn) { color: var(--cw-ocean); }
+.cw .cw-register__form a:not(.cw-btn), .cw .cw-panel--sea > a, .cw .cw-result a:not(.cw-btn) { color: var(--cw-ocean); }
 .cw-tap { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Buttons and focus */
@@ -286,7 +293,7 @@
   .cw { padding: 24px 16px 40px; gap: 16px; }
   .cw-site .v3-foot__inner { padding-left: 16px; padding-right: 16px; }
   .cw-panel { padding: 28px 20px; }
-  .cw-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .cw-pair { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .cw-card { padding: 24px 16px; }
   .cw-opts { grid-template-columns: minmax(0, 1fr); }
   .cw-h2 { font-size: 25px; }
