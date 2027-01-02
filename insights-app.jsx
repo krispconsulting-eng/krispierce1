@@ -97,7 +97,7 @@ function ResourceGate({ item, onClose }) {
                 <p className="contact__error" role="alert">Sorry, that didn't send. Please try again, or email
                   <a href="mailto:info@krispierce.com.au"> info@krispierce.com.au</a>.</p>
               )}
-              <Button arrow disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Get the ' + item.kind.toLowerCase()}</Button>
+              <Button type="submit" arrow disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Get the ' + item.kind.toLowerCase()}</Button>
             </form>
           </React.Fragment>
         )}

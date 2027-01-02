@@ -72,6 +72,8 @@ const cwXY = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 /* One wedge: one flat colour, softly rounded corners and the same white space from
    hub to edge. The deeper shade is for the names and icons only, so the length of
    a wedge is the only thing to read (Kris, 2 January 2027). */
+/* One wedge: one flat colour with no shading (Kris, 2 January 2027), softly
+   rounded corners, and the same white space from hub to edge. */
 function cwWedge(i, reach) {
   const start = i * 45, end = start + 45, r = CW_HUB;
   const length = Math.max(0.5, reach - r), big = Math.min(16, length * 0.4), small = Math.min(5, length * 0.3);
@@ -118,11 +120,9 @@ function cwDrawRoll(wheel, { at, path, roll, ground }, ms) {
   const part = t > t0 ? (left - t0) / (t - t0) : 0;
   const turn = -(deg0 + (deg - deg0) * part), x = -(far0 + (far - far0) * part);
   const low = Math.floor(turn), h = at(low) + (at(low + 1) - at(low)) * (turn - low);
-  /* At rest it lifts to the middle, and the full length of each wedge shows behind it. */
+  /* At rest it lifts to the middle. */
   const lift = cwEase(cwBetween(ms, roll + 60, roll + CW_ROLL.rest));
   wheel.querySelector('.cw-turning').setAttribute('transform', `translate(${x.toFixed(2)} ${((ground - h) * (1 - lift)).toFixed(2)}) rotate(${turn.toFixed(2)})`);
-  wheel.querySelector('.cw-ground').style.opacity = 1 - lift;
-  wheel.querySelectorAll('.cw-track').forEach((el) => { el.style.opacity = lift; });
   wheel.querySelectorAll('.cw-name').forEach((el, i) => {
     const from = roll + CW_ROLL.rest * 0.6 + i * CW_ROLL.step;
     el.style.opacity = cwEase(cwBetween(ms, from, from + CW_ROLL.names));
@@ -131,7 +131,9 @@ function cwDrawRoll(wheel, { at, path, roll, ground }, ms) {
 
 /* The Wheel. Without values every wedge is full length, and it opens once as the
    page loads; with values (1 to 3 for each area) the wedges reach out by
-   different amounts. Each name has its icon. */
+   different amounts. Each name has its icon. Eight flat shapes and nothing else:
+   no fold, no ground and no pale shapes behind. The icons keep
+   their two tones (Kris, 2 January 2027). */
 function CarerWheel({ values, label, wheelRef }) {
   return (
     <svg className={values ? 'cw-wheel' : 'cw-wheel cw-wheel--opens'} viewBox="-300 -262 600 524" role="img" aria-label={label} ref={wheelRef}>
@@ -141,6 +143,11 @@ function CarerWheel({ values, label, wheelRef }) {
         {CW_DOMAINS.map(([name, , colour], i) => (
           <path className="cw-wedge" key={name} style={{ '--i': i }} fill={colour} d={cwWedge(i, values ? cwReach(values[i]) : CW_FULL)} />
         ))}
+      <g className="cw-turning">
+        {CW_DOMAINS.map(([name, , colour], i) => {
+          const shape = cwWedge(i, values ? cwReach(values[i]) : CW_FULL);
+          return <path className="cw-wedge" key={name} style={{ '--i': i }} fill={colour} d={shape} />;
+        })}
       </g>
       {CW_DOMAINS.map(([name, icon, , shade], i) => {
         const [x, y] = cwPolar(169, i * 45 + 22.5), split = name.indexOf('&') + 1, right = x > 0;
@@ -178,7 +185,7 @@ function useRoll(values) {
       cancelAnimationFrame(frame);
       wheel.classList.remove('is-rolling');
       wheel.querySelector('.cw-turning').removeAttribute('transform');
-      wheel.querySelectorAll('.cw-ground, .cw-track, .cw-name').forEach((el) => el.style.removeProperty('opacity'));
+      wheel.querySelectorAll('.cw-name').forEach((el) => el.style.removeProperty('opacity'));
       stopRef.current = () => {};
       setRolling(false);
     };
