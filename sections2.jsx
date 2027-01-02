@@ -163,7 +163,7 @@ function Contact() {
                 <a href="mailto:info@krispierce.com.au"> info@krispierce.com.au</a>.</p>
             )}
             <p className="form-privacy">By submitting, you agree to our <a href="/privacy">Privacy Statement</a>.</p>
-            <Button arrow disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Send message'}</Button>
+            <Button type="submit" arrow disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Send message'}</Button>
           </form>
         )}
       </div>

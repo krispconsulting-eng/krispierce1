@@ -85,7 +85,7 @@ function ResGate({ item, onClose }) {
                   <a href="mailto:info@krispierce.com.au"> info@krispierce.com.au</a>.</p>
               )}
               <p className="form-privacy">By submitting, you agree to our <a href="/privacy">Privacy Statement</a>.</p>
-              <Button arrow disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Get the ' + item.kind.toLowerCase()}</Button>
+              <Button type="submit" arrow disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Get the ' + item.kind.toLowerCase()}</Button>
             </form>
           </React.Fragment>
         )}

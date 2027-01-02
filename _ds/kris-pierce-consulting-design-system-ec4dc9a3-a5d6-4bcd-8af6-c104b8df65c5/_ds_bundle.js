@@ -361,6 +361,7 @@ function Field({
 }) {
   const fid = id || (label ? `f-${label.replace(/\s+/g, '-').toLowerCase()}` : undefined);
   const classes = ['kpc-field', error ? 'kpc-field--error' : '', inverse ? 'kpc-field--inverse' : '', className].filter(Boolean).join(' ');
+  rest.required = required; // the control itself needs it, not only the label asterisk
   const control = as === 'textarea' ? /*#__PURE__*/React.createElement("textarea", _extends({
     id: fid,
     className: "kpc-field__control",
