@@ -148,7 +148,7 @@
 
 .cw-h2 { font-family: var(--cw-head); font-weight: 400; font-size: 36px; line-height: 1.15;
   margin: 0 0 20px; color: var(--cw-rose); letter-spacing: 0; text-wrap: balance; }
-/* Headings are Dusty rose, like the name in the logo, so they stand apart from
+/* Headings are Dusty rose, like the ring in the logo, so they stand apart from
    the Deep ocean text (Kris, 2 January 2027). */
 .cw-h2--icon { display: flex; align-items: center; gap: 14px; }
 .cw-h2--icon img { flex: none; }

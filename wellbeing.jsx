@@ -401,7 +401,7 @@ function WellbeingPage() {
         <section className="cw-hero" aria-labelledby="cw-title">
           <div className="cw-hero__words">
             <h1 id="cw-title" className="cw-title">
-              <img src="/assets/caregiver/wellbeing-in-full-logo-rose.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms." />
+              <img src="/assets/caregiver/wellbeing-in-full-logo.svg" width="1214" height="238" alt="Wellbeing in Full. On our terms." />
             </h1>
             <p className="cw-lead"><strong>An eight-week, self-paced wellbeing programme for carers and caregivers.</strong></p>
             <div className="cw-actions">
