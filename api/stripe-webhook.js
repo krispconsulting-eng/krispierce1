@@ -1,8 +1,9 @@
-/* POST /api/stripe-webhook: Stripe tells us here that a payment went through or
-   was refunded. This, not the thank-you page, is what gives someone a place.
-   Send it these events: checkout.session.completed,
-   checkout.session.async_payment_succeeded and charge.refunded. */
-import { handleEvent, isLiveKey, paymentsOpen, stripeClient, supabaseStore } from '../server/payments.js';
+/* POST /api/stripe-webhook: Stripe tells us here that a payment went through,
+   and the person is emailed their private link. Nothing is stored.
+   Send it these events: checkout.session.completed and
+   checkout.session.async_payment_succeeded. Refunds need no message, because
+   the link checks with Stripe each time it opens. */
+import { emailSender, handleEvent, isLiveKey, logError, paymentsOpen, stripeClient } from '../server/payments.js';
 
 export async function POST(request) {
   const env = process.env;
@@ -17,9 +18,9 @@ export async function POST(request) {
   /* A test payment must never give a real place. */
   if (event.livemode !== isLiveKey(env.STRIPE_SECRET_KEY)) return new Response('Wrong mode', { status: 400 });
   try {
-    return Response.json({ result: await handleEvent(event, supabaseStore(env)) });
+    return Response.json({ result: await handleEvent(event, new URL(request.url).origin, emailSender(env)) });
   } catch (error) {
-    console.error('[stripe-webhook]', event.id, error.message);
+    logError('stripe-webhook', error);
     return new Response('Try again later', { status: 500 });
   }
 }

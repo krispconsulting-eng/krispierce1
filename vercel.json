@@ -3,6 +3,8 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "crons": [{ "path": "/api/programme-reminders", "schedule": "0 22 * * *" }],
+  "rewrites": [{ "source": "/wellbeing-programme/(.+)", "destination": "/api/programme-files?file=$1" }],
   "redirects": [
     { "source": "/wellbeing-in-full/:path*", "destination": "/wellbeing/:path*", "permanent": false },
     { "source": "/carer-wellbeing", "destination": "/wellbeing", "permanent": true },
