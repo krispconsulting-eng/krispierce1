@@ -180,7 +180,7 @@ function InsSubscribe() {
                 <form className="ins-sub__row" onSubmit={submit}>
                   <Field label="Email" type="email" required placeholder="you@organisation.org"
                     value={email} onChange={(e)=>setEmail(e.target.value)} />
-                  <Button arrow disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Subscribe'}</Button>
+                  <Button type="submit" arrow disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Subscribe'}</Button>
                 </form>
               </React.Fragment>
             )}
