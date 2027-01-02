@@ -129,8 +129,8 @@ function cwDrawRoll(wheel, { at, path, roll, ground }, ms) {
 /* The Wheel. Without values every wedge is full length, and it opens once as the
    page loads; with values (1 to 3 for each area) the wedges reach out by
    different amounts. Each name has its icon. Eight flat shapes and nothing else:
-   no fold, no ground, no pale shapes behind, and one-colour icons
-   (Kris, 2 January 2027). */
+   no fold, no ground and no pale shapes behind. The icons keep
+   their two tones (Kris, 2 January 2027). */
 function CarerWheel({ values, label, wheelRef }) {
   return (
     <svg className={values ? 'cw-wheel' : 'cw-wheel cw-wheel--opens'} viewBox="-300 -262 600 524" role="img" aria-label={label} ref={wheelRef}>
@@ -146,7 +146,7 @@ function CarerWheel({ values, label, wheelRef }) {
         const first = y < -80 ? y - 22 : y > 80 ? y + 20 : y < 0 ? y + 8 : y + 2;
         return (
           <g className="cw-name" key={name} style={{ '--i': i }}>
-            <image href={`/assets/caregiver/wheel-${icon}.svg`} x={right ? x - 3 : x - 45} y={y < 0 ? first - 71 : first + 34} width="48" height="48" />
+            <image href={`/assets/caregiver/icon-${icon}.svg`} x={right ? x - 3 : x - 45} y={y < 0 ? first - 71 : first + 34} width="48" height="48" />
             <text x={x} y={first} textAnchor={right ? 'start' : 'end'} fill={shade}>
               {name.slice(0, split)}<tspan x={x} dy="1.15em">{name.slice(split + 1)}</tspan>
             </text>
